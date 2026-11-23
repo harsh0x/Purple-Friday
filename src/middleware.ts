@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { verifyAdminSessionToken, touchAdminSession, applyAdminSessionCookie, ADMIN_COOKIE_NAME } from "@/lib/admin/admin-session";
-import { isStaffRole } from "@/lib/admin/permissions";
+import {
+  verifyAdminSessionToken,
+  touchAdminSession,
+  applyAdminSessionCookie,
+  ADMIN_COOKIE_NAME,
+  SESSION_MAX_AGE_MS,
+  type AdminSessionPayload,
+} from "@/lib/admin/admin-session";
+import { isStaffRole, type AdminRole } from "@/lib/admin/permissions";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,7 +29,7 @@ export async function middleware(request: NextRequest) {
 
     // Attempt NextAuth fallback for development backwards compatibility
     let effectiveRole: string | null = null;
-    const effectiveSession = sessionResult.session;
+    let effectiveSession: AdminSessionPayload | null = sessionResult.session || null;
 
     if (sessionResult.valid && sessionResult.session) {
       effectiveRole = sessionResult.session.role;
@@ -33,6 +40,16 @@ export async function middleware(request: NextRequest) {
       });
       if (nextAuthToken && isStaffRole(nextAuthToken.role as string)) {
         effectiveRole = nextAuthToken.role as string;
+        effectiveSession = {
+          userId: (nextAuthToken.id as string) || (nextAuthToken.sub as string) || "usr_admin_nextauth",
+          email: (nextAuthToken.email as string) || "admin@purplefriday.in",
+          name: (nextAuthToken.name as string) || "Admin",
+          role: nextAuthToken.role as AdminRole,
+          mustChangePassword: false,
+          issuedAt: Date.now(),
+          expiresAt: Date.now() + SESSION_MAX_AGE_MS,
+          lastActive: Date.now(),
+        };
       }
     }
 

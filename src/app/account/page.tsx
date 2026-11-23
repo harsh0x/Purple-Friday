@@ -732,7 +732,7 @@ export default function AccountPage() {
                           • {o.items.length} Product Lines
                         </div>
                         <div className="text-xs text-pf-ink/80">
-                          {o.items.map((i) => `${i.qty}x ${i.productName}`).join(", ")}
+                          {o.items.map((i) => `${i.qty}x ${i.productName || (i as any).name || (i as any).template || i.productId?.replace(/-/g, " ") || "Custom Merchandise"}`).join(", ")}
                         </div>
                       </div>
 
@@ -832,7 +832,7 @@ export default function AccountPage() {
                       </div>
 
                       <div className="text-xs text-pf-ink/80 pt-1">
-                        {o.items.map((i) => `${i.qty}x ${i.productName}`).join(", ")}
+                        {o.items.map((i) => `${i.qty}x ${i.productName || (i as any).name || (i as any).template || i.productId?.replace(/-/g, " ") || "Custom Merchandise"}`).join(", ")}
                       </div>
                     </div>
 

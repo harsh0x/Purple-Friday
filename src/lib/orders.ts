@@ -190,6 +190,7 @@ export async function createOrder(params: CreateOrderParams): Promise<StoredOrde
       customerName: params.customerName,
       customerEmail: params.customerEmail,
       customerPhone: params.customerPhone,
+      companyName: params.companyName,
     },
     gstin: params.gstin,
     version: 1,
@@ -200,6 +201,8 @@ export async function createOrder(params: CreateOrderParams): Promise<StoredOrde
     items: calculation.items.map((it, idx) => ({
       id: `item_${orderId}_${idx}`,
       productId: it.productId,
+      productName: it.productName || it.productId.replace(/-/g, " "),
+      template: it.template || "Custom Item",
       qty: it.qty,
       unitPrice: toPaise(it.unitPrice),
       options: it.options || {},
@@ -234,7 +237,13 @@ export async function createOrder(params: CreateOrderParams): Promise<StoredOrde
           shipping: calculation.shipping,
           gst: calculation.gst,
           total: calculation.total,
-          address: params.shippingAddress as unknown as Prisma.InputJsonValue,
+          address: {
+            ...params.shippingAddress,
+            customerName: params.customerName,
+            customerEmail: params.customerEmail,
+            customerPhone: params.customerPhone,
+            companyName: params.companyName,
+          } as unknown as Prisma.InputJsonValue,
           gstin: params.gstin,
           items: {
             create: calculation.items.map((item) => ({

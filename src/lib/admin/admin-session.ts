@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { AdminRole, isStaffRole } from "./permissions";
 
 export const ADMIN_COOKIE_NAME = "pf_admin_session";
@@ -149,7 +151,32 @@ function fromBase64Url(base64url: string): string {
         const cookieStore = await cookies();
         const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
         const result = await verifyAdminSessionToken(token);
-        return result.valid ? result.session || null : null;
+        if (result.valid && result.session) {
+          return result.session;
+        }
+
+        // NextAuth fallback for staff backwards compatibility and mixed sessions
+        try {
+          const nextAuthSession = await getServerSession(authOptions);
+          const role = (nextAuthSession?.user as { role?: string })?.role;
+          if (role && isStaffRole(role) && nextAuthSession?.user) {
+            const now = Date.now();
+            return {
+              userId: (nextAuthSession.user as { id?: string }).id || "usr_admin_nextauth",
+              email: nextAuthSession.user.email || "admin@purplefriday.in",
+              name: nextAuthSession.user.name || "Admin",
+              role: role as AdminRole,
+              mustChangePassword: false,
+              issuedAt: now,
+              expiresAt: now + SESSION_MAX_AGE_MS,
+              lastActive: now,
+            };
+          }
+        } catch {
+          // Ignored in non-NextAuth environments
+        }
+
+        return null;
       }
 
       export function applyAdminSessionCookie(response: NextResponse, sessionToken: string): void {
@@ -159,7 +186,7 @@ function fromBase64Url(base64url: string): string {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
           sameSite: "lax",
-          path: "/admin",
+          path: "/",
           maxAge: Math.floor(SESSION_MAX_AGE_MS / 1000), // 8 hours in seconds
         });
       }
@@ -171,7 +198,7 @@ function fromBase64Url(base64url: string): string {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
           sameSite: "lax",
-          path: "/admin",
+          path: "/",
           maxAge: 0,
         });
       }

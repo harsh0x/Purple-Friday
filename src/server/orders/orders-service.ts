@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import prisma from "@/lib/prisma";
 import {
   ORDER_STORE,
   StoredOrderRecord,
@@ -721,6 +722,86 @@ export async function listAdminOrders(
 }> {
   seedInitialOrders();
 
+  // Hydrate live orders from PostgreSQL database if active
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const dbOrders = await prisma.order.findMany({
+        include: {
+          items: {
+            include: { product: true },
+          },
+          events: { orderBy: { createdAt: "desc" } },
+        },
+        orderBy: { createdAt: "desc" },
+      });
+
+      for (const o of dbOrders) {
+        const addr = (o.address || {}) as Record<string, unknown>;
+        const record: StoredOrderRecord = {
+          id: o.id,
+          orderNumber: o.orderNumber,
+          userId: o.userId,
+          status: normalizeOrderStatus(o.status),
+          subtotal: o.subtotal,
+          discount: o.discount,
+          gst: o.gst,
+          shipping: o.shipping,
+          total: o.total,
+          paymentMethod: o.paymentMethod,
+          paymentStatus: o.paymentStatus || "PAID",
+          advancePaidPaise: o.advancePaidPaise || 0,
+          balanceDuePaise: o.balanceDuePaise || 0,
+          rtoRiskScore: o.rtoRiskScore || undefined,
+          address: addr,
+          gstin: o.gstin || undefined,
+          trackingNumber: o.trackingNumber || undefined,
+          notes: o.notes || undefined,
+          version: o.version || 1,
+          assignedDesignerId: o.assignedDesignerId || undefined,
+          cancellationReason: o.cancellationReason || undefined,
+          cancelledBy: o.cancelledBy || undefined,
+          cancelledAt: o.cancelledAt ? o.cancelledAt.toISOString() : null,
+          approvalTokenHash: o.approvalTokenHash || undefined,
+          approvalTokenExpiresAt: o.approvalTokenExpiresAt ? o.approvalTokenExpiresAt.toISOString() : null,
+          mockupSentAt: o.mockupSentAt ? o.mockupSentAt.toISOString() : null,
+          customerApprovedAt: o.customerApprovedAt ? o.customerApprovedAt.toISOString() : null,
+          nudgeCount: o.nudgeCount || 0,
+          totalPausedDurationMs: o.totalPausedDurationMs || 0,
+          pausedAt: o.pausedAt ? o.pausedAt.toISOString() : null,
+          slaDueAt: o.slaDueAt ? o.slaDueAt.toISOString() : null,
+          createdAt: o.createdAt.toISOString(),
+          updatedAt: o.updatedAt.toISOString(),
+          items: o.items.map((i) => ({
+            id: i.id,
+            productId: i.productId,
+            options: (i.options || {}) as Record<string, unknown>,
+            qty: i.qty,
+            unitPrice: i.unitPrice,
+            designId: i.designId || undefined,
+            artworkUrl: i.artworkUrl || undefined,
+            mockupUrl: i.mockupUrl || undefined,
+            printMethod: i.printMethod || undefined,
+            placement: (i.placement || undefined) as Record<string, unknown> | undefined,
+          })),
+          events: o.events.map((e) => ({
+            id: e.id,
+            type: e.type,
+            status: normalizeOrderStatus(e.status),
+            actor: e.actor,
+            actorRole: e.actorRole,
+            message: e.message,
+            metadata: (e.metadata || null) as Record<string, unknown> | null,
+            createdAt: e.createdAt.toISOString(),
+          })),
+        };
+        ORDER_STORE.set(o.id, record);
+        ORDER_STORE.set(o.orderNumber, record);
+      }
+    }
+  } catch (err) {
+    console.warn("[listAdminOrders] Error hydrating orders from DB:", err);
+  }
+
   const isFinancialMasked = ["GRAPHIC_DESIGNER", "FACTORY_MANAGER"].includes(viewerRole.toUpperCase());
 
   // Aggregate in-memory list
@@ -863,9 +944,13 @@ export async function listAdminOrders(
 
   const mapped: MaskedOrderSummary[] = paginated.map((order) => {
     const sla = computeOrderSla(order);
-    const addr = order.address as Record<string, string>;
+    const addr = (order.address || {}) as Record<string, string>;
     const productNames = Array.from(
-      new Set(order.items.map((i) => i.productId.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())))
+      new Set(
+        order.items.map((i) =>
+          ((i as any).productName || i.productId.replace(/-/g, " ")).replace(/\b\w/g, (l: string) => l.toUpperCase())
+        )
+      )
     );
 
     return {
@@ -873,9 +958,9 @@ export async function listAdminOrders(
       orderNumber: order.orderNumber,
       createdAt: order.createdAt,
       status: order.status,
-      customerName: addr.customerName || "Customer",
-      customerEmail: addr.email || "",
-      customerPhone: addr.phone,
+      customerName: addr.customerName || (order as any).customerName || "Customer",
+      customerEmail: addr.customerEmail || addr.email || (order as any).customerEmail || "",
+      customerPhone: addr.customerPhone || addr.phone || (order as any).customerPhone || undefined,
       itemCount: order.items.reduce((acc, i) => acc + i.qty, 0),
       productNames,
       totalPaise: isFinancialMasked ? undefined : order.total,

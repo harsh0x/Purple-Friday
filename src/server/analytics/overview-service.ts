@@ -1,4 +1,5 @@
-import { ORDER_STORE } from "@/server/orders/state-machine";
+import { ORDER_STORE, normalizeOrderStatus, StoredOrderRecord } from "@/server/orders/state-machine";
+import prisma from "@/lib/prisma";
 import { REVIEW_STORE } from "@/server/reviews/review-service";
 import { getAllQuotes } from "@/server/quotes/quotes-service";
 import { formatCurrency, formatShortDate } from "@/lib/utils";
@@ -54,6 +55,52 @@ export function getIndiaGreeting(): string {
 }
 
 export async function getOverviewDashboardData(adminName: string = "Admin"): Promise<OverviewDashboardData> {
+  // Hydrate DB orders if live PostgreSQL is active
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const dbOrders = await prisma.order.findMany({
+        include: { items: true },
+        orderBy: { createdAt: "desc" },
+      });
+      for (const o of dbOrders) {
+        if (!ORDER_STORE.has(o.id) && !ORDER_STORE.has(o.orderNumber)) {
+          const rec: StoredOrderRecord = {
+            id: o.id,
+            orderNumber: o.orderNumber,
+            userId: o.userId,
+            status: normalizeOrderStatus(o.status),
+            subtotal: o.subtotal,
+            discount: o.discount,
+            gst: o.gst,
+            shipping: o.shipping,
+            total: o.total,
+            paymentMethod: o.paymentMethod,
+            paymentStatus: o.paymentStatus || "PAID",
+            address: (o.address || {}) as Record<string, unknown>,
+            gstin: o.gstin || undefined,
+            version: o.version,
+            totalPausedDurationMs: o.totalPausedDurationMs || 0,
+            nudgeCount: o.nudgeCount || 0,
+            createdAt: o.createdAt.toISOString(),
+            updatedAt: o.updatedAt.toISOString(),
+            items: o.items.map((i) => ({
+              id: i.id,
+              productId: i.productId,
+              qty: i.qty,
+              unitPrice: i.unitPrice,
+              options: (i.options || {}) as Record<string, unknown>,
+            })),
+            events: [],
+          };
+          ORDER_STORE.set(o.id, rec);
+          ORDER_STORE.set(o.orderNumber, rec);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[getOverviewDashboardData] DB hydration error:", err);
+  }
+
   const orders = Array.from(new Set(ORDER_STORE.values()));
   const now = new Date();
   const greeting = getIndiaGreeting();

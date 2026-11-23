@@ -82,7 +82,48 @@ export default function OrderDetailPage({ params }: PageProps) {
                 pin: match.shippingAddress.pin || "",
               });
             }
+            return;
           }
+        }
+
+        // Fallback 1: Direct order lookup (handles guest tokens or direct reference)
+        const directRes = await fetch(`/api/orders/${encodeURIComponent(orderIdentifier)}`);
+        if (directRes.ok) {
+          const directData = await directRes.json();
+          if (directData?.success && directData.order) {
+            setOrder(directData.order);
+            if (directData.order.shippingAddress) {
+              setAddressForm({
+                line1: directData.order.shippingAddress.line1 || "",
+                line2: directData.order.shippingAddress.line2 || "",
+                city: directData.order.shippingAddress.city || "",
+                state: directData.order.shippingAddress.state || "",
+                pin: directData.order.shippingAddress.pin || "",
+              });
+            }
+            return;
+          }
+        }
+
+        // Fallback 2: Client storage snapshot fallback
+        if (typeof window !== "undefined") {
+          try {
+            const stored = localStorage.getItem(`pf_order_${orderIdentifier}`);
+            if (stored) {
+              const parsed = JSON.parse(stored);
+              setOrder(parsed);
+              if (parsed.shippingAddress) {
+                setAddressForm({
+                  line1: parsed.shippingAddress.line1 || "",
+                  line2: parsed.shippingAddress.line2 || "",
+                  city: parsed.shippingAddress.city || "",
+                  state: parsed.shippingAddress.state || "",
+                  pin: parsed.shippingAddress.pin || "",
+                });
+              }
+              return;
+            }
+          } catch {}
         }
       } catch {
         // Fallback

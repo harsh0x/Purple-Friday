@@ -31,11 +31,11 @@ export function OverviewCommandCentre({ initialData }: Props) {
   const is90D = timeRange === "90D";
 
   const currentSeries =
-    is7D
-      ? data.timeSeries.days7
+  is7D
+    ? data.timeSeries.days7
       : is30D
-        ? data.timeSeries.days30
-        : data.timeSeries.days90;
+    ? data.timeSeries.days30
+    : data.timeSeries.days90;
 
   const maxVal = Math.max(...currentSeries.netRevenue, 100);
 
@@ -150,38 +150,33 @@ export function OverviewCommandCentre({ initialData }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue Chart with 7, 30, 90 day controls */}
         <div
-          className={`lg:col-span-2 rounded-3xl p-6 sm:p-7 border shadow-sm flex flex-col justify-between transition-colors overflow-hidden ${
-            isDark ? "bg-[#1A1726] border-[#2A253B]" : "bg-white border-[#15101F]/10"
-          }`}
+          className={`lg:col-span-2 rounded-3xl p-6 sm:p-7 border shadow-sm flex flex-col justify-between transition-colors overflow-hidden ${isDark ? "bg-[#1A1726] border-[#2A253B]" : "bg-white border-[#15101F]/10"
+            }`}
         >
           <div
-            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b ${
-              isDark ? "border-[#2A253B]" : "border-[#15101F]/10"
-            }`}
+            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b ${isDark ? "border-[#2A253B]" : "border-[#15101F]/10"
+              }`}
           >
             <div>
               <div className="flex items-center gap-2">
                 <h2
-                  className={`font-sans font-bold text-lg tracking-tight ${
-                    isDark ? "text-[#F4F3F8]" : "text-[#15101F]"
-                  }`}
+                  className={`font-sans font-bold text-lg tracking-tight ${isDark ? "text-[#F4F3F8]" : "text-[#15101F]"
+                    }`}
                 >
                   Net Revenue
                 </h2>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-sans font-semibold ${
-                    isDark
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-sans font-semibold ${isDark
                       ? "bg-[#7C3AED]/20 text-[#C4B5FD] border border-[#7C3AED]/30"
                       : "bg-[#6A2CFF]/10 text-[#6A2CFF]"
-                  }`}
+                    }`}
                 >
                   Excl. GST
                 </span>
               </div>
               <p
-                className={`text-xs font-sans mt-0.5 ${
-                  isDark ? "text-[#9E98B3]" : "text-[#15101F]/65"
-                }`}
+                className={`text-xs font-sans mt-0.5 ${isDark ? "text-[#9E98B3]" : "text-[#15101F]/65"
+                  }`}
               >
                 Daily realized revenue across all confirmed orders
               </p>
@@ -189,23 +184,21 @@ export function OverviewCommandCentre({ initialData }: Props) {
 
             {/* Segmented Time Control */}
             <div
-              className={`inline-flex items-center p-1 rounded-2xl border text-xs font-sans shrink-0 ${
-                isDark ? "bg-[#13111C] border-[#2A253B]" : "bg-[#F5F0E8] border-[#15101F]/10"
-              }`}
+              className={`inline-flex items-center p-1 rounded-2xl border text-xs font-sans shrink-0 ${isDark ? "bg-[#13111C] border-[#2A253B]" : "bg-[#F5F0E8] border-[#15101F]/10"
+                }`}
             >
               {(["7D", "30D", "90D"] as const).map((range) => (
                 <button
                   key={range}
                   onClick={() => setTimeRange(range)}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
-                    timeRange === range
+                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${timeRange === range
                       ? isDark
                         ? "bg-[#7C3AED] text-white shadow-sm font-semibold"
                         : "bg-[#15101F] text-white shadow-sm font-semibold"
                       : isDark
                         ? "text-[#9E98B3] hover:text-[#F4F3F8]"
                         : "text-[#15101F]/60 hover:text-[#15101F]"
-                  }`}
+                    }`}
                 >
                   {range === "7D" ? "7 days" : range === "30D" ? "30 days" : "90 days"}
                 </button>
@@ -213,59 +206,56 @@ export function OverviewCommandCentre({ initialData }: Props) {
             </div>
           </div>
 
-          {/* Scrollable Bar Chart Visualization */}
-          <div className="my-6">
-            <div
-              ref={chartScrollRef}
-              className="overflow-x-auto pb-3 pt-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent -mx-2 px-2"
-            >
-              <div
-                className={`min-h-[220px] flex items-end justify-between ${
-                  is7D
-                    ? "w-full gap-2 sm:gap-4 px-2"
-                    : is30D
-                      ? "min-w-[620px] lg:min-w-0 w-full gap-1.5 sm:gap-2 px-1"
-                      : "min-w-[960px] lg:min-w-[1080px] w-full gap-1 px-1"
-                }`}
-              >
-                {currentSeries.dates.map((date: string, idx: number) => {
-                  const rev = currentSeries.netRevenue[idx] || 0;
-                  const heightPercent = Math.min(100, Math.max(8, Math.round((rev / maxVal) * 100)));
-                  const labelInfo = getLabelInfo(date, idx, currentSeries.dates.length);
-                  const isTooltipOpen = activeTooltipIdx === idx;
+              {/* Scrollable Bar Chart Visualization */ }
+              <div className="my-6">
+                <div
+                  ref={chartScrollRef}
+                  className="overflow-x-auto pb-3 pt-2 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent -mx-2 px-2"
+                >
+                  <div
+                    className={`min-h-[220px] flex items-end justify-between ${is7D
+                        ? "w-full gap-2 sm:gap-4 px-2"
+                        : is30D
+                          ? "min-w-[620px] lg:min-w-0 w-full gap-1.5 sm:gap-2 px-1"
+                          : "min-w-[960px] lg:min-w-[1080px] w-full gap-1 px-1"
+                      }`}
+                  >
+                    {currentSeries.dates.map((date: string, idx: number) => {
+                      const rev = currentSeries.netRevenue[idx] || 0;
+                      const heightPercent = Math.min(100, Math.max(8, Math.round((rev / maxVal) * 100)));
+                      const labelInfo = getLabelInfo(date, idx, currentSeries.dates.length);
+                      const isTooltipOpen = activeTooltipIdx === idx;
 
-                  const tooltipPosClass =
-                    idx < 3
-                      ? "left-0"
+                          const tooltipPosClass =
+                          idx < 3
+                          ? "left-0"
                       : idx > currentSeries.dates.length - 4
-                        ? "right-0"
-                        : "left-1/2 -translate-x-1/2";
+                          ? "right-0"
+                          : "left-1/2 -translate-x-1/2";
 
-                  return (
-                    <div
+                            return (
+                            <div
                       key={idx}
-                      onClick={() => setActiveTooltipIdx(isTooltipOpen ? null : idx)}
-                      onMouseEnter={() => setActiveTooltipIdx(idx)}
-                      onMouseLeave={() => setActiveTooltipIdx(null)}
-                      className="flex-1 flex flex-col items-center gap-1.5 group relative cursor-pointer"
-                    >
-                      {/* Tooltip */}
-                      <div
-                        className={`transition-all duration-150 absolute bottom-full mb-2 z-30 pointer-events-none text-xs font-sans rounded-xl p-2.5 shadow-xl whitespace-nowrap border ${tooltipPosClass} ${
-                          isTooltipOpen
-                            ? "opacity-100 scale-100 visible"
-                            : "opacity-0 scale-95 invisible group-hover:opacity-100 group-hover:scale-100 group-hover:visible"
-                        } ${
-                          isDark
-                            ? "bg-[#13111C] border-[#2A253B] text-[#F4F3F8]"
-                            : "bg-[#15101F] border-transparent text-white"
-                        }`}
+                              onClick={() => setActiveTooltipIdx(isTooltipOpen ? null : idx)}
+                              onMouseEnter={() => setActiveTooltipIdx(idx)}
+                              onMouseLeave={() => setActiveTooltipIdx(null)}
+                              className="flex-1 flex flex-col items-center gap-1.5 group relative cursor-pointer"
+                            >
+                              {/* Tooltip */}
+                              <div
+                                className={`transition-all duration-150 absolute bottom-full mb-2 z-30 pointer-events-none text-xs font-sans rounded-xl p-2.5 shadow-xl whitespace-nowrap border ${tooltipPosClass} ${isTooltipOpen
+                                    ? "opacity-100 scale-100 visible"
+                                    : "opacity-0 scale-95 invisible group-hover:opacity-100 group-hover:scale-100 group-hover:visible"
+                                  } ${isDark
+                                    ? "bg-[#13111C] border-[#2A253B] text-[#F4F3F8]"
+                                    : "bg-[#15101F] border-transparent text-white"
+                                  }`}
                       >
-                        <div className="font-bold">{date}</div>
-                        <div className="text-emerald-400 font-medium">₹{rev.toLocaleString("en-IN")}</div>
-                      </div>
+                          <div className="font-bold">{date}</div>
+                          <div className="text-emerald-400 font-medium">₹{rev.toLocaleString("en-IN")}</div>
+                        </div>
 
-                      {/* Single Revenue Bar */}
+                      {/* Single Revenue Bar */ }
                       <div className="w-full flex items-end justify-center h-44">
                         <div
                           className={`w-full rounded-t-md transition-all duration-300 hover:brightness-125 ${
@@ -295,14 +285,13 @@ export function OverviewCommandCentre({ initialData }: Props) {
                     </div>
                   );
                 })}
+                </div>
               </div>
-            </div>
           </div>
 
           <div
-            className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-xs font-sans ${
-              isDark ? "border-[#2A253B] text-[#9E98B3]" : "border-[#15101F]/10 text-[#15101F]/70"
-            }`}
+            className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-xs font-sans ${isDark ? "border-[#2A253B] text-[#9E98B3]" : "border-[#15101F]/10 text-[#15101F]/70"
+              }`}
           >
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-[#6A2CFF]" />
@@ -498,35 +487,35 @@ export function OverviewCommandCentre({ initialData }: Props) {
           </div>
 
           <div className="mt-5 space-y-3">
-              {
-                data.recentActivity.map((act, idx) => (
-                  <div
-                    key={`${act.id}-${idx}`}
-                    className={`p-3.5 rounded-2xl border flex items-center justify-between text-xs ${isDark
-                      ? "bg-[#13111C] border-[#2A253B]"
-                      : "bg-[#FAF7F2] border-[#15101F]/10"
-                      }`}
-                  >
-                    <div>
-                      <div className={`font-semibold ${isDark ? "text-[#F4F3F8]" : "text-[#15101F]"}`}>
-                        {act.action}
-                      </div>
-                      <div className={isDark ? "text-[#9E98B3]" : "text-[#15101F]/60"}>
-                        {act.detail}
-                      </div>
+            {
+              data.recentActivity.map((act, idx) => (
+                <div
+                  key={`${act.id}-${idx}`}
+                  className={`p-3.5 rounded-2xl border flex items-center justify-between text-xs ${isDark
+                    ? "bg-[#13111C] border-[#2A253B]"
+                    : "bg-[#FAF7F2] border-[#15101F]/10"
+                    }`}
+                >
+                  <div>
+                    <div className={`font-semibold ${isDark ? "text-[#F4F3F8]" : "text-[#15101F]"}`}>
+                      {act.action}
                     </div>
-                    <div className="text-right">
-                      <span
-                        data-chip
-                        className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/10 text-zinc-400 border border-white/10"
-                      >
-                        {act.tag}
-                      </span>
-                      <div className="text-[10px] text-zinc-400 mt-1">{act.timestamp}</div>
+                    <div className={isDark ? "text-[#9E98B3]" : "text-[#15101F]/60"}>
+                      {act.detail}
                     </div>
                   </div>
-                ))
-              }
+                  <div className="text-right">
+                    <span
+                      data-chip
+                      className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/10 text-zinc-400 border border-white/10"
+                    >
+                      {act.tag}
+                    </span>
+                    <div className="text-[10px] text-zinc-400 mt-1">{act.timestamp}</div>
+                  </div>
+                </div>
+              ))
+            }
           </div>
         </div>
       </div>

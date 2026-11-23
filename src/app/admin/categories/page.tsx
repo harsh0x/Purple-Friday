@@ -16,6 +16,7 @@ import {
   Package,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminTheme } from "@/components/admin/AdminThemeContext";
 
 interface CategoryItem {
   id: string;
@@ -31,6 +32,8 @@ interface CategoryItem {
 }
 
 export default function AdminCategoriesPage() {
+  const { theme } = useAdminTheme();
+  const isDark = theme === "dark";
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -209,17 +212,33 @@ export default function AdminCategoriesPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ink/10">
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b ${
+          isDark ? "border-white/[0.08]" : "border-black/[0.06]"
+        }`}
+      >
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-violet/10 text-violet">
+            <span
+              className={`p-2 rounded-xl ${
+                isDark ? "bg-[#7C3AED]/20 text-[#CDB8FF]" : "bg-violet/10 text-violet"
+              }`}
+            >
               <Layers className="w-5 h-5" />
             </span>
-            <h1 className="font-display font-bold text-2xl text-ink dark:text-[#F4F3F8] tracking-tight">
+            <h1
+              className={`font-display font-bold text-2xl tracking-tight ${
+                isDark ? "text-white" : "text-[#15101F]"
+              }`}
+            >
               Catalogue Categories
             </h1>
           </div>
-          <p className="text-xs font-mono text-ink/60 dark:text-[#9E98B3] mt-1">
+          <p
+            className={`text-xs font-mono mt-1 ${
+              isDark ? "text-white/60" : "text-[#15101F]/60"
+            }`}
+          >
             Organize products, display order, SEO metadata, and storefront visibility
           </p>
         </div>
@@ -234,52 +253,95 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* Categories Table Card */}
-      <div className="bg-white dark:bg-[#1A1726] rounded-2xl border border-ink/10 dark:border-[#2A253B] shadow-sm overflow-hidden">
+      <div
+        className={`admin-glass-tile rounded-3xl overflow-hidden ${
+          isDark ? "text-white" : "text-[#15101F]"
+        }`}
+      >
         {loading ? (
-          <div className="p-12 text-center text-xs font-mono text-ink/40 dark:text-[#736C8D]">
+          <div
+            className={`p-12 text-center text-xs font-mono ${
+              isDark ? "text-white/40" : "text-[#15101F]/40"
+            }`}
+          >
             Loading categories...
           </div>
         ) : categories.length === 0 ? (
           <div className="p-12 text-center">
-            <Layers className="w-8 h-8 text-ink/30 dark:text-[#736C8D] mx-auto mb-2" />
-            <p className="text-sm font-medium text-ink dark:text-[#F4F3F8]">No categories found</p>
+            <Layers
+              className={`w-8 h-8 mx-auto mb-2 ${
+                isDark ? "text-white/30" : "text-[#15101F]/30"
+              }`}
+            />
+            <p
+              className={`text-sm font-medium ${
+                isDark ? "text-white" : "text-[#15101F]"
+              }`}
+            >
+              No categories found
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-ink/10 dark:border-[#2A253B] bg-paper/50 dark:bg-white/5 text-[11px] font-mono uppercase tracking-wider text-ink/60 dark:text-[#9E98B3]">
-                  <th className="py-3 px-4 w-20 text-center">Order</th>
-                  <th className="py-3 px-4 w-16">Image</th>
-                  <th className="py-3 px-4">Name & Slug</th>
-                  <th className="py-3 px-4 hidden md:table-cell">Description</th>
-                  <th className="py-3 px-4 w-24 text-center">Products</th>
-                  <th className="py-3 px-4 w-28 text-center">Status</th>
-                  <th className="py-3 px-4 w-36 text-right">Actions</th>
+                <tr
+                  className={`border-b text-[11px] font-mono uppercase tracking-wider ${
+                    isDark
+                      ? "border-white/[0.08] bg-white/[0.03] text-white/60"
+                      : "border-black/[0.06] bg-black/[0.02] text-[#15101F]/65"
+                  }`}
+                >
+                  <th className="py-3.5 px-4 w-20 text-center">Order</th>
+                  <th className="py-3.5 px-4 w-16">Image</th>
+                  <th className="py-3.5 px-4">Name & Slug</th>
+                  <th className="py-3.5 px-4 hidden md:table-cell">Description</th>
+                  <th className="py-3.5 px-4 w-24 text-center">Products</th>
+                  <th className="py-3.5 px-4 w-28 text-center">Status</th>
+                  <th className="py-3.5 px-4 w-36 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ink/5 text-xs">
+              <tbody className="text-xs">
                 {categories.map((cat, idx) => (
-                  <tr key={cat.id} className="hover:bg-paper/30 transition-colors">
+                  <tr
+                    key={cat.id}
+                    className={`transition-colors ${
+                      isDark
+                        ? "border-b border-white/[0.04] hover:bg-white/[0.03]"
+                        : "border-b border-black/[0.04] hover:bg-black/[0.02]"
+                    }`}
+                  >
                     {/* Sort Order & Reordering */}
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3.5 px-4 text-center">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           onClick={() => handleReorder(cat.slug, "up")}
                           disabled={idx === 0}
                           title="Move Up"
-                          className="p-1 text-ink/40 hover:text-ink disabled:opacity-20 transition-colors"
+                          className={`p-1 disabled:opacity-20 transition-colors ${
+                            isDark
+                              ? "text-white/40 hover:text-white"
+                              : "text-[#15101F]/40 hover:text-[#15101F]"
+                          }`}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
-                        <span className="font-mono font-bold text-ink/80 text-[11px] w-4 text-center">
+                        <span
+                          className={`font-mono font-bold text-[11px] w-4 text-center ${
+                            isDark ? "text-white/80" : "text-[#15101F]/80"
+                          }`}
+                        >
                           {cat.sortOrder}
                         </span>
                         <button
                           onClick={() => handleReorder(cat.slug, "down")}
                           disabled={idx === categories.length - 1}
                           title="Move Down"
-                          className="p-1 text-ink/40 hover:text-ink disabled:opacity-20 transition-colors"
+                          className={`p-1 disabled:opacity-20 transition-colors ${
+                            isDark
+                              ? "text-white/40 hover:text-white"
+                              : "text-[#15101F]/40 hover:text-[#15101F]"
+                          }`}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -287,8 +349,14 @@ export default function AdminCategoriesPage() {
                     </td>
 
                     {/* Image Thumbnail */}
-                    <td className="py-3 px-4">
-                      <div className="w-10 h-10 rounded-lg bg-paper border border-ink/10 overflow-hidden flex items-center justify-center">
+                    <td className="py-3.5 px-4">
+                      <div
+                        className={`w-10 h-10 rounded-xl border overflow-hidden flex items-center justify-center ${
+                          isDark
+                            ? "bg-white/[0.04] border-white/10"
+                            : "bg-black/[0.03] border-black/[0.08]"
+                        }`}
+                      >
                         {cat.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -300,39 +368,75 @@ export default function AdminCategoriesPage() {
                             }}
                           />
                         ) : (
-                          <Layers className="w-4 h-4 text-ink/30" />
+                          <Layers
+                            className={`w-4 h-4 ${
+                              isDark ? "text-white/30" : "text-[#15101F]/30"
+                            }`}
+                          />
                         )}
                       </div>
                     </td>
 
                     {/* Name & Slug */}
-                    <td className="py-3 px-4">
-                      <div className="font-medium text-ink dark:text-[#F4F3F8] text-sm">{cat.name}</div>
-                      <div className="font-mono text-[11px] text-ink/50 dark:text-[#9E98B3]">/{cat.slug}</div>
+                    <td className="py-3.5 px-4">
+                      <div
+                        className={`font-medium text-sm ${
+                          isDark ? "text-white" : "text-[#15101F]"
+                        }`}
+                      >
+                        {cat.name}
+                      </div>
+                      <div
+                        className={`font-mono text-[11px] ${
+                          isDark ? "text-white/50" : "text-[#15101F]/50"
+                        }`}
+                      >
+                        /{cat.slug}
+                      </div>
                     </td>
 
                     {/* Description */}
-                    <td className="py-3 px-4 hidden md:table-cell text-ink/70 dark:text-[#C8C3DC] max-w-xs truncate">
+                    <td
+                      className={`py-3.5 px-4 hidden md:table-cell max-w-xs truncate ${
+                        isDark ? "text-white/60" : "text-[#15101F]/65"
+                      }`}
+                    >
                       {cat.description || "—"}
                     </td>
 
                     {/* Products Count */}
-                    <td className="py-3 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono bg-paper dark:bg-[#231E34] border border-ink/10 dark:border-[#382F52] text-ink/80 dark:text-[#DCD8E8] font-bold">
-                        <Package className="w-3 h-3 text-ink/40 dark:text-[#736C8D]" />
+                    <td className="py-3.5 px-4 text-center">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border ${
+                          isDark
+                            ? "bg-white/[0.06] border-white/10 text-white/80"
+                            : "bg-black/[0.04] border-black/[0.08] text-[#15101F]/80"
+                        }`}
+                      >
+                        <Package
+                          className={`w-3 h-3 ${
+                            isDark ? "text-white/40" : "text-[#15101F]/40"
+                          }`}
+                        />
                         {cat.productCount}
                       </span>
                     </td>
 
                     {/* Status Badge */}
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3.5 px-4 text-center">
                       {cat.active ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/25">
                           <CheckCircle2 className="w-3 h-3" />
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-200">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${
+                            isDark
+                              ? "bg-white/10 text-white/60 border-white/10"
+                              : "bg-black/5 text-[#15101F]/60 border-black/10"
+                          }`}
+                        >
                           <EyeOff className="w-3 h-3" />
                           Hidden
                         </span>
@@ -340,29 +444,41 @@ export default function AdminCategoriesPage() {
                     </td>
 
                     {/* Actions */}
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleToggleActive(cat)}
                           title={cat.active ? "Hide category" : "Make active"}
-                          className="p-1.5 rounded-lg border border-ink/10 text-ink/60 hover:text-ink hover:bg-paper transition-colors"
+                          className={`p-1.5 rounded-xl border transition-colors ${
+                            isDark
+                              ? "border-white/10 text-white/60 hover:text-white hover:bg-white/10"
+                              : "border-black/10 text-[#15101F]/60 hover:text-[#15101F] hover:bg-black/5"
+                          }`}
                         >
-                          {cat.active ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          {cat.active ? (
+                            <Eye className="w-3.5 h-3.5" />
+                          ) : (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          )}
                         </button>
                         <button
                           onClick={() => handleEdit(cat)}
                           title="Edit category"
-                          className="p-1.5 rounded-lg border border-ink/10 text-ink/60 hover:text-violet hover:bg-violet/5 transition-colors"
+                          className={`p-1.5 rounded-xl border transition-colors ${
+                            isDark
+                              ? "border-white/10 text-white/60 hover:text-[#CDB8FF] hover:bg-[#7C3AED]/20"
+                              : "border-black/10 text-[#15101F]/60 hover:text-violet hover:bg-violet/5"
+                          }`}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(cat)}
                           title="Delete category"
-                          className={`p-1.5 rounded-lg border transition-colors ${
+                          className={`p-1.5 rounded-xl border transition-colors ${
                             cat.productCount > 0
-                              ? "border-ink/5 text-ink/20 cursor-not-allowed"
-                              : "border-rose-200 text-rose-600 hover:bg-rose-50"
+                              ? "opacity-30 border-transparent cursor-not-allowed"
+                              : "border-rose-500/20 text-rose-500 hover:bg-rose-500/10"
                           }`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -379,20 +495,40 @@ export default function AdminCategoriesPage() {
 
       {/* Add / Edit Category Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-ink/15 shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between p-5 border-b border-ink/10 bg-paper/50">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            className={`rounded-3xl border shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150 backdrop-blur-2xl ${
+              isDark
+                ? "bg-[#191426]/95 border-white/15 text-white shadow-black/60"
+                : "bg-white/95 border-black/10 text-[#15101F]"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between p-5 border-b ${
+                isDark ? "border-white/10 bg-white/[0.03]" : "border-black/[0.06] bg-black/[0.02]"
+              }`}
+            >
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-violet/10 text-violet">
+                <span
+                  className={`p-1.5 rounded-lg ${
+                    isDark ? "bg-[#7C3AED]/20 text-[#CDB8FF]" : "bg-violet/10 text-violet"
+                  }`}
+                >
                   <Layers className="w-4 h-4" />
                 </span>
-                <h3 className="font-display font-bold text-base text-ink">
+                <h3
+                  className={`font-display font-bold text-base ${
+                    isDark ? "text-white" : "text-[#15101F]"
+                  }`}
+                >
                   {editingCategory ? "Edit Category" : "Add New Category"}
                 </h3>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-ink/40 hover:text-ink rounded-lg transition-colors"
+                className={`p-1.5 rounded-lg transition-colors ${
+                  isDark ? "text-white/40 hover:text-white" : "text-[#15101F]/40 hover:text-[#15101F]"
+                }`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -400,7 +536,11 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleSave} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-mono font-medium text-ink/75 mb-1">
+                <label
+                  className={`block text-xs font-mono font-medium mb-1 ${
+                    isDark ? "text-white/70" : "text-[#15101F]/75"
+                  }`}
+                >
                   Category Name *
                 </label>
                 <input
@@ -409,12 +549,20 @@ export default function AdminCategoriesPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Magnetic Badges"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-ink/15 focus:outline-none focus:border-violet"
+                  className={`w-full px-3 py-2 text-xs rounded-xl border transition-all focus:outline-none ${
+                    isDark
+                      ? "bg-white/[0.05] border-white/10 text-white placeholder:text-white/40 focus:border-[#7C3AED]"
+                      : "bg-black/[0.03] border-black/10 text-[#15101F] placeholder:text-[#15101F]/40 focus:border-violet"
+                  }`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono font-medium text-ink/75 mb-1">
+                <label
+                  className={`block text-xs font-mono font-medium mb-1 ${
+                    isDark ? "text-white/70" : "text-[#15101F]/75"
+                  }`}
+                >
                   Slug (URL Path)
                 </label>
                 <input
@@ -422,10 +570,14 @@ export default function AdminCategoriesPage() {
                   value={formSlug}
                   onChange={(e) => setFormSlug(e.target.value)}
                   placeholder="auto-generated from name if blank"
-                  className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-ink/15 focus:outline-none focus:border-violet"
+                  className={`w-full px-3 py-2 text-xs font-mono rounded-xl border transition-all focus:outline-none ${
+                    isDark
+                      ? "bg-white/[0.05] border-white/10 text-white placeholder:text-white/40 focus:border-[#7C3AED]"
+                      : "bg-black/[0.03] border-black/10 text-[#15101F] placeholder:text-[#15101F]/40 focus:border-violet"
+                  }`}
                 />
                 {editingCategory && (
-                  <p className="text-[11px] font-mono text-amber-700 mt-1 flex items-center gap-1">
+                  <p className="text-[11px] font-mono text-amber-500 mt-1 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3 shrink-0" />
                     Changing the slug will preserve the old URL with a 301 redirect.
                   </p>
@@ -433,7 +585,11 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-mono font-medium text-ink/75 mb-1">
+                <label
+                  className={`block text-xs font-mono font-medium mb-1 ${
+                    isDark ? "text-white/70" : "text-[#15101F]/75"
+                  }`}
+                >
                   Description
                 </label>
                 <textarea
@@ -441,12 +597,20 @@ export default function AdminCategoriesPage() {
                   value={formDesc}
                   onChange={(e) => setFormDesc(e.target.value)}
                   placeholder="Short description for storefront collection..."
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-ink/15 focus:outline-none focus:border-violet"
+                  className={`w-full px-3 py-2 text-xs rounded-xl border transition-all focus:outline-none ${
+                    isDark
+                      ? "bg-white/[0.05] border-white/10 text-white placeholder:text-white/40 focus:border-[#7C3AED]"
+                      : "bg-black/[0.03] border-black/10 text-[#15101F] placeholder:text-[#15101F]/40 focus:border-violet"
+                  }`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono font-medium text-ink/75 mb-1">
+                <label
+                  className={`block text-xs font-mono font-medium mb-1 ${
+                    isDark ? "text-white/70" : "text-[#15101F]/75"
+                  }`}
+                >
                   Image Path / URL
                 </label>
                 <input
@@ -454,13 +618,25 @@ export default function AdminCategoriesPage() {
                   value={formImage}
                   onChange={(e) => setFormImage(e.target.value)}
                   placeholder="/categories/badges.jpg"
-                  className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-ink/15 focus:outline-none focus:border-violet"
+                  className={`w-full px-3 py-2 text-xs font-mono rounded-xl border transition-all focus:outline-none ${
+                    isDark
+                      ? "bg-white/[0.05] border-white/10 text-white placeholder:text-white/40 focus:border-[#7C3AED]"
+                      : "bg-black/[0.03] border-black/10 text-[#15101F] placeholder:text-[#15101F]/40 focus:border-violet"
+                  }`}
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-ink/10">
+              <div
+                className={`grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t ${
+                  isDark ? "border-white/10" : "border-black/10"
+                }`}
+              >
                 <div>
-                  <label className="block text-xs font-mono font-medium text-ink/75 mb-1">
+                  <label
+                    className={`block text-xs font-mono font-medium mb-1 ${
+                      isDark ? "text-white/70" : "text-[#15101F]/75"
+                    }`}
+                  >
                     SEO Meta Title
                   </label>
                   <input
@@ -468,11 +644,19 @@ export default function AdminCategoriesPage() {
                     value={formSeoTitle}
                     onChange={(e) => setFormSeoTitle(e.target.value)}
                     placeholder="Custom Badges | Purple Friday"
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-ink/15 focus:outline-none focus:border-violet"
+                    className={`w-full px-3 py-2 text-xs rounded-xl border transition-all focus:outline-none ${
+                      isDark
+                        ? "bg-white/[0.05] border-white/10 text-white placeholder:text-white/40 focus:border-[#7C3AED]"
+                        : "bg-black/[0.03] border-black/10 text-[#15101F] placeholder:text-[#15101F]/40 focus:border-violet"
+                    }`}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono font-medium text-ink/75 mb-1">
+                  <label
+                    className={`block text-xs font-mono font-medium mb-1 ${
+                      isDark ? "text-white/70" : "text-[#15101F]/75"
+                    }`}
+                  >
                     SEO Meta Description
                   </label>
                   <input
@@ -480,7 +664,11 @@ export default function AdminCategoriesPage() {
                     value={formSeoDesc}
                     onChange={(e) => setFormSeoDesc(e.target.value)}
                     placeholder="Meta description for search engines..."
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-ink/15 focus:outline-none focus:border-violet"
+                    className={`w-full px-3 py-2 text-xs rounded-xl border transition-all focus:outline-none ${
+                      isDark
+                        ? "bg-white/[0.05] border-white/10 text-white placeholder:text-white/40 focus:border-[#7C3AED]"
+                        : "bg-black/[0.03] border-black/10 text-[#15101F] placeholder:text-[#15101F]/40 focus:border-violet"
+                    }`}
                   />
                 </div>
               </div>
@@ -491,18 +679,31 @@ export default function AdminCategoriesPage() {
                   id="catActive"
                   checked={formActive}
                   onChange={(e) => setFormActive(e.target.checked)}
-                  className="rounded border-ink/20 text-violet focus:ring-violet"
+                  className="rounded border-violet text-violet focus:ring-violet"
                 />
-                <label htmlFor="catActive" className="text-xs font-mono text-ink/80 select-none">
+                <label
+                  htmlFor="catActive"
+                  className={`text-xs font-mono select-none ${
+                    isDark ? "text-white/80" : "text-[#15101F]/80"
+                  }`}
+                >
                   Active (visible on storefront)
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-ink/10">
+              <div
+                className={`flex items-center justify-end gap-2 pt-4 border-t ${
+                  isDark ? "border-white/10" : "border-black/10"
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-ink/15 text-xs font-mono rounded-xl hover:bg-paper transition-colors"
+                  className={`px-4 py-2 border text-xs font-mono rounded-xl transition-colors ${
+                    isDark
+                      ? "border-white/10 text-white/70 hover:bg-white/10"
+                      : "border-black/15 text-[#15101F]/70 hover:bg-black/5"
+                  }`}
                 >
                   Cancel
                 </button>
@@ -518,6 +719,6 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       )}
-    </div>
-  );
+        </div>
+        );
 }

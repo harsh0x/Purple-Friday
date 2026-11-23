@@ -67,34 +67,34 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
   };
 
   return (
-      <AdminThemeContext.Provider
-        value={{
-          theme,
-          toggleTheme,
-          setTheme,
-          transparentSidebar,
-          setTransparentSidebar,
-          toggleTransparentSidebar,
-        }}
-      >
-        <div
-          data-admin-root="true"
-          data-theme={theme}
-          data-transparent-sidebar={transparentSidebar ? "true" : "false"}
+    <AdminThemeContext.Provider
+      value={{
+        theme,
+        toggleTheme,
+        setTheme,
+        transparentSidebar,
+        setTransparentSidebar,
+        toggleTransparentSidebar,
+      }}
+    >
+      <div
+        data-admin-root="true"
+        data-theme={theme}
+        data-transparent-sidebar={transparentSidebar ? "true" : "false"}
           className={`admin-portal min-h-screen ${theme === "dark" ? "admin-dark dark" : "admin-light"
-            } transition-colors duration-200`}
-        >
-          {children}
-        </div>
-      </AdminThemeContext.Provider>
-      );
+          } transition-colors duration-200`}
+      >
+        {children}
+      </div>
+    </AdminThemeContext.Provider>
+  );
 }
 
 export function useAdminTheme(): AdminThemeContextType {
   const context = useContext(AdminThemeContext);
-      if (!context) {
-      return {
-        theme: "dark",
+  if (!context) {
+    return {
+      theme: "dark",
       toggleTheme: () => { },
       setTheme: () => { },
       transparentSidebar: true,
@@ -102,5 +102,5 @@ export function useAdminTheme(): AdminThemeContextType {
       toggleTransparentSidebar: () => { },
     };
   }
-      return context;
+  return context;
 }

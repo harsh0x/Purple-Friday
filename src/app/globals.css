@@ -163,123 +163,195 @@
 }
 
 
-  /* Remap monospace so DM Mono is used strictly for numbers, codes, and chips */
-  [data-admin-root] .font-mono:not([data-mono-strict]):not(.font-mono-code):not(code):not(pre):not([data-number]):not([data-chip]) {
-    font-family: var(--font-instrument), "Instrument Sans", sans-serif;
-    letter-spacing: normal;
+/* Remap monospace so DM Mono is used strictly for numbers, codes, and chips */
+[data-admin-root] .font-mono:not([data-mono-strict]):not(.font-mono-code):not(code):not(pre):not([data-number]):not([data-chip]) {
+  font-family: var(--font-instrument), "Instrument Sans", sans-serif;
+  letter-spacing: normal;
+}
+
+/* Monospace reserved strictly for KPI numbers, Order IDs, SKU codes, timestamps, and chips */
+[data-admin-root] [data-mono-strict],
+[data-admin-root] .font-mono-code,
+[data-admin-root] code,
+[data-admin-root] pre,
+[data-admin-root] [data-order-id],
+
+[data-admin-root] [data-sku],
+[data-admin-root] [data-number],
+[data-admin-root] [data-chip] {
+  font-family: var(--font-dm-mono), "DM Mono", monospace !important;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* 2. Admin Portal Theme System (Dark Mode & Light Mode) */
+[data-admin-root].admin-dark,
+[data-admin-root][data-theme="dark"],
+.admin-dark {
+  --admin-canvas: #0A0713;
+  --admin-surface: #100C1B;
+  --admin-card: rgba(255, 255, 255, 0.04);
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-text-primary: #F4F3F8;
+  --admin-text-secondary: #9E98B3;
+  --admin-text-muted: #736C8D;
+  --admin-accent-violet: #7C3AED;
+  --admin-accent-lime: #D9F99D;
+  background-color: #0A0713;
+  color: #F4F3F8;
+}
+
+[data-admin-root].admin-light,
+[data-admin-root][data-theme="light"],
+.admin-light {
+  --admin-canvas: #F3F5FA;
+  --admin-surface: #FFFFFF;
+  --admin-card: rgba(255, 255, 255, 0.85);
+  --admin-border: rgba(0, 0, 0, 0.08);
+  --admin-text-primary: #15101F;
+  --admin-text-secondary: #5C5570;
+  --admin-text-muted: #8E87A0;
+  --admin-accent-violet: #6A2CFF;
+  --admin-accent-lime: #4D7C0F;
+  background-color: #F3F5FA;
+  color: #15101F;
+}
+
+/* Glassmorphism Frosted Tile Component System */
+.admin-glass-tile {
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-dark .admin-glass-tile,
+[data-theme="dark"] .admin-glass-tile {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 32px 0 rgba(0, 0, 0, 0.35);
+}
+
+.admin-dark .admin-glass-tile:hover,
+[data-theme="dark"] .admin-glass-tile:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(124, 58, 237, 0.4);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.12),
+    0 16px 40px 0 rgba(0, 0, 0, 0.45),
+    0 0 20px 0 rgba(124, 58, 237, 0.15);
+}
+
+.admin-light .admin-glass-tile,
+[data-theme="light"] .admin-glass-tile {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 24px 0 rgba(0, 0, 0, 0.04);
+}
+
+.admin-light .admin-glass-tile:hover,
+[data-theme="light"] .admin-glass-tile:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(106, 44, 255, 0.25);
+  box-shadow:
+    inset 0 1px 1px 0 rgba(255, 255, 255, 1),
+    0 12px 30px 0 rgba(0, 0, 0, 0.06),
+    0 0 20px 0 rgba(106, 44, 255, 0.08);
+}
+
+/* Content Surface (Main Container) */
+.admin-dark main,
+[data-theme="dark"] main {
+  background-color: rgba(16, 12, 27, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #F4F3F8 !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+.admin-light main,
+[data-theme="light"] main {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(0, 0, 0, 0.07) !important;
+  color: #15101F !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* Cards & Surfaces */
+.admin-dark .bg-white,
+[data-theme="dark"] .bg-white {
+  background-color: #1A1726 !important;
+  border-color: #2A253B !important;
+  color: #F4F3F8 !important;
+}
+
+.admin-dark .bg-\[\#FAF7F2\],
+.admin-dark .bg-\[\#F5F0E8\],
+[data-theme="dark"] .bg-\[\#FAF7F2\],
+[data-theme="dark"] .bg-\[\#F5F0E8\] {
+  background-color: #151220 !important;
+  border-color: #2A253B !important;
+  color: #F4F3F8 !important;
+}
+
+/* Borders */
+.admin-dark .border-\[\#15101F\]\/10,
+.admin-dark .border-\[\#15101F\]\/15,
+.admin-dark .border-\[\#15101F\]\/20,
+.admin-dark .border-\[\#15101F\]\/5,
+.admin-dark .border-ink,
+.admin-dark .border-ink\/5,
+.admin-dark .border-ink\/10,
+.admin-dark .border-ink\/15,
+.admin-dark .border-ink\/20,
+.admin-dark .border-pf-ink\/10,
+.admin-dark .border-pf-ink\/15,
+.admin-dark .border-pf-ink\/20,
+[data-theme="dark"] .border-\[\#15101F\]\/10,
+[data-theme="dark"] .border-\[\#15101F\]\/15,
+[data-theme="dark"] .border-\[\#15101F\]\/20,
+  [data-theme="dark"] .border-\[\#15101F\]\/5,
+  [data-theme="dark"] .border-ink,
+  [data-theme="dark"] .border-ink\/5,
+  [data-theme="dark"] .border-ink\/10,
+  [data-theme="dark"] .border-ink\/15,
+  [data-theme="dark"] .border-ink\/20 {
+    border-color: #2A253B !important;
   }
 
-  /* Monospace reserved strictly for KPI numbers, Order IDs, SKU codes, timestamps, and chips */
-  [data-admin-root] [data-mono-strict],
-  [data-admin-root] .font-mono-code,
-  [data-admin-root] code,
-  [data-admin-root] pre,
-  [data-admin-root] [data-order-id],
+  .admin-dark .divide-ink\/5>*+*,
+  .admin-dark .divide-ink\/10>*+*,
+  [data-theme="dark"] .divide-ink\/5>*+*,
+  [data-theme="dark"] .divide-ink\/10>*+* {
+    border-color: #2A253B !important;
+  }
 
-    [data-admin-root] [data-sku],
-    [data-admin-root] [data-number],
-    [data-admin-root] [data-chip] {
-      font-family: var(--font-dm-mono), "DM Mono", monospace !important;
-      font-feature-settings: "tnum" 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
-    }
+  /* Paper Surfaces & Pill Badges in Dark Mode */
+  .admin-dark .bg-paper,
+  .admin-dark .bg-paper\/50,
+  .admin-dark .bg-paper\/40,
+  .admin-dark .bg-paper\/30,
+  .admin-dark .bg-paper\/20,
+  .admin-dark .bg-pf-paper,
+  .admin-dark .bg-pf-paper\/50,
+  [data-theme="dark"] .bg-paper,
+  [data-theme="dark"] .bg-paper\/50,
+  [data-theme="dark"] .bg-paper\/40,
+  [data-theme="dark"] .bg-paper\/30,
+  [data-theme="dark"] .bg-paper\/20,
+  [data-theme="dark"] .bg-pf-paper {
+    background-color: #231E34 !important;
+    color: #F4F3F8 !important;
+    border-color: #382F52 !important;
+  }
 
-    /* 2. Dark Theme Palette (Obsidian / Slate / Purple Friday Electric Violet & Lime) */
-    [data-admin-root].admin-dark,
-    [data-admin-root][data-theme="dark"],
-    .admin-dark {
-      --admin-canvas: #0F0D15;
-      --admin-surface: #13111C;
-      --admin-card: #1A1726;
-      --admin-border: #2A253B;
-      --admin-text-primary: #F4F3F8;
-      --admin-text-secondary: #9E98B3;
-      --admin-text-muted: #736C8D;
-      --admin-accent-violet: #7C3AED;
-      --admin-accent-lime: #D9F99D;
-      background-color: #0F0D15;
-      color: #F4F3F8;
-    }
-
-    /* Content Surface (Main Container) */
-    .admin-dark main,
-    [data-theme="dark"] main {
-      background-color: #13111C !important;
-      border-color: #2A253B !important;
-      color: #F4F3F8 !important;
-    }
-
-    /* Cards & Surfaces */
-    .admin-dark .bg-white,
-    [data-theme="dark"] .bg-white {
-      background-color: #1A1726 !important;
-      border-color: #2A253B !important;
-      color: #F4F3F8 !important;
-    }
-
-    .admin-dark .bg-\[\#FAF7F2\],
-    .admin-dark .bg-\[\#F5F0E8\],
-    [data-theme="dark"] .bg-\[\#FAF7F2\],
-    [data-theme="dark"] .bg-\[\#F5F0E8\] {
-      background-color: #151220 !important;
-      border-color: #2A253B !important;
-      color: #F4F3F8 !important;
-    }
-
-    /* Borders */
-    .admin-dark .border-\[\#15101F\]\/10,
-    .admin-dark .border-\[\#15101F\]\/15,
-    .admin-dark .border-\[\#15101F\]\/20,
-    .admin-dark .border-\[\#15101F\]\/5,
-    .admin-dark .border-ink,
-    .admin-dark .border-ink\/5,
-    .admin-dark .border-ink\/10,
-    .admin-dark .border-ink\/15,
-    .admin-dark .border-ink\/20,
-    .admin-dark .border-pf-ink\/10,
-    .admin-dark .border-pf-ink\/15,
-    .admin-dark .border-pf-ink\/20,
-    [data-theme="dark"] .border-\[\#15101F\]\/10,
-    [data-theme="dark"] .border-\[\#15101F\]\/15,
-    [data-theme="dark"] .border-\[\#15101F\]\/20,
-    [data-theme="dark"] .border-\[\#15101F\]\/5,
-    [data-theme="dark"] .border-ink,
-    [data-theme="dark"] .border-ink\/5,
-    [data-theme="dark"] .border-ink\/10,
-    [data-theme="dark"] .border-ink\/15,
-    [data-theme="dark"] .border-ink\/20 {
-      border-color: #2A253B !important;
-    }
-
-    .admin-dark .divide-ink\/5 > * + *,
-    .admin-dark .divide-ink\/10 > * + *,
-    [data-theme="dark"] .divide-ink\/5 > * + *,
-    [data-theme="dark"] .divide-ink\/10 > * + * {
-      border-color: #2A253B !important;
-    }
-
-    /* Paper Surfaces & Pill Badges in Dark Mode */
-    .admin-dark .bg-paper,
-    .admin-dark .bg-paper\/50,
-    .admin-dark .bg-paper\/40,
-    .admin-dark .bg-paper\/30,
-    .admin-dark .bg-paper\/20,
-    .admin-dark .bg-pf-paper,
-    .admin-dark .bg-pf-paper\/50,
-    [data-theme="dark"] .bg-paper,
-    [data-theme="dark"] .bg-paper\/50,
-    [data-theme="dark"] .bg-paper\/40,
-    [data-theme="dark"] .bg-paper\/30,
-    [data-theme="dark"] .bg-paper\/20,
-    [data-theme="dark"] .bg-pf-paper {
-      background-color: #231E34 !important;
-      color: #F4F3F8 !important;
-      border-color: #382F52 !important;
-    }
-
-    /* Typography Colors in Dark Mode */
-    .admin-dark .text-\[\#15101F\],
+  /* Typography Colors in Dark Mode */
+  .admin-dark .text-\[\#15101F\],
     .admin-dark .text-ink,
     .admin-dark .text-pf-ink,
     [data-theme="dark"] .text-\[\#15101F\],
@@ -304,175 +376,200 @@
     [data-theme="dark"] .text-\[\#15101F\]\/60,
     [data-theme="dark"] .text-\[\#15101F\]\/65,
     [data-theme="dark"] .text-\[\#15101F\]\/70,
-    [data-theme="dark"] .text-\[\#15101F\]\/80,
-    [data-theme="dark"] .text-ink\/90,
-    [data-theme="dark"] .text-ink\/80,
-    [data-theme="dark"] .text-ink\/75,
-    [data-theme="dark"] .text-ink\/70,
-    [data-theme="dark"] .text-ink\/65,
-    [data-theme="dark"] .text-ink\/60 {
-      color: #C8C3DC !important;
-    }
+      [data-theme="dark"] .text-\[\#15101F\]\/80,
+      [data-theme="dark"] .text-ink\/90,
+      [data-theme="dark"] .text-ink\/80,
+      [data-theme="dark"] .text-ink\/75,
+      [data-theme="dark"] .text-ink\/70,
+      [data-theme="dark"] .text-ink\/65,
+      [data-theme="dark"] .text-ink\/60 {
+        color: #C8C3DC !important;
+      }
 
-    .admin-dark .text-\[\#15101F\]\/40,
-    .admin-dark .text-\[\#15101F\]\/50,
-    .admin-dark .text-ink\/50,
-    .admin-dark .text-ink\/40,
-    .admin-dark .text-pf-ink\/50,
-    .admin-dark .text-pf-ink\/40,
-    [data-theme="dark"] .text-\[\#15101F\]\/40,
-    [data-theme="dark"] .text-\[\#15101F\]\/50,
-    [data-theme="dark"] .text-ink\/50,
-    [data-theme="dark"] .text-ink\/40 {
-      color: #928BAF !important;
-    }
+      .admin-dark .text-\[\#15101F\]\/40,
+      .admin-dark .text-\[\#15101F\]\/50,
+      .admin-dark .text-ink\/50,
+      .admin-dark .text-ink\/40,
+      .admin-dark .text-pf-ink\/50,
+      .admin-dark .text-pf-ink\/40,
+      [data-theme="dark"] .text-\[\#15101F\]\/40,
+        [data-theme="dark"] .text-\[\#15101F\]\/50,
+        [data-theme="dark"] .text-ink\/50,
+        [data-theme="dark"] .text-ink\/40 {
+          color: #928BAF !important;
+        }
 
-    .admin-dark .text-ink\/30,
-    .admin-dark .text-ink\/20,
-    .admin-dark .text-pf-ink\/30,
-    [data-theme="dark"] .text-ink\/30,
-    [data-theme="dark"] .text-ink\/20 {
-      color: #6C6488 !important;
-    }
+        .admin-dark .text-ink\/30,
+        .admin-dark .text-ink\/20,
+        .admin-dark .text-pf-ink\/30,
+        [data-theme="dark"] .text-ink\/30,
+        [data-theme="dark"] .text-ink\/20 {
+          color: #6C6488 !important;
+        }
 
-    /* Form Controls in Dark Mode */
-    .admin-dark input:not([type="checkbox"]):not([type="radio"]),
-    .admin-dark select,
-    .admin-dark textarea,
-    [data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
-    [data-theme="dark"] select,
-    [data-theme="dark"] textarea {
-      background-color: #1A1726 !important;
-      color: #F4F3F8 !important;
-      border-color: #2A253B !important;
-    }
+        /* Form Controls in Dark Mode */
+        .admin-dark input:not([type="checkbox"]):not([type="radio"]),
+        .admin-dark select,
+        .admin-dark textarea,
+        [data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+        [data-theme="dark"] select,
+        [data-theme="dark"] textarea {
+          background-color: #1A1726 !important;
+          color: #F4F3F8 !important;
+          border-color: #2A253B !important;
+        }
 
-    .admin-dark input::placeholder,
-    [data-theme="dark"] input::placeholder {
-      color: #736C8D !important;
-    }
+        .admin-dark input::placeholder,
+        [data-theme="dark"] input::placeholder {
+          color: #736C8D !important;
+        }
 
-    .admin-dark select option,
-    [data-theme="dark"] select option {
-      background-color: #1A1726 !important;
-      color: #F4F3F8 !important;
-    }
+        .admin-dark select option,
+        [data-theme="dark"] select option {
+          background-color: #1A1726 !important;
+          color: #F4F3F8 !important;
+        }
 
-    /* Interactive hover states */
-    .admin-dark .hover\:bg-paper:hover,
-    [data-theme="dark"] .hover\:bg-paper:hover {
-      background-color: #2B253F !important;
-    }
+        /* Interactive hover states */
+        .admin-dark .hover\:bg-paper:hover,
+        [data-theme="dark"] .hover\:bg-paper:hover {
+          background-color: #2B253F !important;
+        }
 
-    .admin-dark .hover\:text-ink:hover,
-    [data-theme="dark"] .hover\:text-ink:hover {
-      color: #FFFFFF !important;
-    }
+        .admin-dark .hover\:text-ink:hover,
+        [data-theme="dark"] .hover\:text-ink:hover {
+          color: #FFFFFF !important;
+        }
 
-    /* Dark Mode Table Styling */
-    .admin-dark table thead tr,
-    [data-theme="dark"] table thead tr {
-      background-color: #151220 !important;
-      color: #9E98B3 !important;
-      border-color: #2A253B !important;
-    }
+        /* Dark Mode Table Styling */
+        .admin-dark table thead tr,
+        [data-theme="dark"] table thead tr {
+          background-color: #151220 !important;
+          color: #9E98B3 !important;
+          border-color: #2A253B !important;
+        }
 
-    .admin-dark table tbody tr,
-    [data-theme="dark"] table tbody tr {
-      border-color: #2A253B !important;
-      color: #F4F3F8 !important;
-    }
+        .admin-dark table tbody tr,
+        [data-theme="dark"] table tbody tr {
+          border-color: #2A253B !important;
+          color: #F4F3F8 !important;
+        }
 
-    .admin-dark table tbody tr:hover,
-    [data-theme="dark"] table tbody tr:hover {
-      background-color: #211D32 !important;
-    }
+        .admin-dark table tbody tr:hover,
+        [data-theme="dark"] table tbody tr:hover {
+          background-color: #211D32 !important;
+        }
 
-    /* Status Badges in Dark Mode */
-    .admin-dark .bg-rose-100,
-    [data-theme="dark"] .bg-rose-100 {
-      background-color: rgba(225, 29, 72, 0.2) !important;
-      color: #FDA4AF !important;
-      border-color: rgba(225, 29, 72, 0.4) !important;
-    }
+        /* Status Badges in Dark Mode */
+        .admin-dark .bg-rose-100,
+        [data-theme="dark"] .bg-rose-100 {
+          background-color: rgba(225, 29, 72, 0.2) !important;
+          color: #FDA4AF !important;
+          border-color: rgba(225, 29, 72, 0.4) !important;
+        }
 
-    .admin-dark .bg-amber-100,
-    [data-theme="dark"] .bg-amber-100 {
-      background-color: rgba(245, 158, 11, 0.2) !important;
-      color: #FCD34D !important;
-      border-color: rgba(245, 158, 11, 0.4) !important;
-    }
+        .admin-dark .bg-amber-100,
+        [data-theme="dark"] .bg-amber-100 {
+          background-color: rgba(245, 158, 11, 0.2) !important;
+          color: #FCD34D !important;
+          border-color: rgba(245, 158, 11, 0.4) !important;
+        }
 
-    .admin-dark .bg-emerald-100,
-    [data-theme="dark"] .bg-emerald-100 {
-      background-color: rgba(16, 185, 129, 0.2) !important;
-      color: #6EE7B7 !important;
-      border-color: rgba(16, 185, 129, 0.4) !important;
-    }
+        .admin-dark .bg-emerald-100,
+        [data-theme="dark"] .bg-emerald-100 {
+          background-color: rgba(16, 185, 129, 0.2) !important;
+          color: #6EE7B7 !important;
+          border-color: rgba(16, 185, 129, 0.4) !important;
+        }
 
-    .admin-dark .bg-purple-100,
-    [data-theme="dark"] .bg-purple-100 {
-      background-color: rgba(124, 58, 237, 0.2) !important;
-      color: #C4B5FD !important;
-      border-color: rgba(124, 58, 237, 0.4) !important;
-    }
+        .admin-dark .bg-purple-100,
+        [data-theme="dark"] .bg-purple-100 {
+          background-color: rgba(124, 58, 237, 0.2) !important;
+          color: #C4B5FD !important;
+          border-color: rgba(124, 58, 237, 0.4) !important;
+        }
 
-    /* 3. Custom Ultra-Thin Dark Purple Scrollbar for Admin Sidebar */
-    .admin-sidebar-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: rgba(124, 58, 237, 0.45) transparent;
-    }
+        /* 3. Custom Ultra-Thin Dark Purple Scrollbar for Admin Sidebar */
+        .admin-sidebar-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(124, 58, 237, 0.45) transparent;
+        }
 
-    .admin-sidebar-scroll::-webkit-scrollbar {
-      width: 4px;
-    }
+        .admin-sidebar-scroll::-webkit-scrollbar {
+          width: 4px;
+        }
 
-    .admin-sidebar-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
+        .admin-sidebar-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
 
-    .admin-sidebar-scroll::-webkit-scrollbar-thumb {
-      background: rgba(124, 58, 237, 0.35);
-      border-radius: 9999px;
-      transition: background-color 0.2s ease;
-    }
+        .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+          background: rgba(124, 58, 237, 0.35);
+          border-radius: 9999px;
+          transition: background-color 0.2s ease;
+        }
 
-    .admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(139, 92, 246, 0.75);
-    }
+        .admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+          background: rgba(139, 92, 246, 0.75);
+        }
 
-    /* 4. Pure Admin Layout: Body Canvas Invariant (Zero Flash of Paper Canvas) */
-    body:has([data-admin-root]) {
-      background-color: #0F0D15;
-    }
+        /* 4. Pure Admin Layout: Body Canvas Invariant (Zero Flash of Paper Canvas) */
+        body:has([data-admin-root]) {
+          background-color: #0A0713;
+        }
 
-    body:has([data-admin-root][data-theme="light"]) {
-      background-color: #110D1A;
-    }
+        body:has([data-admin-root][data-theme="light"]),
+        body:has([data-admin-root].admin-light) {
+          background-color: #F3F5FA;
+        }
 
-    /* ==============================================================================
+        /* ==============================================================================
    5. LIQUID GLASS SIDEBAR SYSTEM (Controlled by pf_admin_transparent_sidebar)
    ============================================================================== */
 
-    /* Solid Opaque Sidebar Mode (pf_admin_transparent_sidebar = OFF) */
-    .admin-sidebar-solid {
-      background-color: #110E1B !important;
-      border: 1px solid #2A253B !important;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
-    }
+        /* Solid Opaque Sidebar Mode - Dark */
+        .admin-sidebar-solid {
+          background-color: #110E1B !important;
+          border: 1px solid #2A253B !important;
+          box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
+        }
 
-    /* Liquid Glass Sidebar Mode (pf_admin_transparent_sidebar = ON) */
-    .admin-sidebar-liquid-glass {
-      background: linear-gradient(145deg,
-          rgba(26, 20, 42, 0.62) 0%,
-          rgba(17, 14, 27, 0.42) 55%,
-          rgba(34, 23, 56, 0.58) 100%) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-      backdrop-filter: blur(22px) saturate(165%) !important;
-      border: 1px solid rgba(205, 184, 255, 0.16) !important;
-      box-shadow:
-        inset 0 1px 1px 0 rgba(255, 255, 255, 0.14),
-        inset 0 -1px 2px 0 rgba(124, 58, 237, 0.28),
-        0 16px 38px 0 rgba(0, 0, 0, 0.45),
-        0 0 24px 0 rgba(124, 58, 237, 0.12) !important;
-    }
+        /* Solid Opaque Sidebar Mode - Light */
+        .admin-light .admin-sidebar-solid,
+        [data-theme="light"] .admin-sidebar-solid {
+          background-color: #FFFFFF !important;
+          border: 1px solid rgba(0, 0, 0, 0.08) !important;
+          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03) !important;
+        }
+
+        /* Liquid Glass Sidebar Mode - Dark */
+        .admin-sidebar-liquid-glass {
+          background: linear-gradient(145deg,
+              rgba(26, 20, 42, 0.62) 0%,
+              rgba(17, 14, 27, 0.42) 55%,
+              rgba(34, 23, 56, 0.58) 100%) !important;
+          -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+          backdrop-filter: blur(24px) saturate(180%) !important;
+          border: 1px solid rgba(205, 184, 255, 0.16) !important;
+          box-shadow:
+            inset 0 1px 1px 0 rgba(255, 255, 255, 0.14),
+            inset 0 -1px 2px 0 rgba(124, 58, 237, 0.28),
+            0 16px 38px 0 rgba(0, 0, 0, 0.45),
+            0 0 24px 0 rgba(124, 58, 237, 0.12) !important;
+        }
+
+        /* Liquid Glass Sidebar Mode - Light */
+        .admin-light .admin-sidebar-liquid-glass,
+        [data-theme="light"] .admin-sidebar-liquid-glass {
+          background: linear-gradient(145deg,
+              rgba(255, 255, 255, 0.85) 0%,
+              rgba(248, 250, 252, 0.72) 55%,
+              rgba(255, 255, 255, 0.80) 100%) !important;
+          -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+          backdrop-filter: blur(24px) saturate(180%) !important;
+          border: 1px solid rgba(0, 0, 0, 0.08) !important;
+          box-shadow:
+            inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
+            0 16px 38px 0 rgba(0, 0, 0, 0.05),
+            0 0 24px 0 rgba(106, 44, 255, 0.06) !important;
+        }

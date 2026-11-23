@@ -232,16 +232,59 @@
     .admin-dark .border-\[\#15101F\]\/15,
     .admin-dark .border-\[\#15101F\]\/20,
     .admin-dark .border-\[\#15101F\]\/5,
+    .admin-dark .border-ink,
+    .admin-dark .border-ink\/5,
+    .admin-dark .border-ink\/10,
+    .admin-dark .border-ink\/15,
+    .admin-dark .border-ink\/20,
+    .admin-dark .border-pf-ink\/10,
+    .admin-dark .border-pf-ink\/15,
+    .admin-dark .border-pf-ink\/20,
     [data-theme="dark"] .border-\[\#15101F\]\/10,
     [data-theme="dark"] .border-\[\#15101F\]\/15,
     [data-theme="dark"] .border-\[\#15101F\]\/20,
-    [data-theme="dark"] .border-\[\#15101F\]\/5 {
+    [data-theme="dark"] .border-\[\#15101F\]\/5,
+    [data-theme="dark"] .border-ink,
+    [data-theme="dark"] .border-ink\/5,
+    [data-theme="dark"] .border-ink\/10,
+    [data-theme="dark"] .border-ink\/15,
+    [data-theme="dark"] .border-ink\/20 {
       border-color: #2A253B !important;
     }
 
-    /* Typography Colors */
+    .admin-dark .divide-ink\/5 > * + *,
+    .admin-dark .divide-ink\/10 > * + *,
+    [data-theme="dark"] .divide-ink\/5 > * + *,
+    [data-theme="dark"] .divide-ink\/10 > * + * {
+      border-color: #2A253B !important;
+    }
+
+    /* Paper Surfaces & Pill Badges in Dark Mode */
+    .admin-dark .bg-paper,
+    .admin-dark .bg-paper\/50,
+    .admin-dark .bg-paper\/40,
+    .admin-dark .bg-paper\/30,
+    .admin-dark .bg-paper\/20,
+    .admin-dark .bg-pf-paper,
+    .admin-dark .bg-pf-paper\/50,
+    [data-theme="dark"] .bg-paper,
+    [data-theme="dark"] .bg-paper\/50,
+    [data-theme="dark"] .bg-paper\/40,
+    [data-theme="dark"] .bg-paper\/30,
+    [data-theme="dark"] .bg-paper\/20,
+    [data-theme="dark"] .bg-pf-paper {
+      background-color: #231E34 !important;
+      color: #F4F3F8 !important;
+      border-color: #382F52 !important;
+    }
+
+    /* Typography Colors in Dark Mode */
     .admin-dark .text-\[\#15101F\],
-    [data-theme="dark"] .text-\[\#15101F\] {
+    .admin-dark .text-ink,
+    .admin-dark .text-pf-ink,
+    [data-theme="dark"] .text-\[\#15101F\],
+    [data-theme="dark"] .text-ink,
+    [data-theme="dark"] .text-pf-ink {
       color: #F4F3F8 !important;
     }
 
@@ -249,18 +292,81 @@
     .admin-dark .text-\[\#15101F\]\/65,
     .admin-dark .text-\[\#15101F\]\/70,
     .admin-dark .text-\[\#15101F\]\/80,
+    .admin-dark .text-ink\/90,
+    .admin-dark .text-ink\/80,
+    .admin-dark .text-ink\/75,
+    .admin-dark .text-ink\/70,
+    .admin-dark .text-ink\/65,
+    .admin-dark .text-ink\/60,
+    .admin-dark .text-pf-ink\/80,
+    .admin-dark .text-pf-ink\/70,
+    .admin-dark .text-pf-ink\/60,
     [data-theme="dark"] .text-\[\#15101F\]\/60,
     [data-theme="dark"] .text-\[\#15101F\]\/65,
     [data-theme="dark"] .text-\[\#15101F\]\/70,
-    [data-theme="dark"] .text-\[\#15101F\]\/80 {
-      color: #9E98B3 !important;
+    [data-theme="dark"] .text-\[\#15101F\]\/80,
+    [data-theme="dark"] .text-ink\/90,
+    [data-theme="dark"] .text-ink\/80,
+    [data-theme="dark"] .text-ink\/75,
+    [data-theme="dark"] .text-ink\/70,
+    [data-theme="dark"] .text-ink\/65,
+    [data-theme="dark"] .text-ink\/60 {
+      color: #C8C3DC !important;
     }
 
     .admin-dark .text-\[\#15101F\]\/40,
     .admin-dark .text-\[\#15101F\]\/50,
+    .admin-dark .text-ink\/50,
+    .admin-dark .text-ink\/40,
+    .admin-dark .text-pf-ink\/50,
+    .admin-dark .text-pf-ink\/40,
     [data-theme="dark"] .text-\[\#15101F\]\/40,
-    [data-theme="dark"] .text-\[\#15101F\]\/50 {
+    [data-theme="dark"] .text-\[\#15101F\]\/50,
+    [data-theme="dark"] .text-ink\/50,
+    [data-theme="dark"] .text-ink\/40 {
+      color: #928BAF !important;
+    }
+
+    .admin-dark .text-ink\/30,
+    .admin-dark .text-ink\/20,
+    .admin-dark .text-pf-ink\/30,
+    [data-theme="dark"] .text-ink\/30,
+    [data-theme="dark"] .text-ink\/20 {
+      color: #6C6488 !important;
+    }
+
+    /* Form Controls in Dark Mode */
+    .admin-dark input:not([type="checkbox"]):not([type="radio"]),
+    .admin-dark select,
+    .admin-dark textarea,
+    [data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    [data-theme="dark"] select,
+    [data-theme="dark"] textarea {
+      background-color: #1A1726 !important;
+      color: #F4F3F8 !important;
+      border-color: #2A253B !important;
+    }
+
+    .admin-dark input::placeholder,
+    [data-theme="dark"] input::placeholder {
       color: #736C8D !important;
+    }
+
+    .admin-dark select option,
+    [data-theme="dark"] select option {
+      background-color: #1A1726 !important;
+      color: #F4F3F8 !important;
+    }
+
+    /* Interactive hover states */
+    .admin-dark .hover\:bg-paper:hover,
+    [data-theme="dark"] .hover\:bg-paper:hover {
+      background-color: #2B253F !important;
+    }
+
+    .admin-dark .hover\:text-ink:hover,
+    [data-theme="dark"] .hover\:text-ink:hover {
+      color: #FFFFFF !important;
     }
 
     /* Dark Mode Table Styling */

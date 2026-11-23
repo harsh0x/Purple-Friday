@@ -160,17 +160,17 @@ export default function AdminProductsPage() {
         return (
         <div className="space-y-6">
           {/* Top Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ink/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ink/10 dark:border-white/10">
             <div>
               <div className="flex items-center gap-2">
                 <span className="p-2 rounded-xl bg-violet/10 text-violet">
                   <Package className="w-5 h-5" />
                 </span>
-                <h1 className="font-display font-bold text-2xl text-ink tracking-tight">
+                <h1 className="font-display font-bold text-2xl text-ink dark:text-[#F4F3F8] tracking-tight">
                   Catalogue & Products
                 </h1>
               </div>
-              <p className="text-xs font-mono text-ink/60 mt-1">
+              <p className="text-xs font-mono text-ink/60 dark:text-[#9E98B3] mt-1">
                 Single authoritative source of truth for products, pricing slabs, colours, and images
               </p>
             </div>
@@ -178,7 +178,7 @@ export default function AdminProductsPage() {
           <div className="flex items-center gap-2.5 self-start sm:self-auto">
             <Link
               href="/admin/categories"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-ink/15 text-ink/80 text-xs font-mono rounded-xl hover:bg-paper transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-ink/15 dark:border-white/10 text-ink/80 dark:text-[#DCD8E8] text-xs font-mono rounded-xl hover:bg-paper dark:hover:bg-white/10 transition-colors"
             >
               <Layers className="w-3.5 h-3.5" />
               Categories
@@ -194,9 +194,9 @@ export default function AdminProductsPage() {
         </div>
 
           {/* Filter & Search Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-ink/10 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="bg-white dark:bg-[#1A1726] p-4 rounded-2xl border border-ink/10 dark:border-[#2A253B] shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40 dark:text-[#736C8D]" />
               <input
                 type="text"
                 placeholder="Search by name, slug, or category..."
@@ -205,7 +205,7 @@ export default function AdminProductsPage() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                className="w-full pl-9 pr-4 py-2 bg-paper/50 border border-ink/10 rounded-xl text-xs font-mono text-ink placeholder:text-ink/40 focus:outline-none focus:border-violet focus:bg-white transition-all"
+                className="w-full pl-9 pr-4 py-2 bg-paper/50 dark:bg-white/5 border border-ink/10 dark:border-white/10 rounded-xl text-xs font-mono text-ink dark:text-[#F4F3F8] placeholder:text-ink/40 dark:placeholder:text-[#736C8D] focus:outline-none focus:border-violet focus:bg-white dark:focus:bg-white/10 transition-all"
               />
             </div>
 
@@ -217,7 +217,7 @@ export default function AdminProductsPage() {
                     setCategory(e.target.value);
                     setPage(1);
                   }}
-                  className="px-3 py-2 bg-paper/50 border border-ink/10 rounded-xl text-xs font-mono text-ink focus:outline-none focus:border-violet"
+                  className="px-3 py-2 bg-paper/50 dark:bg-white/5 border border-ink/10 dark:border-white/10 rounded-xl text-xs font-mono text-ink dark:text-[#F4F3F8] focus:outline-none focus:border-violet"
                 >
                   <option value="all">All Categories</option>
                   <option value="magnetic-badges">Magnetic Badges</option>
@@ -235,7 +235,7 @@ export default function AdminProductsPage() {
                     setStatus(e.target.value);
                     setPage(1);
                   }}
-                  className="px-3 py-2 bg-paper/50 border border-ink/10 rounded-xl text-xs font-mono text-ink focus:outline-none focus:border-violet"
+                  className="px-3 py-2 bg-paper/50 dark:bg-white/5 border border-ink/10 dark:border-white/10 rounded-xl text-xs font-mono text-ink dark:text-[#F4F3F8] focus:outline-none focus:border-violet"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="ACTIVE">Active</option>
@@ -250,7 +250,7 @@ export default function AdminProductsPage() {
                 setAudience(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 bg-paper/50 border border-ink/10 rounded-xl text-xs font-mono text-ink focus:outline-none focus:border-violet"
+              className="px-3 py-2 bg-paper/50 dark:bg-white/5 border border-ink/10 dark:border-white/10 rounded-xl text-xs font-mono text-ink dark:text-[#F4F3F8] focus:outline-none focus:border-violet"
             >
               <option value="ALL">All Audiences</option>
               <option value="TEAM">Team / Internal</option>
@@ -265,7 +265,7 @@ export default function AdminProductsPage() {
                             setSort(e.target.value);
                             setPage(1);
                           }}
-                          className="px-3 py-2 bg-paper/50 border border-ink/10 rounded-xl text-xs font-mono text-ink focus:outline-none focus:border-violet"
+                          className="px-3 py-2 bg-paper/50 dark:bg-white/5 border border-ink/10 dark:border-white/10 rounded-xl text-xs font-mono text-ink dark:text-[#F4F3F8] focus:outline-none focus:border-violet"
                         >
                           <option value="updatedAt_desc">Newest First</option>
                           <option value="name_asc">Name (A-Z)</option>
@@ -309,16 +309,16 @@ export default function AdminProductsPage() {
               )}
 
               {/* Product List Table */}
-              <div className="bg-white rounded-2xl border border-ink/10 shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#1A1726] rounded-2xl border border-ink/10 dark:border-[#2A253B] shadow-sm overflow-hidden">
                 {loading ? (
-                  <div className="p-12 text-center text-xs font-mono text-ink/40">
+                  <div className="p-12 text-center text-xs font-mono text-ink/40 dark:text-[#736C8D]">
                     Loading products...
                   </div>
                 ) : products.length === 0 ? (
                   <div className="p-12 text-center">
-                    <Package className="w-8 h-8 text-ink/30 mx-auto mb-2" />
-                    <p className="text-sm font-medium text-ink">No products found</p>
-                    <p className="text-xs font-mono text-ink/50 mt-1">
+                    <Package className="w-8 h-8 text-ink/30 dark:text-[#736C8D] mx-auto mb-2" />
+                    <p className="text-sm font-medium text-ink dark:text-[#F4F3F8]">No products found</p>
+                    <p className="text-xs font-mono text-ink/50 dark:text-[#9E98B3] mt-1">
                       Try adjusting your search terms or filters
                     </p>
                   </div>
@@ -326,13 +326,13 @@ export default function AdminProductsPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-ink/10 bg-paper/50 text-[11px] font-mono uppercase tracking-wider text-ink/60">
+                        <tr className="border-b border-ink/10 dark:border-[#2A253B] bg-paper/50 dark:bg-white/5 text-[11px] font-mono uppercase tracking-wider text-ink/60 dark:text-[#9E98B3]">
                           <th className="py-3 px-4 w-10 text-center">
                             <input
                               type="checkbox"
                               checked={selectedIds.length === products.length && products.length > 0}
                               onChange={toggleSelectAll}
-                              className="rounded border-ink/20 text-violet focus:ring-violet"
+                              className="rounded border-ink/20 dark:border-white/20 text-violet focus:ring-violet"
                             />
                           </th>
                           <th className="py-3 px-4 w-14">Image</th>
@@ -345,7 +345,7 @@ export default function AdminProductsPage() {
                           <th className="py-3 px-4 w-44 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-ink/5 text-xs">
+                      <tbody className="divide-y divide-ink/5 dark:divide-[#2A253B] text-xs">
                         {products.map((p) => {
                           const lowestPrice =
                             p.priceTiers && p.priceTiers.length > 0
@@ -372,7 +372,7 @@ export default function AdminProductsPage() {
 
                                   {/* Image Thumbnail */}
                                   <td className="py-3 px-4">
-                                    <div className="w-10 h-10 rounded-lg bg-paper border border-ink/10 overflow-hidden flex items-center justify-center">
+                                    <div className="w-10 h-10 rounded-lg bg-paper dark:bg-white/5 border border-ink/10 dark:border-white/10 overflow-hidden flex items-center justify-center">
                                       {p.images && p.images[0] ? (
                                         // eslint-disable-next-line @next/next/no-img-element
                                         <img
@@ -384,7 +384,7 @@ export default function AdminProductsPage() {
                                           }}
                                         />
                                       ) : (
-                                        <Package className="w-4 h-4 text-ink/30" />
+                                        <Package className="w-4 h-4 text-ink/30 dark:text-[#736C8D]" />
                                       )}
                                     </div>
                                   </td>
@@ -394,22 +394,22 @@ export default function AdminProductsPage() {
                                       <div className="flex items-center gap-1.5">
                                         <Link
                                           href={`/admin/products/${p.slug}`}
-                                          className="font-medium text-ink hover:text-violet transition-colors text-sm"
+                                          className="font-medium text-ink dark:text-[#F4F3F8] hover:text-violet transition-colors text-sm"
                                         >
                                           {p.name}
                                         </Link>
                                         {p.isBestSeller && (
-                                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-50 text-amber-700 border border-amber-200">
+                                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
                                             Best Seller
                                           </span>
                                         )}
                                       </div>
-                                      <div className="font-mono text-[11px] text-ink/50">/{p.slug}</div>
+                                      <div className="font-mono text-[11px] text-ink/50 dark:text-[#9E98B3]">/{p.slug}</div>
                                     </td>
 
                                       {/* Category */}
                                       <td className="py-3 px-4">
-                                        <span className="font-mono text-[11px] text-ink/80 capitalize bg-paper px-2 py-0.5 rounded border border-ink/10">
+                                        <span className="font-mono text-[11px] text-ink/80 dark:text-[#DCD8E8] capitalize bg-paper dark:bg-[#231E34] px-2 py-0.5 rounded border border-ink/10 dark:border-[#382F52]">
                                           {p.categorySlug.replace(/-/g, " ")}
                                         </span>
                                       </td>
@@ -417,17 +417,17 @@ export default function AdminProductsPage() {
                                             {/* Status Badge */}
                                             <td className="py-3 px-4 text-center">
                                               {p.status === "ACTIVE" && !p.archived ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                             <CheckCircle2 className="w-3 h-3" />
                             Active
                           </span>
                         ) : p.status === "DRAFT" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-50 text-amber-700 border border-amber-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
                             <Clock className="w-3 h-3" />
                             Draft
                           </span>
                                               ) : (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-200">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                                   <Archive className="w-3 h-3" />
                                                   Archived
                                                 </span>
@@ -435,29 +435,29 @@ export default function AdminProductsPage() {
                                             </td>
 
                                                   {/* Price From */}
-                                                  <td className="py-3 px-4 text-right font-mono font-medium text-ink">
+                                                  <td className="py-3 px-4 text-right font-mono font-medium text-ink dark:text-[#F4F3F8]">
                                                     {formatINR(lowestPrice)}
                                                   </td>
 
                                                   {/* Stock */}
                                                   <td className="py-3 px-4 text-center">
                                                     {p.stock === null ? (
-                                                      <span className="text-[11px] font-mono text-ink/60 bg-paper px-2 py-0.5 rounded border border-ink/10">
+                                                      <span className="text-[11px] font-mono text-ink/60 dark:text-[#DCD8E8] bg-paper dark:bg-[#231E34] px-2 py-0.5 rounded border border-ink/10 dark:border-[#382F52]">
                                                         Unlimited
                                                       </span>
                         ) : p.stock === 0 ? (
-                          <span className="text-[11px] font-mono text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 font-bold">
+                          <span className="text-[11px] font-mono text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800/60 font-bold">
                             Out of stock
                           </span>
                         ) : (
-                          <span className="text-[11px] font-mono text-ink font-bold">
+                          <span className="text-[11px] font-mono text-ink dark:text-[#F4F3F8] font-bold">
                             {p.stock}
                           </span>
                         )}
                       </td>
 
                       {/* Updated Date */}
-                      <td className="py-3 px-4 text-right font-mono text-[11px] text-ink/50 hidden lg:table-cell">
+                      <td className="py-3 px-4 text-right font-mono text-[11px] text-ink/50 dark:text-[#9E98B3] hidden lg:table-cell">
                         {new Date(p.updatedAt).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -470,14 +470,14 @@ export default function AdminProductsPage() {
                                         <Link
                                           href={`/admin/products/${p.slug}`}
                                           title="Edit Product"
-                                          className="p-1.5 rounded-lg border border-ink/10 text-ink/70 hover:text-violet hover:bg-violet/5 transition-colors"
+                                          className="p-1.5 rounded-lg border border-ink/10 dark:border-white/10 text-ink/70 dark:text-[#DCD8E8] hover:text-violet hover:bg-violet/5 dark:hover:bg-violet/20 transition-colors"
                                         >
                                           Edit
                                         </Link>
                                         <button
                                           onClick={() => handleDuplicate(p.id, p.name)}
                                           title="Duplicate Product"
-                                          className="p-1.5 rounded-lg border border-ink/10 text-ink/70 hover:text-ink hover:bg-paper transition-colors"
+                                          className="p-1.5 rounded-lg border border-ink/10 dark:border-white/10 text-ink/70 dark:text-[#DCD8E8] hover:text-ink hover:bg-paper dark:hover:bg-white/10 transition-colors"
                                         >
                                           <Copy className="w-3.5 h-3.5" />
                                         </button>
@@ -485,14 +485,14 @@ export default function AdminProductsPage() {
                                           href={`/product/${p.slug}`}
                                           target="_blank"
                                           title="View on Store"
-                                          className="p-1.5 rounded-lg border border-ink/10 text-ink/70 hover:text-ink hover:bg-paper transition-colors"
+                                          className="p-1.5 rounded-lg border border-ink/10 dark:border-white/10 text-ink/70 dark:text-[#DCD8E8] hover:text-ink hover:bg-paper dark:hover:bg-white/10 transition-colors"
                                         >
                                           <ExternalLink className="w-3.5 h-3.5" />
                                         </Link>
                                         <button
                                           onClick={() => handleArchiveOrDelete(p.id, p.name)}
                                           title={p.archived ? "Restore / Delete" : "Archive Product"}
-                                          className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors"
+                                          className="p-1.5 rounded-lg border border-rose-200 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                                         >
                                           {p.archived ? <Trash2 className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
                                         </button>
@@ -507,8 +507,8 @@ export default function AdminProductsPage() {
                           )
                         }
 
-        {/* Server Pagination Controls */ }
-                          < div className = "p-4 border-t border-ink/10 bg-paper/30 flex items-center justify-between text-xs font-mono text-ink/60" >
+        {/* Server Pagination Controls */}
+        <div className="p-4 border-t border-ink/10 dark:border-[#2A253B] bg-paper/30 dark:bg-white/5 flex items-center justify-between text-xs font-mono text-ink/60 dark:text-[#9E98B3]">
           <div>
             Showing {(page - 1) * 15 + 1} to {Math.min(page * 15, total)} of {total} products
           </div>
@@ -516,18 +516,18 @@ export default function AdminProductsPage() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-ink/15 bg-white text-ink disabled:opacity-30 hover:bg-paper transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-ink/15 dark:border-white/10 bg-white dark:bg-[#1A1726] text-ink dark:text-[#F4F3F8] disabled:opacity-30 hover:bg-paper dark:hover:bg-white/10 transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               Prev
             </button>
-            <span className="font-bold text-ink">
+            <span className="font-bold text-ink dark:text-[#F4F3F8]">
               Page {page} of {totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-ink/15 bg-white text-ink disabled:opacity-30 hover:bg-paper transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-ink/15 dark:border-white/10 bg-white dark:bg-[#1A1726] text-ink dark:text-[#F4F3F8] disabled:opacity-30 hover:bg-paper dark:hover:bg-white/10 transition-colors"
             >
               Next
               <ChevronRight className="w-3.5 h-3.5" />

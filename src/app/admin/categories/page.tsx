@@ -215,11 +215,11 @@ export default function AdminCategoriesPage() {
             <span className="p-2 rounded-xl bg-violet/10 text-violet">
               <Layers className="w-5 h-5" />
             </span>
-            <h1 className="font-display font-bold text-2xl text-ink tracking-tight">
+            <h1 className="font-display font-bold text-2xl text-ink dark:text-[#F4F3F8] tracking-tight">
               Catalogue Categories
             </h1>
           </div>
-          <p className="text-xs font-mono text-ink/60 mt-1">
+          <p className="text-xs font-mono text-ink/60 dark:text-[#9E98B3] mt-1">
             Organize products, display order, SEO metadata, and storefront visibility
           </p>
         </div>
@@ -234,21 +234,21 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* Categories Table Card */}
-      <div className="bg-white rounded-2xl border border-ink/10 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#1A1726] rounded-2xl border border-ink/10 dark:border-[#2A253B] shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs font-mono text-ink/40">
+          <div className="p-12 text-center text-xs font-mono text-ink/40 dark:text-[#736C8D]">
             Loading categories...
           </div>
         ) : categories.length === 0 ? (
           <div className="p-12 text-center">
-            <Layers className="w-8 h-8 text-ink/30 mx-auto mb-2" />
-            <p className="text-sm font-medium text-ink">No categories found</p>
+            <Layers className="w-8 h-8 text-ink/30 dark:text-[#736C8D] mx-auto mb-2" />
+            <p className="text-sm font-medium text-ink dark:text-[#F4F3F8]">No categories found</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-ink/10 bg-paper/50 text-[11px] font-mono uppercase tracking-wider text-ink/60">
+                <tr className="border-b border-ink/10 dark:border-[#2A253B] bg-paper/50 dark:bg-white/5 text-[11px] font-mono uppercase tracking-wider text-ink/60 dark:text-[#9E98B3]">
                   <th className="py-3 px-4 w-20 text-center">Order</th>
                   <th className="py-3 px-4 w-16">Image</th>
                   <th className="py-3 px-4">Name & Slug</th>
@@ -307,19 +307,19 @@ export default function AdminCategoriesPage() {
 
                     {/* Name & Slug */}
                     <td className="py-3 px-4">
-                      <div className="font-medium text-ink text-sm">{cat.name}</div>
-                      <div className="font-mono text-[11px] text-ink/50">/{cat.slug}</div>
+                      <div className="font-medium text-ink dark:text-[#F4F3F8] text-sm">{cat.name}</div>
+                      <div className="font-mono text-[11px] text-ink/50 dark:text-[#9E98B3]">/{cat.slug}</div>
                     </td>
 
                     {/* Description */}
-                    <td className="py-3 px-4 hidden md:table-cell text-ink/70 max-w-xs truncate">
+                    <td className="py-3 px-4 hidden md:table-cell text-ink/70 dark:text-[#C8C3DC] max-w-xs truncate">
                       {cat.description || "—"}
                     </td>
 
                     {/* Products Count */}
                     <td className="py-3 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono bg-paper border border-ink/10 text-ink/80 font-bold">
-                        <Package className="w-3 h-3 text-ink/40" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono bg-paper dark:bg-[#231E34] border border-ink/10 dark:border-[#382F52] text-ink/80 dark:text-[#DCD8E8] font-bold">
+                        <Package className="w-3 h-3 text-ink/40 dark:text-[#736C8D]" />
                         {cat.productCount}
                       </span>
                     </td>

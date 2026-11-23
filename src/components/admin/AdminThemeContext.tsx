@@ -81,7 +81,7 @@ export function AdminThemeProvider({ children }: { children: React.ReactNode }) 
           data-admin-root="true"
           data-theme={theme}
           data-transparent-sidebar={transparentSidebar ? "true" : "false"}
-          className={`admin-portal min-h-screen ${theme === "dark" ? "admin-dark" : "admin-light"
+          className={`admin-portal min-h-screen ${theme === "dark" ? "admin-dark dark" : "admin-light"
             } transition-colors duration-200`}
         >
           {children}

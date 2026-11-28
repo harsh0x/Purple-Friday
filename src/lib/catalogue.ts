@@ -290,11 +290,11 @@ export function getHeroOfferingProducts(allProducts?: CatalogueProduct[]): HeroO
 
     return {
       id: prod.id,
-      name: cat.name, // e.g. "Magnetic Badge", "Polo T-Shirt", "Caps", "Hoodies"
+      name: prod.name,
       slug: prod.slug,
       categorySlug: prod.categorySlug,
       categoryName: cat.name,
-      photoUrl: HERO_PHOTOS[prod.slug] || `/products/${prod.slug}/card.webp`,
+      photoUrl: HERO_PHOTOS[prod.slug] || `/products/${prod.slug}/front.webp`,
       unitPrice,
       minQty: prod.minQty,
       priceLine: `${formattedUnit} ${minQtyText}`,

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Heart, ShoppingBag, Menu, X, User } from "lucide-react";
+import { Search, Heart, ShoppingBag, Menu, X, User, IdCard, Shirt, Hash } from "lucide-react";
 import { Logo } from "./Logo";
 import { NAV_CATEGORIES, MegaMenuPanel, NavCategoryItem } from "./MegaMenu";
 import { useCart } from "@/hooks/useCart";
@@ -11,70 +11,41 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { useSearchDrawer } from "@/hooks/useSearchDrawer";
 import { cn } from "@/lib/utils";
 
-// Match CMS navigation items to rich preview categories
-function getCategoryForLink(link: { label: string; url: string }): NavCategoryItem | null {
-  const normLabel = link.label.toLowerCase();
-  const normUrl = link.url.toLowerCase();
-
-  return (
-    NAV_CATEGORIES.find((cat) => {
-      const catSlug = cat.slug.toLowerCase();
-      const catName = cat.name.toLowerCase();
-
-      // Direct label or slug match
-      if (normLabel === catName || normLabel.includes(catSlug) || normUrl.includes(catSlug)) {
-        return true;
-      }
-
-      // Tees & Polos / T-Shirts
-      if (
-        cat.slug === "t-shirts" &&
-        (normLabel.includes("tee") ||
-          normLabel.includes("polo") ||
-          normLabel.includes("shirt") ||
-          normUrl.includes("tee") ||
-          normUrl.includes("shirt"))
-      ) {
-        return true;
-      }
-
-      // Hoodies & Sweatshirts
-      if (
-        cat.slug === "hoodies" &&
-        (normLabel.includes("hoodie") ||
-          normLabel.includes("sweatshirt") ||
-          normUrl.includes("hoodie"))
-      ) {
-        return true;
-      }
-
-      // Badges
-      if (
-        cat.slug === "magnetic-badges" &&
-        (normLabel.includes("badge") ||
-          normLabel.includes("pin") ||
-          normUrl.includes("badge"))
-      ) {
-        return true;
-      }
-
-      // Caps & Hats
-      if (
-        cat.slug === "caps" &&
-        (normLabel.includes("cap") ||
-          normLabel.includes("hat") ||
-          normUrl.includes("cap"))
-      ) {
-        return true;
-      }
-
-      return false;
-    }) || null
+  function CapNavIcon({ className }: { className?: string }) {
+    return (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.9}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M4 15a8 8 0 0 1 16 0v2H4v-2Z" />
+          <path d="M12 7v8" />
+          <path d="M4 17c4 2 11 2 18 0" />
+        </svg>
   );
+  }
+
+  const PRIMARY_NAV_ITEMS = [
+    { id: "magnetic-badge", label: "Magnetic Badge", href: "/category/magnetic-badges", categorySlug: "magnetic-badges", icon: "badge" as const },
+    { id: "t-shirts", label: "T-Shirts", href: "/category/t-shirts", categorySlug: "t-shirts", icon: "shirt" as const },
+    { id: "best-seller", label: "Best Seller", href: "/category/best-sellers", categorySlug: null, icon: "hash" as const },
+    { id: "caps", label: "Caps", href: "/category/caps", categorySlug: "caps", icon: "cap" as const },
+  ];
+
+function NavItemIcon({ icon }: { icon: "badge" | "shirt" | "hash" | "cap" }) {
+  if (icon === "badge") return <IdCard className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  if (icon === "shirt") return <Shirt className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  if (icon === "hash") return <Hash className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  return <CapNavIcon className="h-4 w-4 shrink-0" />;
 }
 
 export function Header({
-  cmsNav,
+  cmsNav: _cmsNav,
 }: {
   cmsNav?: {
     links: Array<{ id: string; label: string; url: string; sortOrder?: number }>;
@@ -181,72 +152,38 @@ export function Header({
 
           {/* 2. Middle: Desktop Navigation Links with Mega-Menu Trigger */}
           <nav className="hidden lg:flex items-center space-x-1" aria-label="Main Navigation">
-            {
-              cmsNav?.links && cmsNav.links.length > 0
-                ? cmsNav.links.map((link) => {
-                  const matchedCategory = getCategoryForLink(link);
-                  const isActive = matchedCategory && activeCategory?.slug === matchedCategory.slug;
-                  const isCurrentRoute =
-                    pathname === link.url || (matchedCategory && pathname.includes(matchedCategory.slug));
+                  {
+                    PRIMARY_NAV_ITEMS.map((item) => {
+                      const matchedCategory = item.categorySlug
+                        ? NAV_CATEGORIES.find((cat) => cat.slug === item.categorySlug) || null
+                        : null;
+                      const isActive = matchedCategory && activeCategory?.slug === matchedCategory.slug;
+                      const isCurrentRoute =
+                        pathname === item.href ||
+                        (matchedCategory && pathname.includes(matchedCategory.slug));
 
-                  return (
-                    <div
-                      key={link.id}
-                      onMouseEnter={() => handleMouseEnterCategory(matchedCategory)}
-                      onMouseLeave={handleMouseLeaveNav}
-                      className="relative"
-                    >
-                      <Link
-                        href={matchedCategory ? matchedCategory.href : link.url}
-                        className={cn(
-                          "px-3.5 py-2 text-xs font-mono uppercase tracking-wider font-semibold transition-colors rounded-xs select-none block",
-                          isActive || isCurrentRoute
-                            ? "text-violet font-bold bg-violet/5"
-                            : "text-ink/80 hover:text-ink hover:bg-ink/5"
-                        )}
-                      >
-                        {link.label}
-                      </Link>
-                    </div>
-                  );
-                })
-                : NAV_CATEGORIES.map((cat) => {
-                  const isActive = activeCategory?.slug === cat.slug;
-                  const isCurrentRoute = pathname.includes(cat.slug);
-
-                  return (
-                    <div
-                      key={cat.slug}
-                      onMouseEnter={() => handleMouseEnterCategory(cat)}
-                      onMouseLeave={handleMouseLeaveNav}
-                      className="relative"
-                    >
-                      <Link
-                        href={cat.href}
-                        className={cn(
-                          "px-3.5 py-2 text-xs font-mono uppercase tracking-wider font-semibold transition-colors rounded-xs select-none block",
-                          isActive || isCurrentRoute
-                            ? "text-violet font-bold bg-violet/5"
-                            : "text-ink/80 hover:text-ink hover:bg-ink/5"
-                        )}
-                      >
-                        {cat.name}
-                      </Link>
-                    </div>
-                  );
-                })}
-
-            {/* Best Sellers Flag Link */}
-            <Link
-              href="/category/best-sellers"
-              onMouseEnter={() => handleMouseEnterCategory(null)}
-              className={cn(
-                "px-3 py-1.5 text-xs font-mono uppercase tracking-wider font-bold text-ink rounded-full bg-spot-lime hover:bg-spot-lime-hover transition-colors ml-2 border border-ink shadow-stamp-sm",
-                pathname === "/category/best-sellers" && "ring-2 ring-violet"
-              )}
+            return (
+            <div
+              key={item.id}
+              onMouseEnter={() => handleMouseEnterCategory(matchedCategory)}
+              onMouseLeave={handleMouseLeaveNav}
+              className="relative"
             >
-              ★ Best Sellers
-            </Link>
+              <Link
+                href={item.href}
+                className={cn(
+                  "px-3.5 py-2 text-xs font-mono uppercase tracking-wider font-semibold transition-colors rounded-xs select-none flex items-center gap-1.5",
+                  isActive || isCurrentRoute
+                    ? "text-violet font-bold bg-violet/5"
+                    : "text-ink/80 hover:text-ink hover:bg-ink/5"
+                )}
+              >
+                <NavItemIcon icon={item.icon} />
+                <span>{item.label}</span>
+              </Link>
+            </div>
+            );
+            })}
           </nav>
 
           {/* 3. Right: Action Buttons (Search, Account, Wishlist, Cart) */}
@@ -343,42 +280,20 @@ export function Header({
                 Shop Categories
               </p>
               <nav className="flex flex-col space-y-4">
-                {cmsNav?.links && cmsNav.links.length > 0
-                  ? cmsNav.links.map((link, idx) => {
-                    const matchedCategory = getCategoryForLink(link);
-                    return (
-                      <Link
-                        key={link.id}
-                        href={matchedCategory ? matchedCategory.href : link.url}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="font-display font-extrabold text-2xl text-ink hover:text-violet transition-colors flex items-center justify-between border-b border-ink/10 pb-3"
-                      >
-                        <span>{link.label}</span>
-                        <span className="font-mono text-xs text-ink/40 font-normal">0{idx + 1}</span>
-                      </Link>
-                    );
-                  })
-                  : NAV_CATEGORIES.map((cat, idx) => (
-                    <Link
-                      key={cat.slug}
-                      href={cat.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="font-display font-extrabold text-2xl text-ink hover:text-violet transition-colors flex items-center justify-between border-b border-ink/10 pb-3"
-                      style={{ animationDelay: `${idx * 50}ms` }}
-                    >
-                      <span>{cat.name}</span>
-                      <span className="font-mono text-xs text-ink/40 font-normal">0{idx + 1}</span>
-                    </Link>
-                  ))}
-
-                <Link
-                  href="/category/best-sellers"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-display font-extrabold text-2xl text-ink bg-spot-lime p-3 rounded-sm border border-ink shadow-stamp-sm flex items-center justify-between"
-                >
-                  <span>★ Best Sellers</span>
-                  <span className="font-mono text-xs font-bold uppercase">Popular</span>
-                </Link>
+                {PRIMARY_NAV_ITEMS.map((item, idx) => (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="font-display font-extrabold text-2xl text-ink hover:text-violet transition-colors flex items-center justify-between border-b border-ink/10 pb-3"
+                  >
+                    <span className="flex items-center gap-3">
+                      <NavItemIcon icon={item.icon} />
+                      <span>{item.label}</span>
+                    </span>
+                    <span className="font-mono text-xs text-ink/40 font-normal">0{idx + 1}</span>
+                  </Link>
+                ))}
               </nav>
 
               <div className="pt-6 border-t border-ink/20 space-y-4">

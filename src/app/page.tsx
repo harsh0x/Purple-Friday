@@ -28,12 +28,6 @@ const BestSellersCarousel = dynamic(
   { loading: () => <SectionSkeleton height="h-[520px]" title="Loading Curated Best Sellers..." /> }
 );
 
-// 4. Category Bento Grid (Lazy loaded)
-const CategoryBentoGrid = dynamic(
-  () => import("@/components/home/CategoryBentoGrid").then((m) => m.CategoryBentoGrid),
-  { loading: () => <SectionSkeleton height="h-[600px]" title="Loading Product Bento..." /> }
-);
-
 // 5. How It Works (Lazy loaded)
 const HowItWorksSequence = dynamic(
   () => import("@/components/home/HowItWorksSequence").then((m) => m.HowItWorksSequence),
@@ -118,11 +112,6 @@ export default async function HomePage(props: {
     best_sellers: (
       <div className="py-16 md:py-20 border-b-2 border-ink bg-paper">
         <BestSellersCarousel products={products} />
-      </div>
-    ),
-    categories: (
-      <div className="py-16 md:py-20 border-b-2 border-ink bg-white">
-        <CategoryBentoGrid />
       </div>
     ),
     how_it_works: <HowItWorksSequence />,

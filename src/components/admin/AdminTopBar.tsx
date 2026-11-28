@@ -259,12 +259,12 @@ export function AdminTopBar({
   }
 
   return (
-  <>
+    <>
       <header
-        className={`m-2 sm:m-4 mb-0 px-3.5 sm:px-6 py-2.5 sm:py-3.5 backdrop-blur-xl rounded-3xl transition-all duration-200 flex items-center justify-between gap-2.5 sm:gap-4 ${
+        className={`m-2 sm:m-4 mb-0 px-3.5 sm:px-6 py-2.5 sm:py-3.5 backdrop-blur-xl rounded-3xl shadow-lg flex items-center justify-between gap-2.5 sm:gap-4 transition-colors ${
           isDark
-            ? "bg-[#130E20]/75 border border-white/10 text-white shadow-xl shadow-black/30 ring-1 ring-inset ring-white/[0.04]"
-            : "bg-white/80 border border-black/[0.08] text-[#15101F] shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-inset ring-white/80"
+            ? "bg-[#15101F]/75 border border-white/10 text-white shadow-black/30"
+            : "bg-white/70 border border-white/80 text-slate-900 shadow-[0_4px_20px_rgba(148,163,184,0.12)]"
         }`}
       >
         {/* Left: Mobile trigger & Global Search */}
@@ -272,10 +272,10 @@ export function AdminTopBar({
           {onOpenMobileMenu && (
             <button
               onClick={onOpenMobileMenu}
-              className={`md:hidden p-2 rounded-2xl border transition-colors shrink-0 ${
+              className={`md:hidden p-2 rounded-2xl border shrink-0 transition-colors ${
                 isDark
                   ? "bg-white/5 border-white/10 text-white/70 hover:text-white"
-                  : "bg-black/[0.04] border-black/[0.08] text-[#15101F]/70 hover:text-[#15101F]"
+                  : "bg-white/80 border-slate-200/80 text-slate-600 hover:text-slate-900 shadow-sm"
               }`}
               aria-label="Open navigation menu"
             >
@@ -286,18 +286,16 @@ export function AdminTopBar({
           {/* Wide search trigger */}
           <button
             onClick={() => setCommandPaletteOpen(true)}
-            className={`w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl border transition-all text-xs font-sans group shadow-inner min-w-0 ${
+            className={`w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl border transition-all text-xs font-sans group min-w-0 ${
               isDark
-                ? "bg-[#1C1628] border-white/10 text-white/50 hover:text-white hover:border-white/20"
-                : "bg-black/[0.03] border-black/[0.08] text-[#15101F]/50 hover:text-[#15101F] hover:border-black/20"
+                ? "bg-[#1C1628]/80 border-white/10 text-white/50 hover:text-white hover:border-white/20 shadow-inner"
+                : "bg-white/75 border-slate-200/80 text-slate-400 hover:text-slate-800 hover:border-slate-300 shadow-sm"
             }`}
           >
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <Search
                 className={`w-4 h-4 transition-colors shrink-0 ${
-                  isDark
-                    ? "text-[#CDB8FF] group-hover:text-white"
-                    : "text-[#6A2CFF] group-hover:text-[#15101F]"
+                  isDark ? "text-[#CDB8FF] group-hover:text-white" : "text-violet group-hover:text-violet-hover"
                 }`}
               />
               <span className="truncate text-left">
@@ -307,7 +305,9 @@ export function AdminTopBar({
             </div>
             <kbd
               className={`hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-[10px] font-mono shrink-0 ${
-                isDark ? "bg-white/10 text-white/60" : "bg-black/[0.06] text-[#15101F]/60"
+                isDark
+                  ? "bg-white/10 text-white/60"
+                  : "bg-slate-100 border border-slate-200 text-slate-500"
               }`}
             >
               Ctrl K
@@ -330,17 +330,13 @@ export function AdminTopBar({
               className={`relative w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${
                 isDark
                   ? "bg-white/5 hover:bg-white/10 border-white/10 text-white/80 hover:text-white"
-                  : "bg-black/[0.04] hover:bg-black/[0.07] border-black/[0.08] text-[#15101F]/80 hover:text-[#15101F]"
+                  : "bg-white/80 hover:bg-white border-slate-200/80 text-slate-600 hover:text-slate-900 shadow-sm"
               }`}
               aria-label="Notifications"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span
-                  className={`absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#6A2CFF] text-[10px] font-mono font-bold text-white flex items-center justify-center border-2 ${
-                    isDark ? "border-[#15101F]" : "border-white"
-                  }`}
-                >
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-violet text-[10px] font-mono font-bold text-white flex items-center justify-center border-2 border-white dark:border-[#15101F]">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -349,25 +345,25 @@ export function AdminTopBar({
             {/* Notifications Dropdown */}
             {notificationsOpen && (
               <div
-                className={`absolute right-0 mt-3 w-80 sm:w-96 rounded-3xl shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-2xl ${
+                className={`absolute right-0 mt-3 w-80 sm:w-96 rounded-3xl shadow-2xl p-4 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-2xl border ${
                   isDark
-                    ? "bg-[#191426]/95 border border-white/15 text-white"
-                    : "bg-white/95 border border-black/10 text-[#15101F]"
+                    ? "bg-[#1C1628]/95 border-white/15 text-white"
+                    : "bg-white/95 border-slate-200 text-slate-800"
                 }`}
               >
                 <div
                   className={`flex items-center justify-between pb-3 border-b ${
-                    isDark ? "border-white/10" : "border-black/10"
+                    isDark ? "border-white/10" : "border-slate-100"
                   }`}
                 >
                   <div
                     className={`text-xs font-mono uppercase tracking-wider font-bold flex items-center gap-2 ${
-                      isDark ? "text-white" : "text-[#15101F]"
+                      isDark ? "text-white" : "text-slate-900"
                     }`}
                   >
                     <span>Notifications</span>
                     {unreadCount > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#6A2CFF]/20 text-[#6A2CFF] dark:text-[#CDB8FF] text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#6A2CFF]/20 text-violet dark:text-[#CDB8FF] text-[10px]">
                         {unreadCount} unread
                       </span>
                     )}
@@ -378,20 +374,20 @@ export function AdminTopBar({
                       className={`p-1 rounded-lg transition-colors ${
                         isDark
                           ? "text-white/60 hover:text-white hover:bg-white/10"
-                          : "text-[#15101F]/60 hover:text-[#15101F] hover:bg-black/5"
+                          : "text-slate-400 hover:text-slate-800 hover:bg-slate-100"
                       }`}
                       title={soundEnabled ? "Mute notification chime" : "Enable notification chime"}
                     >
                       {soundEnabled ? (
-                        <Volume2 className="w-3.5 h-3.5 text-emerald-500 dark:text-pf-lime" />
+                        <Volume2 className="w-3.5 h-3.5 text-spot-lime" />
                       ) : (
-                        <VolumeX className="w-3.5 h-3.5 opacity-40" />
+                        <VolumeX className="w-3.5 h-3.5 text-slate-400" />
                       )}
                     </button>
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllRead}
-                        className="text-[11px] font-mono text-[#6A2CFF] dark:text-[#D8FF3F] hover:underline flex items-center gap-1"
+                        className="text-[11px] font-mono text-violet hover:underline flex items-center gap-1 font-semibold"
                       >
                         <Check className="w-3 h-3" />
                         <span>Mark all read</span>
@@ -404,17 +400,15 @@ export function AdminTopBar({
                 {browserPermission === "default" && (
                   <div
                     className={`my-2 p-2.5 rounded-2xl border flex items-center justify-between gap-2 text-xs ${
-                      isDark ? "bg-white/5 border-white/10" : "bg-black/[0.03] border-black/[0.08]"
+                      isDark ? "bg-white/5 border-white/10" : "bg-slate-50 border-slate-200"
                     }`}
                   >
-                    <span
-                      className={`text-[11px] ${isDark ? "text-white/70" : "text-[#15101F]/70"}`}
-                    >
+                    <span className={`text-[11px] ${isDark ? "text-white/70" : "text-slate-600"}`}>
                       Enable desktop alerts?
                     </span>
                     <button
                       onClick={requestBrowserPermission}
-                      className="px-2.5 py-1 bg-[#6A2CFF] hover:bg-[#7C3AED] text-white text-[10px] font-mono font-bold uppercase rounded-xl transition-colors"
+                      className="px-2.5 py-1 bg-violet hover:bg-violet-hover text-white text-[10px] font-mono font-bold uppercase rounded-xl transition-colors"
                     >
                       Allow
                     </button>
@@ -425,7 +419,7 @@ export function AdminTopBar({
                   {notifications.length === 0 ? (
                     <div
                       className={`py-8 text-center text-xs font-mono ${
-                        isDark ? "text-white/40" : "text-[#15101F]/40"
+                        isDark ? "text-white/40" : "text-slate-400"
                       }`}
                     >
                       No notifications at this time.
@@ -438,21 +432,21 @@ export function AdminTopBar({
                           !n.readTime
                             ? isDark
                               ? "bg-white/5 border-[#6A2CFF]/40 text-white"
-                              : "bg-[#6A2CFF]/5 border-[#6A2CFF]/30 text-[#15101F]"
+                              : "bg-violet/5 border-violet/30 text-slate-900"
                             : isDark
                             ? "bg-transparent border-white/5 text-white/60"
-                            : "bg-transparent border-black/5 text-[#15101F]/60"
+                            : "bg-transparent border-slate-100 text-slate-500"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="text-xs font-semibold">{n.title}</div>
                           {!n.readTime && (
-                            <span className="w-2 h-2 rounded-full bg-[#6A2CFF] shrink-0 mt-1" />
+                            <span className="w-2 h-2 rounded-full bg-violet shrink-0 mt-1" />
                           )}
                         </div>
                         <div
                           className={`text-xs mt-1 font-sans ${
-                            isDark ? "text-[#DDD4E6]/80" : "text-[#15101F]/70"
+                            isDark ? "text-[#DDD4E6]/80" : "text-slate-600"
                           }`}
                         >
                           {n.body}
@@ -461,7 +455,7 @@ export function AdminTopBar({
                           <Link
                             href={n.link}
                             onClick={() => setNotificationsOpen(false)}
-                            className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6A2CFF] dark:text-[#CDB8FF] hover:underline mt-2"
+                            className="inline-flex items-center gap-1 text-[11px] font-mono text-violet hover:underline mt-2 font-medium"
                           >
                             <span>Open destination</span>
                             <ExternalLink className="w-3 h-3" />
@@ -474,13 +468,13 @@ export function AdminTopBar({
 
                 <div
                   className={`pt-2 border-t text-center ${
-                    isDark ? "border-white/10" : "border-black/10"
+                    isDark ? "border-white/10" : "border-slate-100"
                   }`}
                 >
                   <Link
                     href="/admin/notifications"
                     onClick={() => setNotificationsOpen(false)}
-                    className="text-xs font-mono text-[#6A2CFF] dark:text-[#CDB8FF] hover:underline"
+                    className="text-xs font-mono text-violet hover:text-violet-hover font-medium"
                   >
                     View all notifications →
                   </Link>
@@ -499,50 +493,60 @@ export function AdminTopBar({
               className={`flex items-center gap-2.5 p-1.5 pl-3 rounded-full border transition-colors ${
                 isDark
                   ? "bg-white/5 hover:bg-white/10 border-white/10 text-white"
-                  : "bg-black/[0.04] hover:bg-black/[0.07] border-black/[0.08] text-[#15101F]"
+                  : "bg-white/80 hover:bg-white border-slate-200/80 text-slate-800 shadow-sm"
               }`}
               aria-label="User account menu"
             >
-              <div className="w-7 h-7 rounded-full bg-[#6A2CFF] text-white font-mono text-xs font-bold flex items-center justify-center">
+              <div className="w-7 h-7 rounded-full bg-violet text-white font-mono text-xs font-bold flex items-center justify-center shadow-sm">
                 {userName?.charAt(0).toUpperCase() || "A"}
               </div>
               <div className="hidden sm:block text-left text-xs pr-1">
                 <div
                   className={`font-semibold truncate max-w-[120px] ${
-                    isDark ? "text-white" : "text-[#15101F]"
+                    isDark ? "text-white" : "text-slate-900"
                   }`}
                 >
                   {userName}
                 </div>
-                <div className="text-[10px] font-mono text-[#6A2CFF] dark:text-[#D8FF3F] uppercase tracking-wide">
+                <div
+                  className={`text-[10px] font-mono uppercase tracking-wide font-medium ${
+                    isDark ? "text-[#D9F99D]" : "text-violet"
+                  }`}
+                >
                   {userRole}
                 </div>
               </div>
               <ChevronDown
-                className={`w-3.5 h-3.5 ${isDark ? "text-white/50" : "text-[#15101F]/50"}`}
+                className={`w-3.5 h-3.5 ${isDark ? "text-white/50" : "text-slate-400"}`}
               />
             </button>
 
             {/* User Dropdown */}
             {userMenuOpen && (
               <div
-                className={`absolute right-0 mt-3 w-56 rounded-3xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-2xl ${
+                className={`absolute right-0 mt-3 w-56 rounded-3xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-2xl border ${
                   isDark
-                    ? "bg-[#191426]/95 border border-white/15 text-white"
-                    : "bg-white/95 border border-black/10 text-[#15101F]"
+                    ? "bg-[#1C1628]/95 border-white/15 text-white"
+                    : "bg-white/95 border-slate-200 text-slate-900"
                 }`}
               >
                 <div
-                  className={`px-3 py-2 border-b ${isDark ? "border-white/10" : "border-black/10"}`}
+                  className={`px-3 py-2 border-b ${
+                    isDark ? "border-white/10" : "border-slate-100"
+                  }`}
                 >
                   <div
                     className={`text-xs font-bold truncate ${
-                      isDark ? "text-white" : "text-[#15101F]"
+                      isDark ? "text-white" : "text-slate-900"
                     }`}
                   >
                     {userName}
                   </div>
-                  <div className="text-[10px] font-mono text-[#6A2CFF] dark:text-[#D8FF3F] uppercase tracking-wide">
+                  <div
+                    className={`text-[10px] font-mono uppercase tracking-wide ${
+                      isDark ? "text-[#D9F99D]" : "text-violet font-semibold"
+                    }`}
+                  >
                     {userRole}
                   </div>
                 </div>
@@ -550,9 +554,9 @@ export function AdminTopBar({
                 <div className="py-1">
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-mono text-rose-500 hover:text-rose-700 hover:bg-rose-500/10 dark:text-rose-300 dark:hover:text-rose-100 transition-colors text-left"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-mono text-rose-500 hover:text-rose-700 hover:bg-rose-500/10 transition-colors text-left font-medium"
                   >
-                    <LogOut className="w-4 h-4 text-rose-500 dark:text-rose-400" />
+                    <LogOut className="w-4 h-4 text-rose-500" />
                     <span>Log Out Securely</span>
                   </button>
                 </div>
@@ -562,12 +566,12 @@ export function AdminTopBar({
         </div>
       </header>
 
-              {/* Global Command Palette */}
-              < CommandPalette
-                isOpen={commandPaletteOpen}
-                onClose={() => setCommandPaletteOpen(false)}
-                userRole={userRole}
-              />
-            </>
-            );
+      {/* Global Command Palette */}
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        userRole={userRole}
+      />
+    </>
+  );
 }

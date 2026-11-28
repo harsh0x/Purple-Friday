@@ -1,73 +1,93 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
   className?: string;
-  variant?: "dark" | "light";
+  variant?: "dark" | "light" | "admin";
+  size?: "sm" | "md" | "lg" | "xl";
+  href?: string;
+  showSubtitle?: boolean;
+  subtitle?: string;
 }
 
-export function Logo({ className, variant = "dark" }: LogoProps) {
-  const isDark = variant === "dark";
+const SIZE_MAP = {
+  sm: { height: 28, imgClass: "h-7 w-auto" },
+  md: { height: 38, imgClass: "h-9 sm:h-10 w-auto" },
+  lg: { height: 50, imgClass: "h-12 sm:h-14 w-auto" },
+  xl: { height: 68, imgClass: "h-16 sm:h-20 w-auto" },
+};
+
+export function Logo({
+  className,
+  variant = "dark",
+  size = "md",
+  href = "/",
+  showSubtitle = false,
+  subtitle = "Print Shop India",
+}: LogoProps) {
+  const isLight = variant === "light";
+  const isAdmin = variant === "admin";
+  const { imgClass } = SIZE_MAP[size] || SIZE_MAP.md;
 
   return (
     <Link
-      href="/"
+      href={href}
       className={cn(
-        "inline-flex items-center gap-2 group select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet",
+        "group relative inline-flex items-center gap-2.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet transition-transform",
         className
       )}
       aria-label="Purple Friday Homepage"
     >
-      {/* Original Inline SVG Brand Mark */}
-      <svg
-        width="34"
-        height="34"
-        viewBox="0 0 34 34"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 transition-transform duration-300 group-hover:rotate-45"
-      >
-        {/* Background diamond stamp */}
-        <rect
-          x="17"
-          y="2"
-          width="21.2"
-          height="21.2"
-          rx="2"
-          transform="rotate(45 17 2)"
-          fill="#6A2CFF"
-          stroke={isDark ? "#15101F" : "#F5F0E8"}
-          strokeWidth="1.8"
+      {/* 3D Isometric Extruded Brand Logo with interactive floating & glow dynamics */}
+      <div className="relative shrink-0 flex items-center justify-center">
+        {/* Ambient luminous glow on hover */}
+        <div
+          className={cn(
+            "absolute -inset-1.5 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none",
+            isAdmin
+              ? "bg-[#7C3AED]/30"
+              : isLight
+              ? "bg-violet/40"
+              : "bg-violet/25"
+          )}
+          aria-hidden="true"
         />
-        {/* Registration crosshairs */}
-        <circle cx="17" cy="17" r="7" stroke={isDark ? "#15101F" : "#FFFFFF"} strokeWidth="1.2" strokeDasharray="2 1.5" />
-        <line x1="17" y1="5" x2="17" y2="29" stroke={isDark ? "#15101F" : "#FFFFFF"} strokeWidth="1.2" />
-        <line x1="5" y1="17" x2="29" y2="17" stroke={isDark ? "#15101F" : "#FFFFFF"} strokeWidth="1.2" />
-        {/* Center dot */}
-        <circle cx="17" cy="17" r="2" fill="#D8FF3F" />
-      </svg>
 
-      {/* Wordmark Typography */}
-      <div className="flex flex-col text-left leading-none">
-        <span
+        {/* 3D Extruded Logo Image with tactile tilt & zoom hover animation */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/purple-friday-logo.png"
+          alt="Purple Friday"
           className={cn(
-            "font-display font-extrabold text-lg tracking-tight uppercase transition-colors",
-            isDark ? "text-ink group-hover:text-violet" : "text-paper group-hover:text-spot-lime"
+            imgClass,
+            "object-contain filter drop-shadow-[0_2px_8px_rgba(106,44,255,0.22)]",
+            "transition-all duration-300 ease-out transform-gpu",
+            "group-hover:scale-105 group-hover:-translate-y-0.5 group-hover:-rotate-1 group-hover:drop-shadow-[0_10px_22px_rgba(106,44,255,0.5)]",
+            "active:scale-95"
           )}
-        >
-          Purple Friday
-        </span>
-        <span
-          className={cn(
-            "font-mono text-[9px] tracking-widest uppercase",
-            isDark ? "text-ink/60" : "text-paper/60"
-          )}
-        >
-          Print Shop India
-        </span>
+          loading="eager"
+        />
       </div>
+
+      {/* Optional Subtitle / Admin Badge */}
+      {showSubtitle && (
+        <span
+          className={cn(
+            "font-mono text-[9px] tracking-widest uppercase font-semibold transition-colors duration-200",
+            isAdmin
+              ? "text-[#CDB8FF] bg-[#6A2CFF]/20 px-2 py-0.5 rounded-full border border-[#6A2CFF]/30"
+              : isLight
+              ? "text-paper/70 group-hover:text-spot-lime"
+              : "text-ink/60 group-hover:text-violet"
+          )}
+        >
+          {subtitle}
+        </span>
+      )}
     </Link>
   );
 }
-

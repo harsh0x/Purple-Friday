@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { Logo } from "@/components/layout/Logo";
 import { ArrowRight, Lock, Mail, User, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { validatePasswordStrength } from "@/lib/security/auth-policy";
@@ -97,9 +98,9 @@ export default function RegisterPage() {
           <span>CLIENT REGISTRATION</span>
         </div>
 
-        <Link href="/" className="font-display font-black text-3xl tracking-tight text-pf-ink">
-          Purple <span className="text-pf-violet">Friday</span>
-        </Link>
+        <div className="flex justify-center mb-4">
+          <Logo size="lg" />
+        </div>
         <h2 className="mt-3 font-display font-bold text-2xl text-pf-ink">
           Create Company Account
         </h2>

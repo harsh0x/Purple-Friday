@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Logo } from "@/components/layout/Logo";
 import { ShieldCheck, Lock, Mail, Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
 
 export default function AdminLoginPage() {
@@ -51,12 +52,10 @@ export default function AdminLoginPage() {
 
       <div className="relative w-full max-w-md">
         {/* Header branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/5 border border-white/10 mb-4 shadow-stamp-sm">
-            <ShieldCheck className="w-6 h-6 text-[#D8FF3F]" />
-          </div>
-          <h1 className="font-sans font-bold text-2xl sm:text-3xl tracking-tight text-[#FAF7F2]">
-            Purple Friday <span className="text-[#CDB8FF]">Admin</span>
+        <div className="text-center mb-8 flex flex-col items-center">
+          <Logo href="/admin" variant="admin" size="xl" showSubtitle subtitle="CONTROL ROOM" className="mb-3" />
+          <h1 className="font-sans font-bold text-xl sm:text-2xl tracking-tight text-[#FAF7F2] mt-2">
+            Admin Atelier Sign In
           </h1>
           <p className="mt-2 text-xs font-sans uppercase tracking-wider text-[#DDD4E6]/70 font-medium">
             India Atelier Control Room

@@ -4,6 +4,7 @@ import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { Logo } from "@/components/layout/Logo";
 import { ArrowRight, Lock, Mail, AlertCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -62,9 +63,9 @@ function LoginForm() {
           <span>PROOF AUTH</span>
         </div>
 
-        <Link href="/" className="font-display font-black text-3xl tracking-tight text-pf-ink">
-          Purple <span className="text-pf-violet">Friday</span>
-        </Link>
+        <div className="flex justify-center mb-4">
+          <Logo size="lg" />
+        </div>
         <h2 className="mt-3 font-display font-bold text-2xl text-pf-ink">
           Sign In to Your Studio Account
         </h2>

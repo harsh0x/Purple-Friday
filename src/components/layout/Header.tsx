@@ -344,32 +344,32 @@ export function Header({
               </p>
               <nav className="flex flex-col space-y-4">
                 {cmsNav?.links && cmsNav.links.length > 0
-                    ? cmsNav.links.map((link, idx) => {
-                      const matchedCategory = getCategoryForLink(link);
-                      return (
-                        <Link
-                          key={link.id}
-                          href={matchedCategory ? matchedCategory.href : link.url}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="font-display font-extrabold text-2xl text-ink hover:text-violet transition-colors flex items-center justify-between border-b border-ink/10 pb-3"
-                        >
-                          <span>{link.label}</span>
-                          <span className="font-mono text-xs text-ink/40 font-normal">0{idx + 1}</span>
-                        </Link>
-                      );
-                    })
-                    : NAV_CATEGORIES.map((cat, idx) => (
+                  ? cmsNav.links.map((link, idx) => {
+                    const matchedCategory = getCategoryForLink(link);
+                    return (
                       <Link
-                        key={cat.slug}
-                        href={cat.href}
+                        key={link.id}
+                        href={matchedCategory ? matchedCategory.href : link.url}
                         onClick={() => setMobileMenuOpen(false)}
                         className="font-display font-extrabold text-2xl text-ink hover:text-violet transition-colors flex items-center justify-between border-b border-ink/10 pb-3"
-                        style={{ animationDelay: `${idx * 50}ms` }}
                       >
-                        <span>{cat.name}</span>
+                        <span>{link.label}</span>
                         <span className="font-mono text-xs text-ink/40 font-normal">0{idx + 1}</span>
                       </Link>
-                    ))}
+                    );
+                  })
+                  : NAV_CATEGORIES.map((cat, idx) => (
+                    <Link
+                      key={cat.slug}
+                      href={cat.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="font-display font-extrabold text-2xl text-ink hover:text-violet transition-colors flex items-center justify-between border-b border-ink/10 pb-3"
+                      style={{ animationDelay: `${idx * 50}ms` }}
+                    >
+                      <span>{cat.name}</span>
+                      <span className="font-mono text-xs text-ink/40 font-normal">0{idx + 1}</span>
+                    </Link>
+                  ))}
 
                 <Link
                   href="/category/best-sellers"

@@ -126,57 +126,57 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
 
             {/* 2. Headline with Dynamic Cycling Text & Watermark Depth (Reference Video Animation) */}
             <div className="relative">
-                <h1 className="font-display font-black text-ink tracking-tight text-4xl sm:text-5xl lg:text-[54px] leading-[1.08]">
-                  <span className="block text-ink">Your Logo.</span>
-                  <span className="flex items-baseline flex-wrap gap-x-2">
-                    <span className="text-ink">On</span>
-                    <span className="relative inline-block overflow-hidden align-bottom h-[1.24em] min-w-[190px] sm:min-w-[250px] lg:min-w-[310px]">
-                      {/* Screen reader text for accessibility */}
-                      <span className="sr-only">
-                        {ROTATING_WORDS[wordIndex]}
-                      </span>
+              <h1 className="font-display font-black text-ink tracking-tight text-4xl sm:text-5xl lg:text-[54px] leading-[1.08]">
+                <span className="block text-ink">Your Logo.</span>
+                <span className="flex items-baseline flex-wrap gap-x-2">
+                  <span className="text-ink">On</span>
+                  <span className="relative inline-block overflow-hidden align-bottom h-[1.24em] min-w-[190px] sm:min-w-[250px] lg:min-w-[310px]">
+                    {/* Screen reader text for accessibility */}
+                    <span className="sr-only">
+                      {ROTATING_WORDS[wordIndex]}
+                    </span>
 
-                      {/* Visual Animated Words */}
-                      <span aria-hidden="true" className="relative block h-full">
-                        {isMounted ? (
-                          <AnimatePresence mode="popLayout" initial={false}>
-                            <motion.span
-                              key={ROTATING_WORDS[wordIndex]}
-                              initial={{ y: "100%", opacity: 0 }}
-                              animate={{ y: "0%", opacity: 1 }}
-                              exit={{ y: "-100%", opacity: 0 }}
-                              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                              className="inline-block text-violet relative whitespace-nowrap pb-1.5"
-                            >
-                              <span>{ROTATING_WORDS[wordIndex]}</span>
-                              {/* Spot Lime Accent Underline Bar matching reference video */}
-                              <span
-                                className="absolute bottom-0 left-0 right-0 h-[3.5px] bg-lime rounded-full shadow-[0_1px_4px_rgba(216,255,63,0.3)]"
-                                aria-hidden="true"
-                              />
-                            </motion.span>
-                          </AnimatePresence>
-                        ) : (
-                          <span className="inline-block text-violet relative whitespace-nowrap pb-1.5">
-                            <span>Everything.</span>
+                    {/* Visual Animated Words */}
+                    <span aria-hidden="true" className="relative block h-full">
+                      {isMounted ? (
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          <motion.span
+                            key={ROTATING_WORDS[wordIndex]}
+                            initial={{ y: "100%", opacity: 0 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{ y: "-100%", opacity: 0 }}
+                            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                            className="inline-block text-violet relative whitespace-nowrap pb-1.5"
+                          >
+                            <span>{ROTATING_WORDS[wordIndex]}</span>
+                            {/* Spot Lime Accent Underline Bar matching reference video */}
                             <span
                               className="absolute bottom-0 left-0 right-0 h-[3.5px] bg-lime rounded-full shadow-[0_1px_4px_rgba(216,255,63,0.3)]"
                               aria-hidden="true"
                             />
-                          </span>
-                        )}
-                      </span>
+                          </motion.span>
+                        </AnimatePresence>
+                      ) : (
+                        <span className="inline-block text-violet relative whitespace-nowrap pb-1.5">
+                          <span>Everything.</span>
+                          <span
+                            className="absolute bottom-0 left-0 right-0 h-[3.5px] bg-lime rounded-full shadow-[0_1px_4px_rgba(216,255,63,0.3)]"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
                     </span>
                   </span>
-                </h1>
-
-                {/* Subtle translucent ambient watermark text */}
-                <span
-                  className="absolute -top-6 left-0 text-ink/[0.04] text-5xl sm:text-6xl lg:text-7xl font-display font-black select-none pointer-events-none -z-10 whitespace-nowrap tracking-tight"
-                  aria-hidden="true"
-                >
-                  Joining Kits.
                 </span>
+              </h1>
+
+              {/* Subtle translucent ambient watermark text */}
+              <span
+                className="absolute -top-6 left-0 text-ink/[0.04] text-5xl sm:text-6xl lg:text-7xl font-display font-black select-none pointer-events-none -z-10 whitespace-nowrap tracking-tight"
+                aria-hidden="true"
+              >
+                Joining Kits.
+              </span>
             </div>
 
             {/* 3. Subtitle */}

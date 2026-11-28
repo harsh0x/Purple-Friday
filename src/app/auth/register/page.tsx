@@ -60,7 +60,7 @@ export default function RegisterPage() {
       });
 
       if (!loginRes?.error) {
-        fetch("/api/auth/sync", { method: "POST" }).catch(() => {});
+        fetch("/api/auth/sync", { method: "POST" }).catch(() => { });
         router.push("/account");
         router.refresh();
       } else {
@@ -182,11 +182,10 @@ export default function RegisterPage() {
                     {[1, 2, 3, 4].map((step) => (
                       <div
                         key={step}
-                        className={`h-full flex-1 rounded-full transition-all ${
-                          step <= passwordEvaluation.score
+                        className={`h-full flex-1 rounded-full transition-all ${step <= passwordEvaluation.score
                             ? getScoreColor(passwordEvaluation.score)
                             : "bg-pf-ink/10"
-                        }`}
+                          }`}
                       />
                     ))}
                   </div>

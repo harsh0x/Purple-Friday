@@ -42,7 +42,7 @@ function LoginForm() {
       } else {
         toast.success("Welcome back to Purple Friday!");
         // Sync anonymous designs & cart
-        fetch("/api/auth/sync", { method: "POST" }).catch(() => {});
+        fetch("/api/auth/sync", { method: "POST" }).catch(() => { });
         router.push(callbackUrl);
         router.refresh();
       }

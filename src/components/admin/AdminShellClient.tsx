@@ -24,9 +24,8 @@ function AdminShellInner({
     <div
       data-admin-root="true"
       data-theme={theme}
-      className={`relative min-h-screen flex flex-col md:flex-row antialiased transition-colors duration-200 overflow-x-hidden ${
-        isDark ? "bg-[#0B0813] text-[#F4F3F8]" : "bg-[#F0F4F8] text-slate-900"
-      }`}
+      className={`relative min-h-screen flex flex-col md:flex-row antialiased transition-colors duration-200 overflow-x-hidden ${isDark ? "bg-[#0B0813] text-[#F4F3F8]" : "bg-[#F0F4F8] text-slate-900"
+        }`}
     >
       {/* Ambient background color depth behind the admin shell for liquid glass refraction & blur */}
       <div
@@ -67,22 +66,21 @@ function AdminShellInner({
         />
       </div>
 
-      {/* Main Workspace */}
-      <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
-        {/* Floating rounded frosted ink top bar */}
-        <AdminTopBar
-          userName={userName}
-          userRole={userRole}
-          onOpenMobileMenu={() => setMobileDrawerOpen(true)}
-        />
+        {/* Main Workspace */}
+        <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
+          {/* Floating rounded frosted ink top bar */}
+          <AdminTopBar
+            userName={userName}
+            userRole={userRole}
+            onOpenMobileMenu={() => setMobileDrawerOpen(true)}
+          />
 
         {/* Content surface: Adapts to Light Frosted Glass or Dark Obsidian Glass */}
         <main
-          className={`flex-1 m-2 sm:m-4 p-4 sm:p-8 rounded-3xl border shadow-xl overflow-y-auto min-h-[calc(100vh-120px)] transition-colors duration-200 ${
-            isDark
+          className={`flex-1 m-2 sm:m-4 p-4 sm:p-8 rounded-3xl border shadow-xl overflow-y-auto min-h-[calc(100vh-120px)] transition-colors duration-200 ${isDark
               ? "bg-[#13111C]/75 backdrop-blur-2xl border-white/10 text-[#F4F3F8] shadow-2xl"
               : "bg-white/70 backdrop-blur-2xl border-white/80 text-slate-900 shadow-[0_8px_32px_rgba(148,163,184,0.12)]"
-          }`}
+            }`}
         >
           {children}
         </main>
@@ -91,10 +89,10 @@ function AdminShellInner({
   );
 }
 
-        export function AdminShellClient(props: AdminShellClientProps) {
+export function AdminShellClient(props: AdminShellClientProps) {
   return (
-        <AdminThemeProvider>
-          <AdminShellInner {...props} />
-        </AdminThemeProvider>
-        );
+    <AdminThemeProvider>
+      <AdminShellInner {...props} />
+    </AdminThemeProvider>
+  );
 }

@@ -573,5 +573,5 @@ export function AdminTopBar({
         userRole={userRole}
       />
     </>
-  );
+          );
 }

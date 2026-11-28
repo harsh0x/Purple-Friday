@@ -16,9 +16,9 @@ interface LogoProps {
 
 const SIZE_MAP = {
   sm: { height: 28, imgClass: "h-7 w-auto" },
-  md: { height: 38, imgClass: "h-9 sm:h-10 w-auto" },
-  lg: { height: 50, imgClass: "h-12 sm:h-14 w-auto" },
-  xl: { height: 68, imgClass: "h-16 sm:h-20 w-auto" },
+  md: { height: 42, imgClass: "h-10 sm:h-11 w-auto" },
+  lg: { height: 56, imgClass: "h-13 sm:h-14 w-auto" },
+  xl: { height: 76, imgClass: "h-18 sm:h-20 w-auto" },
 };
 
 export function Logo({
@@ -37,22 +37,22 @@ export function Logo({
     <Link
       href={href}
       className={cn(
-        "group relative inline-flex items-center gap-2.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet transition-transform",
+        "group relative inline-flex items-center gap-2.5 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet transition-transform py-0.5",
         className
       )}
       aria-label="Purple Friday Homepage"
     >
       {/* 3D Isometric Extruded Brand Logo with interactive floating & glow dynamics */}
-      <div className="relative shrink-0 flex items-center justify-center">
+      <div className="relative shrink-0 flex items-center justify-center p-0.5 overflow-visible">
         {/* Ambient luminous glow on hover */}
         <div
           className={cn(
-            "absolute -inset-1.5 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none",
+            "absolute -inset-1 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none",
             isAdmin
               ? "bg-[#7C3AED]/30"
               : isLight
-              ? "bg-violet/40"
-              : "bg-violet/25"
+                ? "bg-violet/40"
+                : "bg-violet/25"
           )}
           aria-hidden="true"
         />
@@ -77,12 +77,12 @@ export function Logo({
       {showSubtitle && (
         <span
           className={cn(
-            "font-mono text-[9px] tracking-widest uppercase font-semibold transition-colors duration-200",
+            "font-mono text-[9px] tracking-widest uppercase font-semibold transition-colors duration-200 shrink-0",
             isAdmin
               ? "text-[#CDB8FF] bg-[#6A2CFF]/20 px-2 py-0.5 rounded-full border border-[#6A2CFF]/30"
               : isLight
-              ? "text-paper/70 group-hover:text-spot-lime"
-              : "text-ink/60 group-hover:text-violet"
+                ? "text-paper/70 group-hover:text-spot-lime"
+                : "text-ink/60 group-hover:text-violet"
           )}
         >
           {subtitle}

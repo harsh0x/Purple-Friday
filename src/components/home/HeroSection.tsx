@@ -3,8 +3,20 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Sparkles, Shield, Clock, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Gift,
+  Copy,
+  Star,
+  Package,
+  Play,
+  PenTool,
+  Truck,
+  BarChart3,
+  MapPin,
+} from "lucide-react";
+import { toast } from "sonner";
 import { RegistrationMark, CropCorners, HalftoneBackground } from "@/components/ui/decorative";
 import { formatINR } from "@/lib/utils";
 import { HeroOfferingProduct, getHeroOfferingProducts } from "@/lib/catalogue";
@@ -48,6 +60,13 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
     }
   };
 
+  const handleCopyCoupon = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("FIRSTORDER");
+      toast.success("Coupon code FIRSTORDER copied to clipboard!");
+    }
+  };
+
   return (
     <section id="hero-section" className="relative pt-10 md:pt-16 pb-12 border-b border-ink/20 bg-paper overflow-hidden">
       <HalftoneBackground variant="subtle" />
@@ -62,58 +81,134 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Editorial Headline & Trust Badges */}
+          {/* Left Column: Brand Story, Social Proof & CTAs (Reference Picture A Layout, Purple Friday Theme) */}
           <div className="lg:col-span-6 space-y-6 text-left">
-            {/* Trust Chips */}
-            <div className="flex flex-wrap gap-2 text-xs font-mono">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
-                <Shield className="h-3.5 w-3.5 text-violet" />
-                <span>Approve before we print</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
-                <Clock className="h-3.5 w-3.5 text-violet" />
-                <span>Dispatch in 24–48 hours</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
-                <MapPin className="h-3.5 w-3.5 text-violet" />
-                <span>Pan-India courier</span>
+            {/* 1. Coupon / Offer Pill */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-paper-pure border border-ink shadow-[2px_2px_0px_#15101F] text-xs font-sans">
+              <div className="w-5 h-5 rounded-full bg-lime/40 border border-ink/20 flex items-center justify-center text-ink shrink-0">
+                <Gift className="w-3 h-3 text-ink" />
+              </div>
+              <span className="font-semibold text-ink">Extra 12% off on first order</span>
+              <button
+                type="button"
+                onClick={handleCopyCoupon}
+                className="ml-1 px-2.5 py-0.5 rounded border border-dashed border-ink/40 bg-paper font-mono text-[11px] font-bold text-ink hover:border-violet hover:text-violet hover:bg-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                title="Copy coupon code FIRSTORDER"
+              >
+                <span>FIRSTORDER</span>
+                <Copy className="w-3 h-3 text-ink/50" />
+              </button>
+            </div>
+
+            {/* 2. Headline with Translucent Watermark Depth */}
+            <div className="relative">
+              <h1 className="font-display font-black text-ink tracking-tight text-4xl sm:text-5xl lg:text-[54px] leading-[1.06]">
+                <span className="block text-ink">Your Logo.</span>
+                <span className="block text-violet">On Everything.</span>
+              </h1>
+              {/* Subtle translucent ambient watermark text */}
+              <span
+                className="absolute -top-6 left-0 text-ink/[0.04] text-5xl sm:text-6xl lg:text-7xl font-display font-black select-none pointer-events-none -z-10 whitespace-nowrap tracking-tight"
+                aria-hidden="true"
+              >
+                Joining Kits.
               </span>
             </div>
 
-            {/* Headline */}
-            <h1 className="heading-hero font-extrabold text-ink tracking-tight text-3xl sm:text-4xl lg:text-5xl">
-              {cmsHero?.headline || (
-                <>
-                  Print Your Brand on Products That People <span className="text-violet">Actually Keep</span>.
-                </>
-              )}
-            </h1>
-
-            <p className="text-base sm:text-lg text-ink/70 font-sans max-w-xl leading-relaxed">
-              {cmsHero?.subtext || (
-                <>
-                  Industrial print shop for Indian startups, college fests, and enterprises.
-                  Drop your logo to see it live across 6 merchandise categories in 10 seconds.
-                </>
-              )}
+            {/* 3. Subtitle */}
+            <p className="text-base sm:text-lg text-ink/75 font-sans max-w-xl leading-relaxed">
+              {cmsHero?.subtext ||
+                "Made in our own factory in Raipur CG. Dispatched in 24–48 hours across India."}
             </p>
 
-            {/* Two CTAs: Primary smooth-scrolls to #logo-preview */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            {/* 4. Dual Social Proof Metric Card */}
+            <div className="inline-flex items-center divide-x divide-ink/15 rounded-2xl bg-paper-pure border border-ink shadow-[3px_3px_0px_#15101F] p-2 sm:p-2.5">
+              <div className="flex items-center gap-2.5 px-3">
+                <div className="w-8 h-8 rounded-xl bg-lime/40 border border-ink/20 flex items-center justify-center text-ink shrink-0">
+                  <Star className="w-4 h-4 fill-ink stroke-ink" />
+                </div>
+                <div className="text-left">
+                  <div className="flex items-center gap-1 font-display font-bold text-ink text-sm leading-none">
+                    <span>4.4</span>
+                    <span className="text-amber-500 text-xs">★★★★★</span>
+                  </div>
+                  <span className="text-[11px] text-ink/60 font-sans">3,400+ Reviews</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 px-3">
+                <div className="w-8 h-8 rounded-xl bg-violet/15 border border-ink/20 flex items-center justify-center text-violet shrink-0">
+                  <Package className="w-4 h-4" />
+                </div>
+                <div className="text-left">
+                  <div className="font-display font-bold text-ink text-sm leading-none">81,000+</div>
+                  <span className="text-[11px] text-ink/60 font-sans">Orders Delivered</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 5. CTAs: Watch Factory Tour / Customizer & Shop Best Sellers */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#logo-preview"
                 onClick={scrollToLogoPreview}
-                className="min-h-[50px] px-6 py-3 rounded-sm bg-violet text-white font-mono text-sm font-bold uppercase shadow-stamp hover:shadow-stamp-hover active:translate-x-[2px] active:translate-y-[2px] active:shadow-stamp-active transition-all flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spot-lime"
+                className="min-h-[50px] px-6 py-2.5 rounded-full bg-violet hover:bg-violet-hover text-white font-sans text-sm font-bold border border-ink shadow-[3px_3px_0px_#15101F] hover:shadow-[4px_4px_0px_#15101F] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime cursor-pointer"
               >
-                <Sparkles className="h-4 w-4" />
-                <span>{cmsHero?.primaryButtonText || "Start instant customizer"}</span>
+                <div className="w-7 h-7 rounded-full bg-lime text-ink border border-ink/30 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                </div>
+                <div className="text-left leading-tight">
+                  <span className="block font-bold">Watch Factory Tour</span>
+                  <span className="block text-[11px] font-normal text-white/80">1 min video</span>
+                </div>
               </a>
 
-              <Link href={cmsHero?.secondaryButtonUrl || "/about"}>
-                <Button variant="secondary" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  {cmsHero?.secondaryButtonText || "Watch the Factory Tour"}
-                </Button>
+              <Link
+                href="/collections/best-sellers"
+                className="min-h-[50px] px-6 py-3 rounded-full bg-paper-pure hover:bg-paper border border-ink text-ink font-sans text-sm font-bold shadow-[3px_3px_0px_#15101F] hover:shadow-[4px_4px_0px_#15101F] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+              >
+                <span>Shop Best Sellers</span>
+                <ArrowRight className="w-4 h-4 text-violet group-hover:translate-x-1 transition-transform" />
               </Link>
+            </div>
+
+            {/* 6. 2x2 Feature / Trust Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 max-w-xl">
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-paper-pure border border-ink/30 shadow-[2px_2px_0px_rgba(21,16,31,0.08)] hover:border-ink hover:shadow-[3px_3px_0px_#15101F] transition-all">
+                <div className="w-7 h-7 rounded-lg bg-lime/40 border border-ink/20 flex items-center justify-center text-ink shrink-0 mt-0.5">
+                  <PenTool className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <p className="font-display font-bold text-xs text-ink">Approve Before We Print</p>
+                  <p className="text-[11px] text-ink/65 mt-0.5 font-sans">Upload your logo, preview it live</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-paper-pure border border-ink/30 shadow-[2px_2px_0px_rgba(21,16,31,0.08)] hover:border-ink hover:shadow-[3px_3px_0px_#15101F] transition-all">
+                <div className="w-7 h-7 rounded-lg bg-violet/10 border border-ink/20 flex items-center justify-center text-violet shrink-0 mt-0.5">
+                  <Truck className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <p className="font-display font-bold text-xs text-ink">Dispatch in 24–48 hrs</p>
+                  <p className="text-[11px] text-ink/65 mt-0.5 font-sans">Straight from our factory floor</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-paper-pure border border-ink/30 shadow-[2px_2px_0px_rgba(21,16,31,0.08)] hover:border-ink hover:shadow-[3px_3px_0px_#15101F] transition-all">
+                <div className="w-7 h-7 rounded-lg bg-lime/40 border border-ink/20 flex items-center justify-center text-ink shrink-0 mt-0.5">
+                  <BarChart3 className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <p className="font-display font-bold text-xs text-ink">In-house manufacturing</p>
+                  <p className="text-[11px] text-ink/65 mt-0.5 font-sans">Our own factory in Raipur</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-paper-pure border border-ink/30 shadow-[2px_2px_0px_rgba(21,16,31,0.08)] hover:border-ink hover:shadow-[3px_3px_0px_#15101F] transition-all">
+                <div className="w-7 h-7 rounded-lg bg-violet/10 border border-ink/20 flex items-center justify-center text-violet shrink-0 mt-0.5">
+                  <MapPin className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <p className="font-display font-bold text-xs text-ink">Pan-India delivery</p>
+                  <p className="text-[11px] text-ink/65 mt-0.5 font-sans">Safe, tracked shipping</p>
+                </div>
+              </div>
             </div>
           </div>
 

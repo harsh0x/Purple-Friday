@@ -29,11 +29,21 @@ for (const vp of VIEWPORTS) {
       // Track Cumulative Layout Shift (CLS)
       await page.addInitScript(() => {
         (window as any).__cumulativeLayoutShift = 0;
+        (window as any).__shiftSources = [];
         try {
           const observer = new PerformanceObserver((list) => {
             for (const entry of list.getEntries()) {
               if (!(entry as any).hadRecentInput) {
                 (window as any).__cumulativeLayoutShift += (entry as any).value;
+                const sources = (entry as any).sources || [];
+                for (const s of sources) {
+                  (window as any).__shiftSources.push({
+                    val: (entry as any).value,
+                    node: s.node?.nodeName,
+                    id: s.node?.id,
+                    className: s.node?.className,
+                  });
+                }
               }
             }
           });
@@ -48,6 +58,8 @@ for (const vp of VIEWPORTS) {
 
       // Measure page load CLS (verifying zero layout shift from hero offering cards & preview tiles)
       const initialCls = await page.evaluate(() => (window as any).__cumulativeLayoutShift || 0);
+      const shiftSources = await page.evaluate(() => (window as any).__shiftSources);
+      console.log(`Viewport ${vp.name} shift sources:`, JSON.stringify(shiftSources, null, 2));
       expect(initialCls).toBeLessThan(0.05);
 
       // 1. Hero shows exactly 4 offering cards
@@ -81,6 +93,12 @@ for (const vp of VIEWPORTS) {
       }
 
       // 2. New section directly after hero (id logo-preview)
+      const screenshotsDir = path.join(process.cwd(), "e2e", "screenshots");
+      if (!fs.existsSync(screenshotsDir)) {
+        fs.mkdirSync(screenshotsDir, { recursive: true });
+      }
+      await heroSection.screenshot({ path: path.join(screenshotsDir, `hero-section-${vp.width}.png`) });
+
       const logoPreviewSection = page.locator("#logo-preview").first();
       await expect(logoPreviewSection).toBeVisible();
 
@@ -154,10 +172,6 @@ for (const vp of VIEWPORTS) {
       expect(criticalErrors).toEqual([]);
 
       // 7. Capture and save responsive screenshot
-      const screenshotsDir = path.join(process.cwd(), "e2e", "screenshots");
-      if (!fs.existsSync(screenshotsDir)) {
-        fs.mkdirSync(screenshotsDir, { recursive: true });
-      }
       const screenshotPath = path.join(screenshotsDir, `home-${vp.width}.png`);
       await page.screenshot({ path: screenshotPath, fullPage: false });
       expect(fs.existsSync(screenshotPath)).toBe(true);

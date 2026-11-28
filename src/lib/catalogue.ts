@@ -268,6 +268,13 @@ const HERO_OFFERING_CATEGORIES = [
   { slug: "hoodies", name: "Hoodies" },
 ];
 
+const HERO_PHOTOS: Record<string, string> = {
+  "round-gloss-badge-58mm": "/products/round-gloss-badge-58mm/hero-badge.webp",
+  "executive-pique-polo": "/products/executive-pique-polo/hero-polo.webp",
+  "structured-cotton-twill-cap": "/products/structured-cotton-twill-cap/hero-caps.webp",
+  "classic-pullover-hoodie": "/products/classic-pullover-hoodie/hero-hoodies.webp",
+};
+
 /**
  * Pick the first best-seller (fallback: first active product) for each of the 4 key categories
  * with minimum-quantity tier price formatted for the Hero offering grid.
@@ -283,11 +290,11 @@ export function getHeroOfferingProducts(allProducts?: CatalogueProduct[]): HeroO
 
     return {
       id: prod.id,
-      name: prod.name,
+      name: cat.name, // e.g. "Magnetic Badge", "Polo T-Shirt", "Caps", "Hoodies"
       slug: prod.slug,
       categorySlug: prod.categorySlug,
       categoryName: cat.name,
-      photoUrl: `/products/${prod.slug}/front.webp`,
+      photoUrl: HERO_PHOTOS[prod.slug] || `/products/${prod.slug}/card.webp`,
       unitPrice,
       minQty: prod.minQty,
       priceLine: `${formattedUnit} ${minQtyText}`,

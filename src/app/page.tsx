@@ -46,12 +46,6 @@ const OrderProcessTimeline = dynamic(
   { loading: () => <SectionSkeleton height="h-96" title="Loading Order Timeline..." /> }
 );
 
-// 8. Stories Carousel (Lazy loaded)
-const StoriesCarousel = dynamic(
-  () => import("@/components/home/StoriesCarousel").then((m) => m.StoriesCarousel),
-  { loading: () => <SectionSkeleton height="h-[450px]" title="Loading Atelier Stories..." /> }
-);
-
 // 9. Factory & Team (Lazy loaded)
 const FactoryTeamSection = dynamic(
   () => import("@/components/home/FactoryTeamSection").then((m) => m.FactoryTeamSection),
@@ -121,7 +115,6 @@ export default async function HomePage(props: {
       </div>
     ),
     process: <OrderProcessTimeline />,
-    stories: <StoriesCarousel />,
     factory: <FactoryTeamSection />,
     faq: <FaqSection cmsFaqs={cms.faqs} />,
     cta: <ClosingCtaBand />,

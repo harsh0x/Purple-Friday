@@ -27,15 +27,13 @@ describe("Customer Logo Isolation — Step 1 Verification", () => {
     const heroPreviewSlugs = [
       "round-gloss-badge-58mm",
       "classic-crewneck-tshirt",
-      "executive-pique-polo",
+      "classic-pullover-hoodie",
       "structured-cotton-twill-cap",
-      "matte-insulated-steel-flask",
-      "hardbound-leather-journal-a5",
     ];
 
-    expect(heroPreviewSlugs.length).toBe(6);
+    expect(heroPreviewSlugs.length).toBe(4);
     // Distinct hero preview products
     const uniqueSlugs = new Set(heroPreviewSlugs);
-    expect(uniqueSlugs.size).toBe(6);
+    expect(uniqueSlugs.size).toBe(4);
   });
 });

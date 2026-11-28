@@ -127,12 +127,12 @@ for (const vp of VIEWPORTS) {
 
       // Wait for scanning / placement and verify final state
       await expect(
-        logoPreviewSection.locator("text=Preview ready: 6 of 6 products").first()
+        logoPreviewSection.locator("text=Preview ready: 4 of 4 products").first()
       ).toBeVisible({ timeout: 10000 });
 
-      // Verify 6 checkmark badges appear on processed products
+      // Verify 4 checkmark badges appear on processed products
       const checkBadges = logoPreviewSection.locator("[aria-label='Logo placed']");
-      await expect(checkBadges).toHaveCount(6);
+      await expect(checkBadges).toHaveCount(4);
 
       // Verify "Carried to customizer" text
       await expect(logoPreviewSection.locator("text=Carried to customizer").first()).toBeVisible();

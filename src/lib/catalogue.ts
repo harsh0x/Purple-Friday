@@ -68,10 +68,8 @@ export const ALL_PRODUCTS: CatalogueProduct[] = CATALOGUE_SEED_PRODUCTS.map((p) 
 export const CATEGORIES_LIST = [
   { id: "1", slug: "magnetic-badges", name: "Magnetic Badges", description: "Dual-neodymium magnetic fastener lapel pins and badges", sortOrder: 1, _count: { products: 4 } },
   { id: "2", slug: "t-shirts", name: "T-Shirts", description: "100% bio-washed custom printed cotton tees (includes athletic & heavyweight)", sortOrder: 2, _count: { products: 8 } },
-  { id: "3", slug: "polo-shirts", name: "Polo Shirts", description: "230 GSM piqué corporate embroidered polos", sortOrder: 3, _count: { products: 4 } },
-  { id: "4", slug: "hoodies", name: "Hoodies & Sweatshirts", description: "320 GSM brushed heavy fleece hoodies & sweatshirts", sortOrder: 4, _count: { products: 4 } },
-  { id: "5", slug: "caps", name: "Caps & Headwear", description: "Structured 6-panel twill and retro mesh trucker caps", sortOrder: 5, _count: { products: 4 } },
-  { id: "6", slug: "corporate-gifts", name: "Corporate Gifts & Kits", description: "Laser pens, notebooks, and insulated flasks", sortOrder: 6, _count: { products: 4 } },
+  { id: "4", slug: "hoodies", name: "Hoodies & Sweatshirts", description: "320 GSM brushed heavy fleece hoodies & sweatshirts", sortOrder: 3, _count: { products: 4 } },
+  { id: "5", slug: "caps", name: "Caps & Headwear", description: "Structured 6-panel twill and retro mesh trucker caps", sortOrder: 4, _count: { products: 4 } },
 ];
 
 function toCatalogueProduct(p: ProductData): CatalogueProduct {
@@ -282,7 +280,7 @@ const HERO_PHOTOS: Record<string, string> = {
 export function getHeroOfferingProducts(allProducts?: CatalogueProduct[]): HeroOfferingProduct[] {
   const source = allProducts && allProducts.length > 0 ? allProducts : ALL_PRODUCTS;
   return HERO_OFFERING_CATEGORIES.map((cat) => {
-    const prods = source.filter((p) => p.categorySlug === cat.slug);
+    const prods = source.filter((p) => p.categorySlug === cat.slug || (cat.slug === "polo-shirts" && p.slug === "executive-pique-polo"));
     const prod = prods.find((p) => p.isBestSeller) || prods[0] || source[0];
     const unitPrice = resolveTierPrice(prod.minQty, prod.basePrice, prod.priceTiers || []);
     const formattedUnit = `Rs ${formatINR(unitPrice).replace("₹", "").trim()}`;

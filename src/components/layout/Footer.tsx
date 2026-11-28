@@ -192,11 +192,6 @@ export function Footer({ cmsFooter }: { cmsFooter?: FooterConfig } = {}) {
                     Structured 6-Panel Caps
                   </Link>
                 </li>
-                <li>
-                  <Link href="/product/matte-insulated-steel-flask" className="hover:text-paper transition-colors">
-                    Insulated Steel Flasks (750ml)
-                  </Link>
-                </li>
               </ul>
             </div>
 

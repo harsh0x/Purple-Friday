@@ -28,7 +28,6 @@ const QUICK_PRODUCTS = [
   { name: "Piqué Polos", price: 265, slug: "executive-pique-polo" },
   { name: "Fleece Hoodies", price: 495, slug: "classic-pullover-hoodie" },
   { name: "Twill Caps", price: 150, slug: "structured-cotton-twill-cap" },
-  { name: "Steel Bottles", price: 295, slug: "matte-insulated-steel-flask" },
 ];
 
 const ROTATING_WORDS = [

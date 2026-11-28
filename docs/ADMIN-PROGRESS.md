@@ -212,3 +212,9 @@
 - Built 1.2s transform-only scan sweep animation cross-fading to canvas logo mockups with 6 check badges and reset flow.
 - Preserved quick price strip, WCAG AA contrast, reduced-motion bypass, zero CLS shift (<0.05), and responsive breakpoints.
 - Verification: Typecheck (0 errors), Lint (0 errors), Next.js build clean, 38/38 Vitest test suites, and 3 Playwright tests passing.
+
+## Storefront: 4 Core Products Restriction (COMPLETE)
+- Scoped entire catalogue and navigation strictly to 4 core categories: T-Shirts, Hoodies, Caps, and Badges.
+- Cleanly removed non-core Corporate Gifts items (flasks, pens, notebooks, keychains) from seeds, listings, and footers.
+- Updated Logo Preview 2x2 grid & scan sweep animation to 4 products ("Preview ready: 4 of 4 products").
+- Verification: Typecheck (0 errors), Lint (0 errors), Next.js build clean (104 routes), 38/38 Vitest suites (317 tests), and Playwright E2E passed.

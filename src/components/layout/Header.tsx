@@ -68,17 +68,6 @@ function getCategoryForLink(link: { label: string; url: string }): NavCategoryIt
         return true;
       }
 
-      // Corporate Gifting / Gifts
-      if (
-        cat.slug === "corporate-gifts" &&
-        (normLabel.includes("gift") ||
-          normLabel.includes("corporate") ||
-          normUrl.includes("corporate") ||
-          normUrl.includes("gift"))
-      ) {
-        return true;
-      }
-
       return false;
     }) || null
   );

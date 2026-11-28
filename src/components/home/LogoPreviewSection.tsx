@@ -20,10 +20,8 @@ import { cn } from "@/lib/utils";
 const PREVIEW_TEMPLATES = [
   { id: "badge", name: "Magnetic Badge", slug: "round-gloss-badge-58mm", template: "badge", color: "#FFFFFF", col: 0, row: 0 },
   { id: "tee", name: "Crewneck Tee", slug: "classic-crewneck-tshirt", template: "tee", color: "#FFFFFF", col: 1, row: 0 },
-  { id: "polo", name: "Piqué Polo", slug: "executive-pique-polo", template: "polo", color: "#FFFFFF", col: 2, row: 0 },
-  { id: "cap", name: "Twill Cap", slug: "structured-cotton-twill-cap", template: "cap", color: "#FFFFFF", col: 0, row: 1 },
-  { id: "bottle", name: "Steel Flask", slug: "matte-insulated-steel-flask", template: "bottle", color: "#FFFFFF", col: 1, row: 1 },
-  { id: "notebook", name: "A5 Journal", slug: "hardbound-leather-journal-a5", template: "notebook", color: "#FFFFFF", col: 2, row: 1 },
+  { id: "hoodie", name: "Pullover Hoodie", slug: "classic-pullover-hoodie", template: "hoodie", color: "#FFFFFF", col: 0, row: 1 },
+  { id: "cap", name: "Twill Cap", slug: "structured-cotton-twill-cap", template: "cap", color: "#FFFFFF", col: 1, row: 1 },
 ];
 
 type PreviewPhase = "idle" | "uploading" | "scanning" | "ready";
@@ -35,7 +33,7 @@ export function LogoPreviewSection() {
   const [fileSizeFormatted, setFileSizeFormatted] = useState<string>("");
   const [fileThumbnail, setFileThumbnail] = useState<string | null>(logoUrl || null);
   const [uploadProgress, setUploadProgress] = useState<number>(logoUrl ? 100 : 0);
-  const [processedTiles, setProcessedTiles] = useState<number[]>(logoUrl ? [0, 1, 2, 3, 4, 5] : []);
+  const [processedTiles, setProcessedTiles] = useState<number[]>(logoUrl ? [0, 1, 2, 3] : []);
   const [isDragging, setIsDragging] = useState(false);
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [isMobileGrid, setIsMobileGrid] = useState(false);
@@ -121,8 +119,8 @@ export function LogoPreviewSection() {
         setLogoUrl(dataUrl);
         setPhase("ready");
         setUploadProgress(100);
-        setProcessedTiles([0, 1, 2, 3, 4, 5]);
-        setLiveAnnouncement("Preview ready: 6 of 6 products");
+        setProcessedTiles([0, 1, 2, 3]);
+        setLiveAnnouncement("Preview ready: 4 of 4 products");
         toast.success("Logo calibrated! Viewing live 3D print projection.");
         return;
       }
@@ -144,29 +142,27 @@ export function LogoPreviewSection() {
       const t3 = setTimeout(() => {
         setPhase("scanning");
         setLiveAnnouncement("Placing your logo on every product...");
-        // Render 6 logo versions in background
+        // Render 4 logo versions in background
         setLogoUrl(dataUrl);
 
         const isMobile = window.innerWidth < 480;
         if (isMobile) {
           // 2-column mobile: sweep top to bottom, delay by row
-          const s1 = setTimeout(() => setProcessedTiles((p) => [...p, 0, 1]), 250);
-          const s2 = setTimeout(() => setProcessedTiles((p) => [...p, 2, 3]), 650);
-          const s3 = setTimeout(() => setProcessedTiles((p) => [...p, 4, 5]), 1050);
-          timersRef.current.push(s1, s2, s3);
+          const s1 = setTimeout(() => setProcessedTiles((p) => [...p, 0, 1]), 350);
+          const s2 = setTimeout(() => setProcessedTiles((p) => [...p, 2, 3]), 850);
+          timersRef.current.push(s1, s2);
         } else {
-          // 3-column desktop: sweep left to right, delay by column
-          const s1 = setTimeout(() => setProcessedTiles((p) => [...p, 0, 3]), 250);
-          const s2 = setTimeout(() => setProcessedTiles((p) => [...p, 1, 4]), 650);
-          const s3 = setTimeout(() => setProcessedTiles((p) => [...p, 2, 5]), 1050);
-          timersRef.current.push(s1, s2, s3);
+          // 2-column desktop: sweep left to right, delay by column
+          const s1 = setTimeout(() => setProcessedTiles((p) => [...p, 0, 2]), 350);
+          const s2 = setTimeout(() => setProcessedTiles((p) => [...p, 1, 3]), 850);
+          timersRef.current.push(s1, s2);
         }
 
         // Step 3: Final State (at ~2.2s total duration)
         const t4 = setTimeout(() => {
           setPhase("ready");
-          setProcessedTiles([0, 1, 2, 3, 4, 5]);
-          setLiveAnnouncement("Preview ready: 6 of 6 products");
+          setProcessedTiles([0, 1, 2, 3]);
+          setLiveAnnouncement("Preview ready: 4 of 4 products");
           toast.success("Logo calibrated! Viewing live 3D print projection.");
         }, 1300);
         timersRef.current.push(t4);
@@ -438,7 +434,7 @@ export function LogoPreviewSection() {
                     {phase === "ready" && (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span className="font-bold text-ink">Preview ready: 6 of 6 products</span>
+                        <span className="font-bold text-ink">Preview ready: 4 of 4 products</span>
                       </>
                     )}
                     {phase === "idle" && (
@@ -451,7 +447,7 @@ export function LogoPreviewSection() {
                   )}
                 </div>
 
-                {/* 6 Product Tiles Grid with Sweeping Scan Line */}
+                {/* 4 Product Tiles Grid with Sweeping Scan Line */}
                 <div className="relative overflow-hidden rounded-xs border border-ink/15 p-2 bg-paper">
                   {/* Single Sweeping Scan Line (Transforms only) */}
                   {phase === "scanning" && (
@@ -480,8 +476,8 @@ export function LogoPreviewSection() {
                     </div>
                   )}
 
-                  {/* Grid of 6 Tiles: 2 columns below 480px, 3 columns above */}
-                  <div className="grid grid-cols-2 min-[480px]:grid-cols-3 gap-2.5 sm:gap-3">
+                  {/* Grid of 4 Tiles: 2 columns */}
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     {PREVIEW_TEMPLATES.map((item, idx) => {
                       const isProcessed = processedTiles.includes(idx);
 

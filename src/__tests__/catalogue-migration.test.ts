@@ -14,8 +14,8 @@ import {
 import { listCategories } from "@/server/categories/category-service";
 
 describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
-  it("verifies all 24 seeded products match exactly on name, slug, slabs, colours, and images", async () => {
-    expect(CATALOGUE_SEED_PRODUCTS.length).toBe(24);
+  it("verifies all 20 seeded products match exactly on name, slug, slabs, colours, and images", async () => {
+    expect(CATALOGUE_SEED_PRODUCTS.length).toBe(20);
 
     for (const seed of CATALOGUE_SEED_PRODUCTS) {
       const { product } = await getProductByIdOrSlug(seed.slug);
@@ -51,7 +51,7 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
 
   it("verifies storefront only displays active, non-archived products", async () => {
     const storefrontItems = await getStorefrontProducts();
-    expect(storefrontItems.length).toBe(24);
+    expect(storefrontItems.length).toBe(20);
     for (const item of storefrontItems) {
       expect(item.active).toBe(true);
       expect(item.status).toBe("ACTIVE");
@@ -59,17 +59,15 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
     }
   });
 
-  it("verifies categories match the 6 core groups in correct order", async () => {
+  it("verifies categories match the 4 core groups in correct order", async () => {
     const categories = await listCategories({ includeInactive: false });
-    expect(categories.length).toBe(6);
+    expect(categories.length).toBe(4);
     const slugs = categories.map((c) => c.slug);
     expect(slugs).toEqual([
       "magnetic-badges",
       "t-shirts",
-      "polo-shirts",
       "hoodies",
       "caps",
-      "corporate-gifts",
     ]);
   });
 
@@ -120,8 +118,8 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
   it("supports server pagination and bulk status updating", async () => {
     const paginated = await listProductsPaginated({ page: 1, limit: 10 });
     expect(paginated.products.length).toBeLessThanOrEqual(10);
-    expect(paginated.total).toBeGreaterThanOrEqual(24);
-    expect(paginated.totalPages).toBeGreaterThanOrEqual(3);
+    expect(paginated.total).toBeGreaterThanOrEqual(20);
+    expect(paginated.totalPages).toBeGreaterThanOrEqual(2);
 
     const actor = { name: "Admin", role: "ADMIN" };
     const bulkRes = await bulkUpdateProductStatus(

@@ -65,17 +65,6 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
       { name: "Vintage Washed Dad Hat", slug: "unstructured-dad-hat", price: "From ₹140", template: "cap", color: "#816F98" },
     ],
   },
-  {
-    name: "Corporate Gifts",
-    slug: "corporate-gifts",
-    href: "/category/corporate-gifts",
-    description: "Laser-etched twist brass pens, debossed leather journals, insulated flasks, and steel keychains.",
-    products: [
-      { name: "Brass Twist Executive Pen", slug: "executive-brass-twist-pen", price: "From ₹110", template: "pen", color: "#15101F" },
-      { name: "A5 Hardbound Debossed Journal", slug: "hardbound-leather-journal-a5", price: "From ₹195", template: "notebook", color: "#15101F" },
-      { name: "750ml Matte Insulated Steel Flask", slug: "matte-insulated-steel-flask", price: "From ₹295", template: "bottle", color: "#221A31" },
-    ],
-  },
 ];
 
 interface MegaMenuPanelProps {

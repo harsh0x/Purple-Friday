@@ -39,10 +39,8 @@ export default function NotFound() {
             {[
               { label: "Magnetic Badges", href: "/category/magnetic-badges" },
               { label: "Custom Tees", href: "/category/t-shirts" },
-              { label: "Polo Shirts", href: "/category/polo-shirts" },
               { label: "Hoodies", href: "/category/hoodies" },
               { label: "Caps", href: "/category/caps" },
-              { label: "Corporate Kits", href: "/category/corporate-gifts" },
             ].map((cat) => (
               <Link key={cat.href} href={cat.href}>
                 <Button variant="ghost" size="sm">

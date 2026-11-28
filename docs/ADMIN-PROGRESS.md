@@ -205,3 +205,10 @@
 - Added Upstash production rate limit warning, Vercel cron Bearer auth check, vercel.json (bom1 region), and /api/health DB ping.
 - Added scripts/seed-prod-admin.ts (single admin invariant), check-import-case.ts, and docs/DEPLOY.md.
 - Verification: `typecheck`, `lint`, `check:case`, 38/38 Vitest test suites, and Next.js production build clean.
+
+## Storefront: Hero 4 Offering Cards & Separated Logo Preview Section (COMPLETE)
+- Replaced hero preview panel with dynamic 2x2 grid of 4 category offering cards (badges, polos, caps, hoodies).
+- Implemented separated `#logo-preview` dark section with 3 numbered steps, instant upload file picker, and smooth scroll.
+- Built 1.2s transform-only scan sweep animation cross-fading to canvas logo mockups with 6 check badges and reset flow.
+- Preserved quick price strip, WCAG AA contrast, reduced-motion bypass, zero CLS shift (<0.05), and responsive breakpoints.
+- Verification: Typecheck (0 errors), Lint (0 errors), Next.js build clean, 38/38 Vitest test suites, and 3 Playwright tests passing.

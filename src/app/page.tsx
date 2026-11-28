@@ -1,8 +1,9 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import { HeroSection } from "@/components/home/HeroSection";
+import { LogoPreviewSection } from "@/components/home/LogoPreviewSection";
 import { SectionSkeleton } from "@/components/ui/skeleton";
-import { getCachedProducts } from "@/lib/catalogue";
+import { getCachedProducts, getHeroOfferingProducts } from "@/lib/catalogue";
 import { ProductCardData } from "@/components/product/ProductCard";
 import { getPublishedCms } from "@/server/cms/cms-service";
 
@@ -84,6 +85,8 @@ export default async function HomePage(props: {
     getPublishedCms(searchParams.previewToken),
   ]);
 
+  const offeringProducts = getHeroOfferingProducts(rawProducts);
+
   const products: ProductCardData[] = rawProducts.map((p) => ({
     id: p.id,
     slug: p.slug,
@@ -101,42 +104,50 @@ export default async function HomePage(props: {
     color: "#FFFFFF",
   }));
 
-    // Sort sections by sortOrder dynamically
-    const sortedSections = [...cms.sections].sort((a, b) => a.sortOrder - b.sortOrder);
+  // Sort sections by sortOrder dynamically
+  const sortedSections = [...cms.sections].sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const sectionRenderers: Record<string, React.ReactNode> = {
-      hero: <HeroSection cmsHero={cms.hero} />,
-      trust: <TrustStrip />,
-      best_sellers: (
-        <div className="py-16 md:py-20 border-b-2 border-ink bg-paper">
-          <BestSellersCarousel products={products} />
-        </div>
-      ),
-      categories: (
-        <div className="py-16 md:py-20 border-b-2 border-ink bg-white">
-          <CategoryBentoGrid />
-        </div>
-      ),
-      how_it_works: <HowItWorksSequence />,
-      reviews: (
-        <div className="py-16 md:py-20 border-b-2 border-ink bg-white">
-          <CustomerReviewMarquee />
-        </div>
-      ),
-      process: <OrderProcessTimeline />,
-      stories: <StoriesCarousel />,
-      factory: <FactoryTeamSection />,
-      faq: <FaqSection cmsFaqs={cms.faqs} />,
-      cta: <ClosingCtaBand />,
-    };
-
-    return (
-      <div className="flex flex-col w-full bg-paper">
-        {sortedSections.map((sec) => {
-          if (!sec.visible) return null;
-          const comp = sectionRenderers[sec.id];
-          return comp ? <React.Fragment key={sec.id}>{comp}</React.Fragment> : null;
-        })}
+  const sectionRenderers: Record<string, React.ReactNode> = {
+    hero: (
+      <>
+        <HeroSection cmsHero={cms.hero} offeringProducts={offeringProducts} />
+        <LogoPreviewSection />
+      </>
+    ),
+    trust: <TrustStrip />,
+    best_sellers: (
+      <div className="py-16 md:py-20 border-b-2 border-ink bg-paper">
+        <BestSellersCarousel products={products} />
       </div>
-    );
-  }
+    ),
+    categories: (
+      <div className="py-16 md:py-20 border-b-2 border-ink bg-white">
+        <CategoryBentoGrid />
+      </div>
+    ),
+    how_it_works: <HowItWorksSequence />,
+    reviews: (
+      <div className="py-16 md:py-20 border-b-2 border-ink bg-white">
+        <CustomerReviewMarquee />
+      </div>
+    ),
+    process: <OrderProcessTimeline />,
+    stories: <StoriesCarousel />,
+    factory: <FactoryTeamSection />,
+    faq: <FaqSection cmsFaqs={cms.faqs} />,
+    cta: <ClosingCtaBand />,
+  };
+
+  const renderedIds = new Set<string>();
+
+  return (
+    <div className="flex flex-col w-full bg-paper">
+      {sortedSections.map((sec) => {
+        if (!sec.visible || renderedIds.has(sec.id)) return null;
+        renderedIds.add(sec.id);
+        const comp = sectionRenderers[sec.id];
+        return comp ? <React.Fragment key={sec.id}>{comp}</React.Fragment> : null;
+      })}
+    </div>
+  );
+}

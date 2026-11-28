@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { normalizeSlug, productHref, categoryHref } from "./urls";
+import { formatINR } from "./utils";
+import { resolveTierPrice } from "./pricing-client";
 import {
   getStorefrontProducts,
   getStorefrontProductBySlug,
@@ -243,3 +245,56 @@ export async function getCategoryBySlug(rawSlug: string) {
     },
   };
 }
+
+export interface HeroOfferingProduct {
+  id: string;
+  name: string;
+  slug: string;
+  categorySlug: string;
+  categoryName: string;
+  photoUrl: string;
+  unitPrice: number;
+  minQty: number;
+  priceLine: string;
+  unitPriceFormatted: string;
+  minQtyText: string;
+  href: string;
+}
+
+const HERO_OFFERING_CATEGORIES = [
+  { slug: "magnetic-badges", name: "Magnetic Badges" },
+  { slug: "polo-shirts", name: "Polo T-Shirts" },
+  { slug: "caps", name: "Caps" },
+  { slug: "hoodies", name: "Hoodies" },
+];
+
+/**
+ * Pick the first best-seller (fallback: first active product) for each of the 4 key categories
+ * with minimum-quantity tier price formatted for the Hero offering grid.
+ */
+export function getHeroOfferingProducts(allProducts?: CatalogueProduct[]): HeroOfferingProduct[] {
+  const source = allProducts && allProducts.length > 0 ? allProducts : ALL_PRODUCTS;
+  return HERO_OFFERING_CATEGORIES.map((cat) => {
+    const prods = source.filter((p) => p.categorySlug === cat.slug);
+    const prod = prods.find((p) => p.isBestSeller) || prods[0] || source[0];
+    const unitPrice = resolveTierPrice(prod.minQty, prod.basePrice, prod.priceTiers || []);
+    const formattedUnit = `Rs ${formatINR(unitPrice).replace("₹", "").trim()}`;
+    const minQtyText = `for ${prod.minQty} pcs`;
+
+    return {
+      id: prod.id,
+      name: prod.name,
+      slug: prod.slug,
+      categorySlug: prod.categorySlug,
+      categoryName: cat.name,
+      photoUrl: `/products/${prod.slug}/front.webp`,
+      unitPrice,
+      minQty: prod.minQty,
+      priceLine: `${formattedUnit} ${minQtyText}`,
+      unitPriceFormatted: formattedUnit,
+      minQtyText,
+      href: productHref(prod.slug),
+    };
+  });
+}
+

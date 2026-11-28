@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React from "react";
 import Link from "next/link";
-import { UploadCloud, CheckCircle2, ArrowRight, Eye, RefreshCw, Sparkles, Shield, Clock, MapPin } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Sparkles, Shield, Clock, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RegistrationMark, CropCorners, HalftoneBackground } from "@/components/ui/decorative";
-import { ProductMockup } from "@/components/mockup/ProductMockup";
-import { useCustomerLogo } from "@/hooks/useCustomerLogo";
 import { formatINR } from "@/lib/utils";
-import { toast } from "sonner";
+import { HeroOfferingProduct, getHeroOfferingProducts } from "@/lib/catalogue";
 
 const QUICK_PRODUCTS = [
   { name: "Magnetic Badges", price: 42, slug: "round-gloss-badge-58mm" },
@@ -19,66 +18,38 @@ const QUICK_PRODUCTS = [
   { name: "Steel Bottles", price: 295, slug: "matte-insulated-steel-flask" },
 ];
 
-const PREVIEW_TEMPLATES = [
-  { id: "badge", name: "Magnetic Badge", slug: "round-gloss-badge-58mm", template: "badge", color: "#FFFFFF" },
-  { id: "tee", name: "Crewneck Tee", slug: "classic-crewneck-tshirt", template: "tee", color: "#FFFFFF" },
-  { id: "polo", name: "Piqué Polo", slug: "executive-pique-polo", template: "polo", color: "#FFFFFF" },
-  { id: "cap", name: "Twill Cap", slug: "structured-cotton-twill-cap", template: "cap", color: "#FFFFFF" },
-  { id: "bottle", name: "Steel Flask", slug: "matte-insulated-steel-flask", template: "bottle", color: "#FFFFFF" },
-  { id: "notebook", name: "A5 Journal", slug: "hardbound-leather-journal-a5", template: "notebook", color: "#FFFFFF" },
-];
+export interface HeroSectionProps {
+  cmsHero?: {
+    badgeText?: string;
+    headline?: string;
+    subtext?: string;
+    primaryButtonText?: string;
+    primaryButtonUrl?: string;
+    secondaryButtonText?: string;
+    secondaryButtonUrl?: string;
+  };
+  offeringProducts?: HeroOfferingProduct[];
+}
 
-  export function HeroSection({
-    cmsHero,
-  }: {
-    cmsHero?: {
-      badgeText?: string;
-      headline?: string;
-      subtext?: string;
-      primaryButtonText?: string;
-      primaryButtonUrl?: string;
-      secondaryButtonText?: string;
-      secondaryButtonUrl?: string;
-    };
-  } = {}) {
-    const { logoUrl, setLogoUrl } = useCustomerLogo();
-    const [showLogo, setShowLogo] = useState(true);
-    const [isDragging, setIsDragging] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+  export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}) {
+    // Use passed database offering products, fallback to default seed-derived products
+    const cards = offeringProducts && offeringProducts.length === 4
+      ? offeringProducts
+      : getHeroOfferingProducts();
 
-    const handleFileProcess = (file: File) => {
-      // Client-side validation: max 5 MB and valid image types
-      const validTypes = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
-      if (!validTypes.includes(file.type)) {
-        toast.error("Invalid file type. Please upload a PNG, JPG, WebP, or SVG logo.");
-        return;
-      }
+      const col1Cards = [cards[0], cards[2]];
+      const col2Cards = [cards[1], cards[3]];
 
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File is too large. Please upload an image under 5 MB.");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        setLogoUrl(dataUrl);
-        setShowLogo(true);
-        toast.success("Logo calibrated! Viewing live 3D print projection.");
+      const scrollToLogoPreview = (e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        const target = document.getElementById("logo-preview");
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
       };
-      reader.readAsDataURL(file);
-    };
-
-    const handleDrop = (e: React.DragEvent) => {
-      e.preventDefault();
-      setIsDragging(false);
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFileProcess(e.dataTransfer.files[0]);
-      }
-    };
 
     return (
-      <section className="relative pt-10 md:pt-16 pb-12 border-b border-ink/20 bg-paper overflow-hidden">
+      <section id="hero-section" className="relative pt-10 md:pt-16 pb-12 border-b border-ink/20 bg-paper overflow-hidden">
         <HalftoneBackground variant="subtle" />
 
         {/* Decorative Framing Crop Marks */}
@@ -89,210 +60,204 @@ const PREVIEW_TEMPLATES = [
           <RegistrationMark size={28} variant="ink" />
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Column: Editorial Headline & Trust Badges */}
-            <div className="lg:col-span-6 space-y-6 text-left">
-              {/* Trust Chips */}
-              <div className="flex flex-wrap gap-2 text-xs font-mono">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
-                  <Shield className="h-3.5 w-3.5 text-violet" />
-                  <span>Approve before we print</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
-                  <Clock className="h-3.5 w-3.5 text-violet" />
-                  <span>Dispatch in 24–48 hours</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
-                  <MapPin className="h-3.5 w-3.5 text-violet" />
-                  <span>Pan-India courier</span>
-                </span>
-              </div>
-
-              {/* Headline */}
-              <h1 className="heading-hero font-extrabold text-ink tracking-tight">
-                {cmsHero?.headline || (
-                  <>
-                    Print Your Brand on Products That People <span className="text-violet">Actually Keep</span>.
-                  </>
-                )}
-              </h1>
-
-              <p className="text-base sm:text-lg text-ink/70 font-sans max-w-xl leading-relaxed">
-                {cmsHero?.subtext || (
-                  <>
-                    Industrial print shop for Indian startups, college fests, and enterprises.
-                    Drop your logo to see it live across 6 merchandise categories in 10 seconds.
-                  </>
-                )}
-              </p>
-
-              {/* Two CTAs */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[50px] px-6 py-3 rounded-sm bg-violet text-white font-mono text-sm font-bold uppercase shadow-stamp hover:shadow-stamp-hover active:translate-x-[2px] active:translate-y-[2px] active:shadow-stamp-active transition-all flex items-center gap-2"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  <span>{cmsHero?.primaryButtonText || "See My Logo on Products"}</span>
-                </button>
-
-                  <Link href={cmsHero?.secondaryButtonUrl || "/about"}>
-                    <Button variant="secondary" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                      {cmsHero?.secondaryButtonText || "Watch the Factory Tour"}
-                    </Button>
-                  </Link>
-              </div>
-
-              {/* Three Numbered Steps */}
-              <div className="grid grid-cols-3 gap-3 pt-6 border-t border-ink/15 text-xs font-mono">
-                <div className="space-y-1">
-                  <span className="font-bold text-violet text-sm">01.</span>
-                  <p className="font-bold text-ink">Upload Logo</p>
-                  <p className="text-[11px] text-ink/60">Vector or PNG file</p>
-                </div>
-                <div className="space-y-1">
-                  <span className="font-bold text-violet text-sm">02.</span>
-                  <p className="font-bold text-ink">Auto Design</p>
-                  <p className="text-[11px] text-ink/60">Instant 3D projection</p>
-                </div>
-                <div className="space-y-1">
-                  <span className="font-bold text-violet text-sm">03.</span>
-                  <p className="font-bold text-ink">Preview & Order</p>
-                  <p className="text-[11px] text-ink/60">Proof sign-off before print</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Live 10-Second Preview Panel */}
-            <div className="lg:col-span-6">
-              <div className="p-5 sm:p-6 border-2 border-ink bg-paper-pure rounded-sm shadow-stamp relative">
-                <CropCorners offset={6} length={12} />
-
-                {/* Panel Top Bar: Drop Zone Header & Before/After Toggle */}
-                <div className="flex items-center justify-between border-b border-ink/15 pb-4 mb-4">
-                  <div className="flex items-center gap-2">
-                    <RegistrationMark size={16} variant="violet" />
-                    <span className="font-mono text-xs uppercase font-bold text-ink">
-                      10-Second Live Logo Preview
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {logoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setShowLogo(!showLogo)}
-                        className="px-2.5 py-1 rounded-sm border border-ink/30 text-[11px] font-mono uppercase font-bold text-ink hover:bg-ink/5 flex items-center gap-1"
-                        title="Toggle before/after mockup logo"
-                      >
-                        <Eye className="h-3 w-3" />
-                        <span>{showLogo ? "Hide Logo" : "Show Logo"}</span>
-                      </button>
-                    )}
-                    {logoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setLogoUrl(null)}
-                        className="p-1 text-ink/40 hover:text-red-600 transition-colors"
-                        title="Remove current logo"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Interactive File Drop Zone */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files[0]) {
-                      handleFileProcess(e.target.files[0]);
-                    }
-                  }}
-                  className="hidden"
-                />
-
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`p-4 border-2 border-dashed rounded-sm text-center cursor-pointer transition-colors mb-4 ${isDragging
-                    ? "border-violet bg-violet/5"
-                    : "border-ink/30 bg-paper hover:border-violet"
-                    }`}
-                >
-                  <div className="flex items-center justify-center gap-2 text-xs font-mono text-ink">
-                    <UploadCloud className="h-4 w-4 text-violet" />
-                    <span className="font-bold">
-                      {logoUrl ? "Click or drop a different logo" : "Drop your brand logo here (PNG, JPG, SVG up to 5MB)"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* 6 Plain Product Mockups Mini-Grid */}
-                <div className="grid grid-cols-3 gap-3">
-                  {PREVIEW_TEMPLATES.map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-2 border border-ink/20 bg-paper rounded-xs flex flex-col items-center justify-between text-center relative group"
-                    >
-                      <div className="h-20 w-full flex items-center justify-center p-1">
-                        <ProductMockup
-                          slug={item.slug}
-                          template={item.template}
-                          color={item.color}
-                          logoUrl={showLogo ? logoUrl : null}
-                          className="max-h-full max-w-full drop-shadow-xs transition-transform group-hover:scale-105"
-                        />
-                      </div>
-                      <span className="font-mono text-[10px] text-ink/70 uppercase truncate w-full mt-1">
-                        {item.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Success Badge */}
-                <div className="mt-4 pt-3 border-t border-ink/10 flex items-center justify-between text-xs font-mono text-ink/80">
-                  <span className="flex items-center gap-1.5 text-spot-lime-dark font-bold">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Clipped to vector print zone</span>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              {/* Left Column: Editorial Headline & Trust Badges */}
+              <div className="lg:col-span-6 space-y-6 text-left">
+                {/* Trust Chips */}
+                <div className="flex flex-wrap gap-2 text-xs font-mono">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
+                    <Shield className="h-3.5 w-3.5 text-violet" />
+                    <span>Approve before we print</span>
                   </span>
-                  <span className="text-[11px] text-ink/60">Carried to customizer</span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
+                    <Clock className="h-3.5 w-3.5 text-violet" />
+                    <span>Dispatch in 24–48 hours</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper-pure border border-ink/20 text-ink">
+                    <MapPin className="h-3.5 w-3.5 text-violet" />
+                    <span>Pan-India courier</span>
+                  </span>
                 </div>
-              </div>
-            </div>
-          </div>
 
-          {/* Below-Fold Quick Links Strip */}
-          <div className="mt-12 pt-6 border-t border-ink/15">
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-              <span className="font-mono text-xs uppercase font-bold text-ink/50 shrink-0 mr-2">
-                Quick Price Lookups:
-              </span>
-              {QUICK_PRODUCTS.map((prod) => (
-                <Link
-                  key={prod.slug}
-                  href={`/product/${prod.slug}`}
-                  className="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-paper-pure border border-ink/20 hover:border-ink hover:shadow-stamp-sm text-xs font-mono text-ink transition-all"
-                >
-                  <span className="font-bold">{prod.name}</span>
-                  <span className="text-violet">From {formatINR(prod.price)}/pc</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
+                {/* Headline */}
+                <h1 className="heading-hero font-extrabold text-ink tracking-tight text-3xl sm:text-4xl lg:text-5xl">
+                  {cmsHero?.headline || (
+                    <>
+                      Print Your Brand on Products That People <span className="text-violet">Actually Keep</span>.
+                    </>
+                  )}
+                </h1>
 
+                      <p className="text-base sm:text-lg text-ink/70 font-sans max-w-xl leading-relaxed">
+                        {cmsHero?.subtext || (
+                          <>
+                            Industrial print shop for Indian startups, college fests, and enterprises.
+                            Drop your logo to see it live across 6 merchandise categories in 10 seconds.
+                          </>
+                        )}
+                      </p>
+
+                      {/* Two CTAs: Primary smooth-scrolls to #logo-preview */}
+                      <div className="flex flex-wrap items-center gap-4 pt-2">
+                        <a
+                          href="#logo-preview"
+                          onClick={scrollToLogoPreview}
+                          className="min-h-[50px] px-6 py-3 rounded-sm bg-violet text-white font-mono text-sm font-bold uppercase shadow-stamp hover:shadow-stamp-hover active:translate-x-[2px] active:translate-y-[2px] active:shadow-stamp-active transition-all flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spot-lime"
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          <span>{cmsHero?.primaryButtonText || "Start instant customizer"}</span>
+                        </a>
+
+                        <Link href={cmsHero?.secondaryButtonUrl || "/about"}>
+                          <Button variant="secondary" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                            {cmsHero?.secondaryButtonText || "Watch the Factory Tour"}
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+
+                      {/* Right Column: 4 Offering Cards in a 2x2 Grid (Picture A layout) */}
+                      <div className="lg:col-span-6 w-full">
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5 w-full">
+                          {/* Column 1: Cards 0 (Magnetic Badges) and 2 (Caps) */}
+                          <div className="flex flex-col gap-3 sm:gap-4 lg:gap-5">
+                            {col1Cards.map((card, idx) => {
+                              const cardIndex = idx === 0 ? 0 : 2;
+
+                          return (
+                          <div
+                            key={card.id || card.slug}
+                            style={{
+                              animationDelay: `${cardIndex * 60}ms`,
+                              animationFillMode: "both",
+                            }}
+                            className="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none"
+                          >
+                            <Link
+                              href={card.href}
+                              data-testid="hero-offering-card"
+                              className="group relative flex flex-col justify-between overflow-hidden bg-paper-pure border border-ink shadow-[4px_4px_0px_#15101F] rounded-sm transition-all duration-200 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0px_#15101F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 select-none"
+                            >
+                              {/* Photo on Top (Aspect 4/5, object-cover) */}
+                              <div className="relative w-full aspect-[4/5] bg-paper overflow-hidden border-b border-ink/10">
+                                <Image
+                                  src={card.photoUrl}
+                                  alt={card.name}
+                                  fill
+                                  priority={cardIndex === 0}
+                                  sizes="(max-width: 640px) 48vw, (max-width: 1024px) 44vw, 260px"
+                                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                                />
+                                <CropCorners offset={6} length={10} />
+                              </div>
+
+                                {/* Info Bar at Bottom */}
+                                <div className="p-2.5 sm:p-3.5 bg-paper-pure flex items-center justify-between gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    <h3 className="font-display font-semibold text-ink text-xs sm:text-sm lg:text-[14px] truncate leading-tight group-hover:text-violet transition-colors">
+                                      {card.name}
+                                    </h3>
+                                    <div className="font-mono text-[11px] sm:text-xs flex items-baseline gap-1 mt-0.5 truncate">
+                                      <span className="text-ink font-semibold">{card.unitPriceFormatted}</span>
+                                      <span className="text-ink/60">{card.minQtyText}</span>
+                                    </div>
+                                  </div>
+
+                                  {/* Stamp Button Square Violet Arrow */}
+                                  <div
+                                    className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 bg-violet text-white flex items-center justify-center rounded-sm border border-ink shadow-[2px_2px_0px_#15101F] transition-all duration-200 group-hover:shadow-[3px_3px_0px_#15101F]"
+                                    aria-hidden="true"
+                                  >
+                                    <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-[3px] group-hover:-translate-y-[1px]" />
+                                  </div>
+                                </div>
+                            </Link>
+                          </div>
+                          );
+                })}
+                        </div>
+
+                          {/* Column 2: Cards 1 (Polo T-Shirts) and 3 (Hoodies) - Starts 24px lower on desktop */}
+                          <div className="flex flex-col gap-3 sm:gap-4 lg:gap-5 lg:pt-6">
+                            {col2Cards.map((card, idx) => {
+                              const cardIndex = idx === 0 ? 1 : 3;
+
+                                      return (
+                                        <div
+                                          key={card.id || card.slug}
+                                          style={{
+                                            animationDelay: `${cardIndex * 60}ms`,
+                                            animationFillMode: "both",
+                                          }}
+                                          className="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none"
+                                        >
+                                          <Link
+                                            href={card.href}
+                                            data-testid="hero-offering-card"
+                                            className="group relative flex flex-col justify-between overflow-hidden bg-paper-pure border border-ink shadow-[4px_4px_0px_#15101F] rounded-sm transition-all duration-200 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0px_#15101F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 select-none"
+                                          >
+                                {/* Photo on Top (Aspect 4/5, object-cover) */}
+                                <div className="relative w-full aspect-[4/5] bg-paper overflow-hidden border-b border-ink/10">
+                                  <Image
+                                    src={card.photoUrl}
+                                    alt={card.name}
+                                    fill
+                                    priority={false}
+                                    sizes="(max-width: 640px) 48vw, (max-width: 1024px) 44vw, 260px"
+                                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                                  />
+                                  <CropCorners offset={6} length={10} />
+                                </div>
+
+                                {/* Info Bar at Bottom */}
+                                <div className="p-2.5 sm:p-3.5 bg-paper-pure flex items-center justify-between gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    <h3 className="font-display font-semibold text-ink text-xs sm:text-sm lg:text-[14px] truncate leading-tight group-hover:text-violet transition-colors">
+                                      {card.name}
+                                    </h3>
+                                    <div className="font-mono text-[11px] sm:text-xs flex items-baseline gap-1 mt-0.5 truncate">
+                                      <span className="text-ink font-semibold">{card.unitPriceFormatted}</span>
+                                      <span className="text-ink/60">{card.minQtyText}</span>
+                                    </div>
+                                  </div>
+
+                                        {/* Stamp Button Square Violet Arrow */}
+                                        <div
+                                          className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 bg-violet text-white flex items-center justify-center rounded-sm border border-ink shadow-[2px_2px_0px_#15101F] transition-all duration-200 group-hover:shadow-[3px_3px_0px_#15101F]"
+                                          aria-hidden="true"
+                                        >
+                                          <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-[3px] group-hover:-translate-y-[1px]" />
+                                        </div>
+                                      </div>
+                      </Link>
+                                </div>
+                  );
+                })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                      {/* Below-Fold Quick Links Strip (Kept intact) */}
+                      <div className="mt-12 pt-6 border-t border-ink/15">
+                        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                          <span className="font-mono text-xs uppercase font-bold text-ink/50 shrink-0 mr-2">
+                            Quick Price Lookups:
+                          </span>
+                          {QUICK_PRODUCTS.map((prod) => (
+                            <Link
+                              key={prod.slug}
+                              href={`/product/${prod.slug}`}
+                              className="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-paper-pure border border-ink/20 hover:border-ink hover:shadow-stamp-sm text-xs font-mono text-ink transition-all"
+                            >
+                              <span className="font-bold">{prod.name}</span>
+                              <span className="text-violet">From {formatINR(prod.price)}/pc</span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                  </div>
+                </section>
+                );
+}

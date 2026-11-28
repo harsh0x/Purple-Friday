@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -62,32 +61,35 @@ export function Logo({
         <img
           src="/brand/purple-friday-logo.png"
           alt="Purple Friday"
-          className={cn(
-            imgClass,
-            "object-contain filter drop-shadow-[0_2px_8px_rgba(106,44,255,0.22)]",
-            "transition-all duration-300 ease-out transform-gpu",
-            "group-hover:scale-105 group-hover:-translate-y-0.5 group-hover:-rotate-1 group-hover:drop-shadow-[0_10px_22px_rgba(106,44,255,0.5)]",
-            "active:scale-95"
-          )}
+          className={
+            cn(
+              imgClass,
+              "object-contain filter drop-shadow-[0_2px_8px_rgba(106,44,255,0.22)]",
+              "transition-all duration-300 ease-out transform-gpu",
+              "group-hover:scale-105 group-hover:-translate-y-0.5 group-hover:-rotate-1 group-hover:drop-shadow-[0_10px_22px_rgba(106,44,255,0.5)]",
+              "active:scale-95"
+            )}
           loading="eager"
         />
       </div>
 
       {/* Optional Subtitle / Admin Badge */}
-      {showSubtitle && (
-        <span
-          className={cn(
-            "font-mono text-[9px] tracking-widest uppercase font-semibold transition-colors duration-200 shrink-0",
-            isAdmin
-              ? "text-[#CDB8FF] bg-[#6A2CFF]/20 px-2 py-0.5 rounded-full border border-[#6A2CFF]/30"
-              : isLight
-                ? "text-paper/70 group-hover:text-spot-lime"
-                : "text-ink/60 group-hover:text-violet"
-          )}
-        >
-          {subtitle}
-        </span>
-      )}
-    </Link>
+      {
+        showSubtitle && (
+          <span
+            className={cn(
+              "font-mono text-[9px] tracking-widest uppercase font-semibold transition-colors duration-200 shrink-0",
+              isAdmin
+                ? "text-[#CDB8FF] bg-[#6A2CFF]/20 px-2 py-0.5 rounded-full border border-[#6A2CFF]/30"
+                : isLight
+                  ? "text-paper/70 group-hover:text-spot-lime"
+                  : "text-ink/60 group-hover:text-violet"
+            )}
+          >
+            {subtitle}
+          </span>
+        )
+      }
+    </Link >
   );
 }

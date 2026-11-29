@@ -106,7 +106,7 @@ export function ProductGallery({
             />
           )}
 
-          {/* Desktop Hover Zoom Lens (Magnifies 2.5x centered at exact cursor position) */}
+            {/* Desktop Hover Zoom Lens (Magnifies 2.5x centered at exact cursor position) */ }
           {isZooming && zoomState.w > 0 && zoomState.h > 0 && (
             <div
               className="hidden lg:block absolute pointer-events-none rounded-full border-2 border-ink shadow-2xl overflow-hidden bg-[#F5F3EF] z-30"

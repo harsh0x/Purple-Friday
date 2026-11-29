@@ -215,6 +215,9 @@ export interface StoredOrderRecord {
   trackingUrl?: string | null;
   couponCode?: string | null;
   paymentReference?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  paidAt?: string | null;
   verifyError?: string | null;
   notes?: string | null;
   version: number;

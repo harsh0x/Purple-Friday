@@ -268,7 +268,7 @@ const HERO_OFFERING_CATEGORIES = [
 
 const HERO_PHOTOS: Record<string, string> = {
   "round-gloss-badge-58mm": "/products/round-gloss-badge-58mm/hero-badge.webp",
-  "executive-pique-polo": "/products/executive-pique-polo/hero-polo.webp",
+  "executive-pique-polo": "/products/tshirts/polo/black.webp",
   "structured-cotton-twill-cap": "/products/structured-cotton-twill-cap/hero-caps.webp",
   "classic-pullover-hoodie": "/products/classic-pullover-hoodie/hero-hoodies.webp",
 };

@@ -9,6 +9,7 @@ interface ProductGalleryProps {
   template: string;
   slug?: string;
   selectedColor?: string;
+  selectedImage?: string;
   productName: string;
   isApparel?: boolean;
 }
@@ -17,9 +18,11 @@ export function ProductGallery({
   template,
   slug,
   selectedColor = "#FFFFFF",
+  selectedImage,
   productName,
   isApparel = false,
 }: ProductGalleryProps) {
+  const hasRealPhoto = Boolean(selectedImage && selectedImage.startsWith("/products/tshirts/"));
   const [activeView, setActiveView] = useState<"front" | "back">("front");
   const [isZooming, setIsZooming] = useState<boolean>(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
@@ -66,15 +69,24 @@ export function ProductGallery({
 
         {/* Real Product Photo with Logo Compositing */}
         <div className="h-full w-full p-4 flex items-center justify-center relative">
-          <ProductMockup
-            slug={slug}
-            template={template}
-            color={selectedColor}
-            view={activeView}
-            size="gallery"
-            showBadge
-            className="w-full h-full max-h-[460px] max-w-[460px]"
-          />
+          {hasRealPhoto && selectedImage && activeView === "front" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={selectedImage}
+              alt={productName}
+              className="w-full h-full max-h-[460px] max-w-[460px] object-contain drop-shadow-sm"
+            />
+          ) : (
+            <ProductMockup
+              slug={slug}
+              template={template}
+              color={selectedColor}
+              view={activeView}
+              size="gallery"
+              showBadge
+              className="w-full h-full max-h-[460px] max-w-[460px]"
+            />
+          )}
 
           {/* Desktop Hover Zoom Lens (Magnifies 2.5x) */}
           {isZooming && (
@@ -179,8 +191,8 @@ export function ProductGallery({
           type="button"
           onClick={() => setActiveView("front")}
           className={`py-2 px-3 border-2 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeView === "front"
-              ? "border-violet bg-violet text-white shadow-stamp-sm"
-              : "border-ink/20 bg-white text-ink hover:border-ink"
+            ? "border-violet bg-violet text-white shadow-stamp-sm"
+            : "border-ink/20 bg-white text-ink hover:border-ink"
             }`}
         >
           <span>Front View (Chest)</span>
@@ -189,8 +201,8 @@ export function ProductGallery({
           type="button"
           onClick={() => setActiveView("back")}
           className={`py-2 px-3 border-2 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeView === "back"
-              ? "border-violet bg-violet text-white shadow-stamp-sm"
-              : "border-ink/20 bg-white text-ink hover:border-ink"
+            ? "border-violet bg-violet text-white shadow-stamp-sm"
+            : "border-ink/20 bg-white text-ink hover:border-ink"
             }`}
         >
           <span>Rear View (Upper Back)</span>

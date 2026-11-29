@@ -7,6 +7,7 @@ import { Check, Circle, Square, RectangleHorizontal, Scissors } from "lucide-rea
 export interface ColorOption {
   name: string;
   hex: string;
+  images?: string[];
 }
 
 export interface ShapeOption {

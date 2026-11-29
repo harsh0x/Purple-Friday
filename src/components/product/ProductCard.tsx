@@ -25,16 +25,20 @@ export interface ProductCardData {
   badges?: string[];
   template: string;
   color?: string;
-  colors?: Array<{ name: string; hex: string }>;
+  colors?: Array<{ name: string; hex: string; images?: string[] }>;
 }
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const isFavorited = isInWishlist(product.slug);
   const discountPercent = calculateDiscountPercent(product.mrp, product.basePrice);
+  const activeColor = product.colors?.[selectedColorIdx] || product.colors?.[0];
+  const activeImage = activeColor?.images?.[0];
+  const hasRealPhoto = Boolean(activeImage && activeImage.startsWith("/products/tshirts/"));
 
   return (
     <>
@@ -69,19 +73,50 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             </button>
           </div>
 
-          {/* SVG Mockup Image Container with Gentle Lift & Alternate View Swap on Hover */}
+          {/* Product Image Container */}
           <Link href={`/product/${product.slug}`} className="block">
-            <div className="aspect-square w-full flex items-center justify-center p-3 bg-paper rounded-xs mb-3 overflow-hidden relative">
-              <ProductMockup
-                slug={product.slug}
-                template={product.template}
-                color={product.color}
-                view={isHovered ? "back" : "front"}
-                size="card"
-                className="max-h-full max-w-full drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
+              <div className="aspect-square w-full flex items-center justify-center p-3 bg-paper rounded-xs mb-2.5 overflow-hidden relative">
+                {hasRealPhoto && activeImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeImage}
+                    alt={`${product.name}${activeColor ? ` - ${activeColor.name}` : ""}`}
+                    className="max-h-full max-w-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                ) : (
+                  <ProductMockup
+                    slug={product.slug}
+                    template={product.template}
+                    color={activeColor?.hex || product.color}
+                    view={isHovered ? "back" : "front"}
+                    size="card"
+                    className="max-h-full max-w-full drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                  />
+                )}
+              </div>
           </Link>
+
+          {/* Interactive Colour Swatches */}
+          {product.colors && product.colors.length > 1 && (
+            <div className="flex items-center flex-wrap gap-1.5 mb-2" aria-label="Available colours">
+              {product.colors.slice(0, 9).map((c, idx) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => setSelectedColorIdx(idx)}
+                  title={c.name}
+                  aria-label={`Select ${c.name}`}
+                  aria-pressed={selectedColorIdx === idx}
+                  className={`w-4 h-4 rounded-full border transition-transform ${selectedColorIdx === idx
+                      ? "border-ink ring-2 ring-violet ring-offset-1 scale-110"
+                      : "border-ink/30 hover:scale-110"
+                    }`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+            </div>
+          )}
 
           {/* Rating */}
           <div className="mb-1.5">

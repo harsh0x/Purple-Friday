@@ -14,6 +14,8 @@ export interface NavCategoryItem {
   products: Array<{
     name: string;
     slug: string;
+    href?: string;
+    image?: string;
     price: string;
     template: string;
     color?: string;
@@ -36,11 +38,11 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     name: "T-Shirts",
     slug: "t-shirts",
     href: "/category/t-shirts",
-    description: "100% bio-washed super-combed cotton t-shirts. 180 to 240 GSM for startup teams and marathons.",
+    description: "Polo & Round Neck custom t-shirts in 180–260 GSM bio-washed cotton and piqué knit.",
     products: [
-      { name: "Classic 180 GSM Crewneck", slug: "classic-crewneck-tshirt", price: "From ₹165", template: "tee", color: "#15101F" },
-      { name: "240 GSM Heavyweight Oversized", slug: "heavyweight-oversized-tee", price: "From ₹310", template: "tee", color: "#6A2CFF" },
-      { name: "Athletic Quick-Dry Poly Tee", slug: "sports-performance-tee", price: "From ₹130", template: "tee", color: "#D8FF3F" },
+      { name: "Round Neck T-Shirts", slug: "classic-crewneck-tshirt", href: "/category/t-shirts?type=round-neck", image: "/products/tshirts/round-neck/black.webp", price: "From ₹165", template: "tee", color: "#15101F" },
+      { name: "Polo T-Shirts", slug: "executive-pique-polo", href: "/category/t-shirts?type=polo", image: "/products/tshirts/polo/black.webp", price: "From ₹260", template: "polo", color: "#15101F" },
+      { name: "240 GSM Oversized Tee", slug: "heavyweight-oversized-tee", image: "/products/tshirts/round-neck/navy-blue.webp", price: "From ₹310", template: "tee", color: "#17223B" },
     ],
   },
   {
@@ -99,6 +101,24 @@ export function MegaMenuPanel({
             <p className="text-sm font-sans text-ink/70 leading-relaxed">
               {category.description}
             </p>
+            {category.slug === "t-shirts" && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  href="/category/t-shirts?type=round-neck"
+                  onClick={() => setTimeout(() => onClose(), 50)}
+                  className="px-2.5 py-1 text-[11px] font-mono font-bold uppercase border border-ink/30 rounded-xs bg-paper-pure hover:border-ink hover:bg-spot-lime transition-colors"
+                >
+                  Round Neck
+                </Link>
+                <Link
+                  href="/category/t-shirts?type=polo"
+                  onClick={() => setTimeout(() => onClose(), 50)}
+                  className="px-2.5 py-1 text-[11px] font-mono font-bold uppercase border border-ink/30 rounded-xs bg-paper-pure hover:border-ink hover:bg-spot-lime transition-colors"
+                >
+                  Polo T-Shirts
+                </Link>
+              </div>
+            )}
             <div className="pt-2">
               <Link
                 href={category.href}
@@ -113,26 +133,35 @@ export function MegaMenuPanel({
             </div>
           </div>
 
-          {/* Right Columns: 3 Product Cards with SVG Vector Mockups */}
+          {/* Right Columns: 3 Product Cards */}
           <div className="col-span-8 grid grid-cols-3 gap-6">
             {category.products.map((item) => (
               <Link
-                key={item.slug}
-                href={`/product/${item.slug}`}
+                key={item.slug + (item.href || "")}
+                href={item.href || `/product/${item.slug}`}
                 onClick={() => {
                   setTimeout(() => onClose(), 50);
                 }}
                 className="group p-4 border border-ink/30 bg-paper-pure rounded-sm hover:border-ink hover:shadow-card transition-all relative block"
               >
                 <CropCorners offset={4} length={6} />
-                {/* Product SVG Mockup Thumbnail */}
+                {/* Product Thumbnail */}
                 <div className="h-32 w-full flex items-center justify-center p-2 mb-3 bg-paper rounded-xs overflow-hidden transition-transform duration-300 group-hover:scale-105">
-                  <ProductMockup
-                    slug={item.slug}
-                    template={item.template}
-                    color={item.color}
-                    className="max-h-full max-w-full drop-shadow-sm"
-                  />
+                  {item.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="max-h-full max-w-full object-contain drop-shadow-sm"
+                    />
+                  ) : (
+                    <ProductMockup
+                      slug={item.slug}
+                      template={item.template}
+                      color={item.color}
+                      className="max-h-full max-w-full drop-shadow-sm"
+                    />
+                  )}
                 </div>
                 <p className="font-display font-bold text-sm text-ink truncate group-hover:text-violet transition-colors">
                   {item.name}

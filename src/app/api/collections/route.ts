@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
 
     const category = searchParams.get("category") || "all";
+    const type = searchParams.get("type")?.toLowerCase() || "all"; // "all" | "polo" | "round-neck"
     const audience = searchParams.get("audience") || "all"; // "all" | "team" | "gifting"
     const minPrice = searchParams.get("minPrice") ? Number(searchParams.get("minPrice")) : null;
     const maxPrice = searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : null;
@@ -27,8 +28,10 @@ export async function GET(request: NextRequest) {
       (p) => p.audience === "GIFTING" || p.audience === "BOTH"
     ).length;
 
-    // Filter by Audience
+    // Filter by Audience & Sub-Type (Polo / Round Neck)
     let filtered = allProducts.filter((p) => {
+      if (type === "polo" && p.template !== "polo" && !p.slug.includes("polo")) return false;
+      if (type === "round-neck" && (p.template === "polo" || p.slug.includes("polo"))) return false;
       if (audience === "team") return p.audience === "TEAM" || p.audience === "BOTH";
       if (audience === "gifting") return p.audience === "GIFTING" || p.audience === "BOTH";
       return true;

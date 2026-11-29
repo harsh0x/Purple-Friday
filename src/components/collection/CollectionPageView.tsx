@@ -105,18 +105,18 @@ export function CollectionPageView({
     (params: Record<string, string | number | null>) => {
       const current = new URLSearchParams(searchParams.toString());
       Object.entries(params).forEach(([key, val]) => {
-          if (
-            val === null ||
-            val === "" ||
-            (key === "audience" && val === "all") ||
-            (key === "color" && val === "all") ||
-            (key === "type" && val === "all")
-          ) {
-            current.delete(key);
-          } else {
-            current.set(key, String(val));
-          }
-        });
+        if (
+          val === null ||
+          val === "" ||
+          (key === "audience" && val === "all") ||
+          (key === "color" && val === "all") ||
+          (key === "type" && val === "all")
+        ) {
+          current.delete(key);
+        } else {
+          current.set(key, String(val));
+        }
+      });
       router.replace(`?${current.toString()}`, { scroll: false });
     },
     [router, searchParams]
@@ -154,209 +154,209 @@ export function CollectionPageView({
     return () => {
       ignore = true;
     };
-}, [categorySlug, tshirtType, audience, sort, minPrice, maxPrice, moq, color]);
+  }, [categorySlug, tshirtType, audience, sort, minPrice, maxPrice, moq, color]);
 
-// Load more trigger
-const handleLoadMore = useCallback(async () => {
-  if (!nextCursor || isLoadingMore) return;
-  setIsLoadingMore(true);
-  try {
-    const query = new URLSearchParams();
-    query.set("category", categorySlug);
-    if (audience !== "all") query.set("audience", audience);
-    if (sort !== "popularity") query.set("sort", sort);
-    if (minPrice !== 50) query.set("minPrice", String(minPrice));
-    if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
-    if (moq) query.set("moq", moq);
-    if (color !== "all") query.set("color", color);
-    query.set("cursor", nextCursor);
-    query.set("limit", "12");
+  // Load more trigger
+  const handleLoadMore = useCallback(async () => {
+    if (!nextCursor || isLoadingMore) return;
+    setIsLoadingMore(true);
+    try {
+      const query = new URLSearchParams();
+      query.set("category", categorySlug);
+      if (audience !== "all") query.set("audience", audience);
+      if (sort !== "popularity") query.set("sort", sort);
+      if (minPrice !== 50) query.set("minPrice", String(minPrice));
+      if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
+      if (moq) query.set("moq", moq);
+      if (color !== "all") query.set("color", color);
+      query.set("cursor", nextCursor);
+      query.set("limit", "12");
 
-    const res = await fetch(`/api/collections?${query.toString()}`);
-    if (res.ok) {
-      const data = await res.json();
-      setProducts((prev) => [...prev, ...data.items]);
-      setNextCursor(data.nextCursor);
-    }
-  } finally {
-    setIsLoadingMore(false);
-  }
-}, [nextCursor, isLoadingMore, categorySlug, audience, sort, minPrice, maxPrice, moq, color]);
-
-// IntersectionObserver for infinite scroll "Load more"
-useEffect(() => {
-  if (!sentinelRef.current || !nextCursor) return;
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries[0].isIntersecting && !isLoadingMore && nextCursor) {
-        handleLoadMore();
+      const res = await fetch(`/api/collections?${query.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setProducts((prev) => [...prev, ...data.items]);
+        setNextCursor(data.nextCursor);
       }
-    },
-    { rootMargin: "200px" }
-  );
-  observer.observe(sentinelRef.current);
-  return () => observer.disconnect();
-}, [nextCursor, isLoadingMore, handleLoadMore]);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [nextCursor, isLoadingMore, categorySlug, audience, sort, minPrice, maxPrice, moq, color]);
 
-// Count active filters
-const activeFiltersCount =
-  (color !== "all" ? 1 : 0) +
-  (moq !== "" ? 1 : 0) +
-  (maxPrice < 1000 ? 1 : 0);
+  // IntersectionObserver for infinite scroll "Load more"
+  useEffect(() => {
+    if (!sentinelRef.current || !nextCursor) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isLoadingMore && nextCursor) {
+          handleLoadMore();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [nextCursor, isLoadingMore, handleLoadMore]);
 
-const clearAllFilters = () => {
-  setSliderPrice(1000);
-  router.replace(`?${audience !== "all" ? `audience=${audience}&` : ""}sort=${sort}`, {
-    scroll: false,
-  });
-};
+  // Count active filters
+  const activeFiltersCount =
+    (color !== "all" ? 1 : 0) +
+    (moq !== "" ? 1 : 0) +
+    (maxPrice < 1000 ? 1 : 0);
 
-// Reusable Filter Sidebar Content
-const FilterContent = (
-  <div className="space-y-7">
-    <div className="flex items-center justify-between pb-3 border-b-2 border-pf-ink/10">
-      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-pf-ink flex items-center gap-2">
-        <SlidersHorizontal className="h-3.5 w-3.5 text-pf-violet" />
-        Filter Catalogue
-      </h3>
-      {activeFiltersCount > 0 && (
-        <button
-          onClick={clearAllFilters}
-          className="text-xs font-mono font-bold text-pf-violet hover:underline flex items-center gap-1"
+  const clearAllFilters = () => {
+    setSliderPrice(1000);
+    router.replace(`?${audience !== "all" ? `audience=${audience}&` : ""}sort=${sort}`, {
+      scroll: false,
+    });
+  };
+
+  // Reusable Filter Sidebar Content
+  const FilterContent = (
+    <div className="space-y-7">
+      <div className="flex items-center justify-between pb-3 border-b-2 border-pf-ink/10">
+        <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-pf-ink flex items-center gap-2">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-pf-violet" />
+          Filter Catalogue
+        </h3>
+        {activeFiltersCount > 0 && (
+          <button
+            onClick={clearAllFilters}
+            className="text-xs font-mono font-bold text-pf-violet hover:underline flex items-center gap-1"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Reset
+          </button>
+        )}
+      </div>
+
+      {/* Max Price Slider */}
+      <div className="space-y-3">
+        <div className="flex justify-between items-center text-xs font-mono">
+          <span className="font-bold text-pf-ink uppercase">Max Base Price</span>
+          <span className="text-pf-violet font-bold bg-pf-violet/10 px-2 py-0.5 border border-pf-violet/20">
+            {formatINR(sliderPrice)}
+          </span>
+        </div>
+        <Slider.Root
+          className="relative flex items-center select-none touch-none w-full h-5"
+          value={[sliderPrice]}
+          max={1000}
+          min={50}
+          step={25}
+          onValueChange={([val]) => setSliderPrice(val)}
+          onValueCommit={([val]) => updateUrl({ maxPrice: val })}
         >
-          <RotateCcw className="h-3 w-3" />
-          Reset
-        </button>
-      )}
-    </div>
+          <Slider.Track className="bg-pf-ink/15 relative grow rounded-full h-[4px]">
+            <Slider.Range className="absolute bg-pf-violet rounded-full h-full" />
+          </Slider.Track>
+          <Slider.Thumb
+            className="block w-5 h-5 bg-white border-2 border-pf-ink rounded-full shadow-[2px_2px_0_0_#15101F] hover:scale-110 focus:outline-none transition-transform"
+            aria-label="Price filter"
+          />
+        </Slider.Root>
+        <div className="flex justify-between text-[11px] font-mono text-pf-ink/50">
+          <span>₹50</span>
+          <span>₹1,000+</span>
+        </div>
+      </div>
 
-    {/* Max Price Slider */}
-    <div className="space-y-3">
-      <div className="flex justify-between items-center text-xs font-mono">
-        <span className="font-bold text-pf-ink uppercase">Max Base Price</span>
-        <span className="text-pf-violet font-bold bg-pf-violet/10 px-2 py-0.5 border border-pf-violet/20">
-          {formatINR(sliderPrice)}
+      {/* Minimum Order Quantity (MOQ) */}
+      <div className="space-y-2.5">
+        <span className="block font-mono text-xs font-bold text-pf-ink uppercase">
+          Minimum Order (MOQ)
         </span>
-      </div>
-      <Slider.Root
-        className="relative flex items-center select-none touch-none w-full h-5"
-        value={[sliderPrice]}
-        max={1000}
-        min={50}
-        step={25}
-        onValueChange={([val]) => setSliderPrice(val)}
-        onValueCommit={([val]) => updateUrl({ maxPrice: val })}
-      >
-        <Slider.Track className="bg-pf-ink/15 relative grow rounded-full h-[4px]">
-          <Slider.Range className="absolute bg-pf-violet rounded-full h-full" />
-        </Slider.Track>
-        <Slider.Thumb
-          className="block w-5 h-5 bg-white border-2 border-pf-ink rounded-full shadow-[2px_2px_0_0_#15101F] hover:scale-110 focus:outline-none transition-transform"
-          aria-label="Price filter"
-        />
-      </Slider.Root>
-      <div className="flex justify-between text-[11px] font-mono text-pf-ink/50">
-        <span>₹50</span>
-        <span>₹1,000+</span>
-      </div>
-    </div>
-
-    {/* Minimum Order Quantity (MOQ) */}
-    <div className="space-y-2.5">
-      <span className="block font-mono text-xs font-bold text-pf-ink uppercase">
-        Minimum Order (MOQ)
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {MOQ_OPTIONS.map((opt) => {
-          const isActive = moq === opt.value;
-          return (
-            <button
-              key={opt.label}
-              onClick={() => updateUrl({ moq: opt.value })}
-              className={`font-mono text-xs px-3 py-1.5 border-2 transition-all ${isActive
+        <div className="flex flex-wrap gap-2">
+          {MOQ_OPTIONS.map((opt) => {
+            const isActive = moq === opt.value;
+            return (
+              <button
+                key={opt.label}
+                onClick={() => updateUrl({ moq: opt.value })}
+                className={`font-mono text-xs px-3 py-1.5 border-2 transition-all ${isActive
                   ? "border-pf-ink bg-pf-ink text-white shadow-[2px_2px_0_0_#6A2CFF]"
                   : "border-pf-ink/20 bg-white text-pf-ink hover:border-pf-ink"
-                }`}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-
-    {/* Colour Filter */}
-    <div className="space-y-2.5">
-      <span className="block font-mono text-xs font-bold text-pf-ink uppercase">
-        Colorway Tone
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {COLOR_OPTIONS.map((col) => {
-          const isSelected = color === col.value;
-          return (
-            <button
-              key={col.value}
-              onClick={() => updateUrl({ color: col.value })}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border-2 transition-all ${isSelected
-                  ? "border-pf-ink bg-pf-ink text-white shadow-[2px_2px_0_0_#6A2CFF]"
-                  : "border-pf-ink/20 bg-white text-pf-ink hover:border-pf-ink"
-                }`}
-            >
-              {col.value !== "all" && (
-                <span
-                  className="h-3 w-3 rounded-full border border-pf-ink/30 shrink-0"
-                  style={{ backgroundColor: col.hex }}
-                />
-              )}
-              <span>{col.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  </div>
-);
-
-return (
-  <div className="min-h-screen bg-pf-paper pb-24">
-    {/* 1. Header Block */}
-    <div className="relative border-b-2 border-pf-ink bg-white py-12 px-4 md:px-8">
-      {/* Registration Marks */}
-      <span className="absolute top-3 left-4 font-mono text-[11px] text-pf-ink/30 select-none">
-        + REG_COLLECTION // {categorySlug.toUpperCase()}
-      </span>
-      <span className="absolute top-3 right-4 font-mono text-[11px] text-pf-ink/30 select-none">
-        PROOF_SCALE: 1:1 +
-      </span>
-
-      <div className="mx-auto max-w-7xl pt-2">
-        <div className="inline-flex items-center gap-2 border border-pf-ink/20 bg-pf-lilac/30 px-3 py-1 text-xs font-mono font-bold text-pf-ink uppercase tracking-wider mb-4">
-          <Sparkles className="h-3.5 w-3.5 text-pf-violet" />
-          Active Collection
+                  }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
+      </div>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-black text-pf-ink tracking-tight">
-              {title}
-            </h1>
-            <p className="mt-2 text-base text-pf-ink/75 font-sans max-w-2xl leading-relaxed">
-              {description}
-            </p>
-          </div>
-
-          <div className="shrink-0 font-mono text-xs text-pf-ink/60 bg-pf-paper border-2 border-pf-ink p-3 shadow-[3px_3px_0_0_#15101F]">
-            <span className="block font-bold text-pf-ink text-sm">
-              {products.length} {products.length === 1 ? "Product" : "Products"} Loaded
-            </span>
-            <span>Bulk Tier Discounts Active</span>
-          </div>
+      {/* Colour Filter */}
+      <div className="space-y-2.5">
+        <span className="block font-mono text-xs font-bold text-pf-ink uppercase">
+          Colorway Tone
+        </span>
+        <div className="flex flex-wrap gap-2">
+          {COLOR_OPTIONS.map((col) => {
+            const isSelected = color === col.value;
+            return (
+              <button
+                key={col.value}
+                onClick={() => updateUrl({ color: col.value })}
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border-2 transition-all ${isSelected
+                  ? "border-pf-ink bg-pf-ink text-white shadow-[2px_2px_0_0_#6A2CFF]"
+                  : "border-pf-ink/20 bg-white text-pf-ink hover:border-pf-ink"
+                  }`}
+              >
+                {col.value !== "all" && (
+                  <span
+                    className="h-3 w-3 rounded-full border border-pf-ink/30 shrink-0"
+                    style={{ backgroundColor: col.hex }}
+                  />
+                )}
+                <span>{col.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
+  );
 
-    {/* 2. Radix Tabs Bar for Audience & T-Shirt Style */}
-    <div className="border-b-2 border-pf-ink bg-pf-paper sticky top-16 z-20 shadow-sm backdrop-blur-md bg-pf-paper/95">
+  return (
+    <div className="min-h-screen bg-pf-paper pb-24">
+      {/* 1. Header Block */}
+      <div className="relative border-b-2 border-pf-ink bg-white py-12 px-4 md:px-8">
+        {/* Registration Marks */}
+        <span className="absolute top-3 left-4 font-mono text-[11px] text-pf-ink/30 select-none">
+          + REG_COLLECTION // {categorySlug.toUpperCase()}
+        </span>
+        <span className="absolute top-3 right-4 font-mono text-[11px] text-pf-ink/30 select-none">
+          PROOF_SCALE: 1:1 +
+        </span>
+
+        <div className="mx-auto max-w-7xl pt-2">
+          <div className="inline-flex items-center gap-2 border border-pf-ink/20 bg-pf-lilac/30 px-3 py-1 text-xs font-mono font-bold text-pf-ink uppercase tracking-wider mb-4">
+            <Sparkles className="h-3.5 w-3.5 text-pf-violet" />
+            Active Collection
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-black text-pf-ink tracking-tight">
+                {title}
+              </h1>
+              <p className="mt-2 text-base text-pf-ink/75 font-sans max-w-2xl leading-relaxed">
+                {description}
+              </p>
+            </div>
+
+            <div className="shrink-0 font-mono text-xs text-pf-ink/60 bg-pf-paper border-2 border-pf-ink p-3 shadow-[3px_3px_0_0_#15101F]">
+              <span className="block font-bold text-pf-ink text-sm">
+                {products.length} {products.length === 1 ? "Product" : "Products"} Loaded
+              </span>
+              <span>Bulk Tier Discounts Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Radix Tabs Bar for Audience & T-Shirt Style */}
+      <div className="border-b-2 border-pf-ink bg-pf-paper sticky top-16 z-20 shadow-sm backdrop-blur-md bg-pf-paper/95">
         <div className="mx-auto max-w-7xl px-4 md:px-8 flex flex-wrap items-center justify-between gap-3">
           {categorySlug === "t-shirts" && (
             <div className="flex items-center gap-2 py-2.5" role="group" aria-label="T-Shirt Style">
@@ -366,8 +366,8 @@ return (
                   type="button"
                   onClick={() => updateUrl({ type: opt.value })}
                   className={`px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${tshirtType === opt.value
-                      ? "border-pf-ink bg-spot-lime text-pf-ink shadow-[2px_2px_0_0_#15101F]"
-                      : "border-pf-ink/25 bg-white text-pf-ink/75 hover:border-pf-ink"
+                    ? "border-pf-ink bg-spot-lime text-pf-ink shadow-[2px_2px_0_0_#15101F]"
+                    : "border-pf-ink/25 bg-white text-pf-ink/75 hover:border-pf-ink"
                     }`}
                 >
                   {opt.label}
@@ -384,8 +384,8 @@ return (
               <Tabs.Trigger
                 value="all"
                 className={`flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${audience === "all"
-                    ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
-                    : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
+                  ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
+                  : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
                   }`}
               >
                 <span>All Merchandise</span>
@@ -397,8 +397,8 @@ return (
               <Tabs.Trigger
                 value="team"
                 className={`flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${audience === "team"
-                    ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
-                    : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
+                  ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
+                  : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
                   }`}
               >
                 <span>For Your Team</span>
@@ -410,8 +410,8 @@ return (
               <Tabs.Trigger
                 value="gifting"
                 className={`flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${audience === "gifting"
-                    ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
-                    : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
+                  ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
+                  : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
                   }`}
               >
                 <span>For Gifting</span>
@@ -492,7 +492,7 @@ return (
                 {/* 3-Column Product Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard key={product.id} product={product} activeColorFilter={color} />
                   ))}
                 </div>
 
@@ -565,6 +565,6 @@ return (
         </Dialog.Portal>
       </Dialog.Root>
     </div>
-    );
+  );
 }
 

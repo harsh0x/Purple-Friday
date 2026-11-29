@@ -89,7 +89,9 @@ function toCatalogueProduct(p: ProductData): CatalogueProduct {
     mrp: p.mrp,
     basePrice: p.basePrice,
     printMethod: p.printMethod,
-    template: p.slug.split("-")[0] || "tee",
+    template:
+      CATALOGUE_SEED_PRODUCTS.find((s) => s.slug === p.slug)?.template ||
+      (p.slug.includes("polo") ? "polo" : p.slug.split("-")[0] || "tee"),
     rating: p.rating || 4.9,
     reviewCount: p.reviewCount || 42,
     colors: p.colors.map((c) => ({ name: c.name, hex: c.hex, images: c.images })),

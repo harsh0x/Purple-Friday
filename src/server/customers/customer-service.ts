@@ -2,6 +2,7 @@ import { ORDER_STORE, StoredOrderRecord } from "@/server/orders/state-machine";
 import { REVIEW_STORE, StoredReview } from "@/server/reviews/review-service";
 import { safeCsvCell } from "@/lib/security/csv";
 import { writeAudit } from "@/lib/admin/audit";
+import { listRegisteredCustomers } from "@/lib/auth-service";
 
 export interface CustomerOrderSummary {
   id: string;
@@ -99,13 +100,43 @@ export function computeCustomerProfiles(orders: StoredOrderRecord[]): CustomerPr
     }
   }
 
+  // Merge registered customers (even if 0 orders, and sync latest name/phone)
+  for (const reg of listRegisteredCustomers()) {
+    const emailKey = reg.email.trim().toLowerCase();
+    if (!emailKey) continue;
+    const existing = map.get(emailKey);
+    if (!existing) {
+      map.set(emailKey, {
+        customerId: reg.id || emailKey,
+        customerName: reg.name || "Customer",
+        customerEmail: reg.email,
+        customerPhone: reg.phone || "",
+        companyName: "",
+        city: "",
+        orderCount: 0,
+        totalSpendPaise: 0,
+        lastOrderDate: new Date(0).toISOString(),
+        orders: [],
+      });
+    } else {
+      if (reg.name && existing.customerName === "Customer") existing.customerName = reg.name;
+      if (reg.phone && !existing.customerPhone) existing.customerPhone = reg.phone;
+    }
+  }
+
   return Array.from(map.values()).sort(
     (a, b) => new Date(b.lastOrderDate).getTime() - new Date(a.lastOrderDate).getTime()
   );
 }
 
+const globalForCustomerNotes = globalThis as unknown as {
+  __pfCustomerNotes?: Map<string, string>;
+};
+
 // Registry for private admin notes on customers (Customer details themselves are strictly read-only)
-export const CUSTOMER_NOTES = new Map<string, string>();
+export const CUSTOMER_NOTES =
+  globalForCustomerNotes.__pfCustomerNotes ??
+  (globalForCustomerNotes.__pfCustomerNotes = new Map<string, string>());
 
 /**
  * Saves a private administrative note for a customer.

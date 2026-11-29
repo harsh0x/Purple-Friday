@@ -475,15 +475,46 @@ export async function changeOrderStatus(
   // 7. Generate Target Notifications
   const orderAddr = (order.address || {}) as Record<string, string>;
   const customerEmail = (order.customerEmail || orderAddr.email || "").toLowerCase().trim();
+  const customerNotifTarget = order.userId || customerEmail || "role:CUSTOMER";
+
+  const statusLabels: Record<string, string> = {
+    ORDER_PLACED: "Order Placed",
+    ARTWORK_UPLOADED: "Artwork Uploaded",
+    MOCKUP_SENT: "Mockup Ready for Approval",
+    REVISION_REQUESTED: "Revision Requested",
+    CUSTOMER_APPROVED: "Design Proof Approved",
+    IN_PRINTING: "In Printing & Production",
+    QC_PASSED: "Quality Check Passed",
+    DISPATCHED: "Shipped / Dispatched",
+    DELIVERED: "Delivered",
+    CANCELLED: "Cancelled",
+    REFUNDED: "Refunded",
+    RTO: "Returned to Origin",
+  };
 
   if (to === "MOCKUP_SENT") {
     await createNotification({
-      userOrRole: order.userId ? order.userId : "role:CUSTOMER",
+      userOrRole: customerNotifTarget,
       title: `Proof Ready: Order #${order.orderNumber}`,
       body: `Your custom merchandise mockup has been prepared. Please review and approve.`,
       link: `/proof/${order.approvalTokenHash || order.orderNumber}`,
     });
-  } else if (to === "CUSTOMER_APPROVED") {
+  } else {
+    const label = statusLabels[to] || to;
+    const trackingExtra =
+      to === "DISPATCHED" && (customContext?.trackingNumber || order.trackingNumber)
+        ? ` Tracking: ${customContext?.trackingNumber || order.trackingNumber}${customContext?.courier || order.courier ? ` (${customContext?.courier || order.courier})` : ""}.`
+        : "";
+    const reasonExtra = reason ? ` Note: ${reason}` : "";
+    await createNotification({
+      userOrRole: customerNotifTarget,
+      title: `Order #${order.orderNumber}: ${label}`,
+      body: `Your order status is now ${label}.${trackingExtra}${reasonExtra}`,
+      link: `/account/orders/${order.orderNumber}`,
+    });
+  }
+
+  if (to === "CUSTOMER_APPROVED") {
     await createNotification({
       userOrRole: "role:ADMIN",
       title: `Proof Approved: Order #${order.orderNumber}`,
@@ -583,6 +614,7 @@ export async function changeOrderStatus(
         data: {
           status: to,
           version: nextVersion,
+          trackingNumber: customContext?.trackingNumber || order.trackingNumber || null,
           cancellationReason: newCancellationReason,
           cancelledBy: newCancelledBy,
           cancelledAt: newCancelledAt ? new Date(newCancelledAt) : null,

@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { RtoRiskBadge } from "@/components/admin/RtoRiskBadge";
+import { AdminNotifyCustomerCard } from "@/components/admin/AdminNotifyCustomerCard";
 import { MaskedOrderDetail } from "@/server/orders/orders-service";
 import { OrderStatus } from "@/server/orders/state-machine";
 
@@ -917,6 +918,14 @@ export default function AdminOrderDetailPage({
                 )}
               </div>
             </div>
+
+            {/* Customer Outreach & Direct In-App Notification Composer */}
+            <AdminNotifyCustomerCard
+              customerEmail={order.customerEmail || ""}
+              customerName={order.customerName}
+              customerPhone={order.customerPhone || ""}
+              orderNumber={order.orderNumber}
+            />
 
             {/* Shipping Address Card (Editable before dispatch) */}
             <div className="p-5 rounded-2xl bg-white dark:bg-white/5 border border-zinc-200 dark:border-white/10 shadow-sm space-y-3">

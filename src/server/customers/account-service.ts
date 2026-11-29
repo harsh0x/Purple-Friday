@@ -33,9 +33,18 @@ export interface OrderIssue {
   updatedAt: string;
 }
 
-// In-memory registries
-export const CUSTOMER_ADDRESSES = new Map<string, CustomerAddress>();
-export const ORDER_ISSUES = new Map<string, OrderIssue>();
+const globalForAccount = globalThis as unknown as {
+  __pfCustomerAddresses?: Map<string, CustomerAddress>;
+  __pfOrderIssues?: Map<string, OrderIssue>;
+};
+
+// In-memory registries (shared across Next.js route bundles)
+export const CUSTOMER_ADDRESSES =
+  globalForAccount.__pfCustomerAddresses ??
+  (globalForAccount.__pfCustomerAddresses = new Map<string, CustomerAddress>());
+export const ORDER_ISSUES =
+  globalForAccount.__pfOrderIssues ??
+  (globalForAccount.__pfOrderIssues = new Map<string, OrderIssue>());
 
 // -----------------------------------------------------------------------------
 // ADDRESS MANAGEMENT

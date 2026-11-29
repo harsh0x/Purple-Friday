@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { PageTransition } from "@/components/admin/PageTransition";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
+import { AdminNotifyCustomerCard } from "@/components/admin/AdminNotifyCustomerCard";
 import { StoredOrderRecord } from "@/server/orders/state-machine";
 import { StoredReview } from "@/server/reviews/review-service";
 import { CustomerProfile } from "@/server/customers/customer-service";
@@ -239,6 +240,13 @@ export default function AdminCustomerDetailPage({
                 )}
               </div>
             </div>
+
+            {/* Admin-to-User Notification, Email & WhatsApp Outreach */}
+            <AdminNotifyCustomerCard
+              customerEmail={profile.customerEmail}
+              customerName={profile.customerName}
+              customerPhone={profile.customerPhone}
+            />
 
             {/* Private Admin Note Card */}
             <div className="p-5 rounded-2xl bg-white dark:bg-white/5 border border-zinc-200 dark:border-white/10 shadow-sm space-y-3">

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getOrderByNumberAsync } from "@/lib/orders";
+import { ORDER_STORE } from "@/server/orders/state-machine";
 import { maskCustomerName, maskPhoneNumber, maskEmail } from "@/lib/security/privacy";
 
 const trackOrderSchema = z.object({
@@ -50,18 +51,36 @@ export async function POST(req: NextRequest) {
 
     await ensureConstantTime(startTime, 150);
 
+    const stateRecord = ORDER_STORE.get(cleanOrderNumber);
+    const liveStatus = stateRecord?.status || order.status;
+    const liveTracking =
+      stateRecord?.trackingNumber ||
+      order.trackingNumber ||
+      (liveStatus === "DISPATCHED" ? `EXP-DEL-${order.orderNumber.replace("PF-", "")}` : undefined);
+    const liveEvents = (stateRecord?.events || [])
+      .filter((e) => e.type !== "INTERNAL_NOTE")
+      .map((e) => ({
+        id: e.id,
+        status: e.status || liveStatus,
+        message: e.message,
+        createdAt: e.createdAt,
+      }));
+
     return NextResponse.json({
       success: true,
       order: {
         orderNumber: order.orderNumber,
-        status: order.status,
+        status: liveStatus,
         createdAt: order.createdAt,
+        updatedAt: stateRecord?.updatedAt || order.updatedAt,
         expectedDispatchDate: expectedDispatch.toLocaleDateString("en-IN", {
           day: "2-digit",
           month: "short",
           year: "numeric",
         }),
-        trackingNumber: order.trackingNumber || (order.status === "DISPATCHED" ? `EXP-DEL-${order.orderNumber.replace("PF-", "")}` : undefined),
+        courier: stateRecord?.courier || stateRecord?.courierName || undefined,
+        trackingNumber: liveTracking,
+        events: liveEvents,
         customerName: maskCustomerName(order.customerName),
         customerPhone: maskPhoneNumber(order.customerPhone),
         customerEmail: maskEmail(order.customerEmail),

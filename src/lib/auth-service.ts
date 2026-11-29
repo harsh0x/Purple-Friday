@@ -37,30 +37,51 @@ export interface StoredMockUser {
   updatedAt: Date;
 }
 
-const MOCK_USERS = new Map<string, StoredMockUser>();
+const globalForAuth = globalThis as unknown as {
+  __pfMockUsers?: Map<string, StoredMockUser>;
+};
 
-// Seed default initial Admin user
+const MOCK_USERS =
+  globalForAuth.__pfMockUsers ??
+  (globalForAuth.__pfMockUsers = new Map<string, StoredMockUser>());
+
+// Seed default initial Admin user once
 const adminEmail = (process.env.ADMIN_EMAIL || "admin@purplefriday.in").toLowerCase();
-const adminPass = process.env.ADMIN_INITIAL_PASSWORD || "ChangeThisPasswordInProduction123!";
-const initialAdminHash = bcrypt.hashSync(adminPass, 12);
+if (!MOCK_USERS.has(adminEmail)) {
+  const adminPass = process.env.ADMIN_INITIAL_PASSWORD || "ChangeThisPasswordInProduction123!";
+  const initialAdminHash = bcrypt.hashSync(adminPass, 12);
 
-MOCK_USERS.set(adminEmail, {
-  id: "usr_admin_seed",
-  email: adminEmail,
-  passwordHash: initialAdminHash,
-  name: "Admin",
-  phone: "+919876543210",
-  role: "ADMIN",
-  active: true,
-  lastLogin: null,
-  failedAttempts: 0,
-  lockedUntil: null,
-  mustChangePassword: false,
-  version: 1,
-  tokenVersion: 1,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
+  MOCK_USERS.set(adminEmail, {
+    id: "usr_admin_seed",
+    email: adminEmail,
+    passwordHash: initialAdminHash,
+    name: "Admin",
+    phone: "+919876543210",
+    role: "ADMIN",
+    active: true,
+    lastLogin: null,
+    failedAttempts: 0,
+    lockedUntil: null,
+    mustChangePassword: false,
+    version: 1,
+    tokenVersion: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+}
+
+export function listRegisteredCustomers(): SafeUser[] {
+  return Array.from(MOCK_USERS.values())
+    .filter((u) => u.role === "CUSTOMER")
+    .map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      phone: u.phone,
+      role: u.role,
+      active: u.active,
+    }));
+}
 
 export async function findUserByEmail(email: string): Promise<StoredMockUser | null> {
   const normEmail = email.toLowerCase().trim();

@@ -178,74 +178,74 @@ export function CollectionPageView({
       setProducts(audienceFiltered);
     };
 
-    if (!initialCursor) {
-      applyLocalFilter();
-    }
-
-    async function fetchFiltered() {
-      try {
-        const query = new URLSearchParams();
-        query.set("category", categorySlug);
-        if (tshirtType !== "all") query.set("type", tshirtType);
-        if (audience !== "all") query.set("audience", audience);
-        if (sort !== "popularity") query.set("sort", sort);
-        if (minPrice !== 50) query.set("minPrice", String(minPrice));
-        if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
-        if (moq) query.set("moq", moq);
-        if (color !== "all") query.set("color", color);
-        query.set("limit", "12");
-
-        const res = await fetch(`/api/collections?${query.toString()}`);
-        if (!res.ok) {
-          if (!ignore) applyLocalFilter();
-          return;
-        }
-        const data = await res.json();
-        if (!ignore) {
-          setProducts(data.items);
-          setNextCursor(data.nextCursor);
-          setCounts(data.counts);
-        }
-      } catch {
-        if (!ignore) applyLocalFilter();
+      if (!initialCursor) {
+        applyLocalFilter();
       }
-    }
-    fetchFiltered();
-    return () => {
-      ignore = true;
-    };
-}, [categorySlug, tshirtType, audience, sort, minPrice, maxPrice, moq, color, initialProducts, initialCursor]);
 
-// Load more trigger
-const handleLoadMore = useCallback(async () => {
-  if (!nextCursor || isLoadingMore) return;
-  setIsLoadingMore(true);
-  try {
-    const query = new URLSearchParams();
-    query.set("category", categorySlug);
-    if (tshirtType !== "all") query.set("type", tshirtType);
-    if (audience !== "all") query.set("audience", audience);
-    if (sort !== "popularity") query.set("sort", sort);
-    if (minPrice !== 50) query.set("minPrice", String(minPrice));
-    if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
-    if (moq) query.set("moq", moq);
-    if (color !== "all") query.set("color", color);
-    query.set("cursor", nextCursor);
-    query.set("limit", "12");
+      async function fetchFiltered() {
+        try {
+          const query = new URLSearchParams();
+          query.set("category", categorySlug);
+          if (tshirtType !== "all") query.set("type", tshirtType);
+          if (audience !== "all") query.set("audience", audience);
+          if (sort !== "popularity") query.set("sort", sort);
+          if (minPrice !== 50) query.set("minPrice", String(minPrice));
+          if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
+          if (moq) query.set("moq", moq);
+          if (color !== "all") query.set("color", color);
+          query.set("limit", "12");
 
-    const res = await fetch(`/api/collections?${query.toString()}`);
-    if (res.ok) {
-      const data = await res.json();
-      setProducts((prev) => {
-        const seen = new Set(prev.map((p) => p.id));
-        const next = (data.items as ProductCardData[]).filter((p) => !seen.has(p.id));
-        return [...prev, ...next];
-      });
-      setNextCursor(data.nextCursor);
+          const res = await fetch(`/api/collections?${query.toString()}`);
+          if (!res.ok) {
+            if (!ignore) applyLocalFilter();
+            return;
+          }
+          const data = await res.json();
+          if (!ignore) {
+            setProducts(data.items);
+            setNextCursor(data.nextCursor);
+            setCounts(data.counts);
+          }
+        } catch {
+          if (!ignore) applyLocalFilter();
+        }
+      }
+      fetchFiltered();
+      return () => {
+        ignore = true;
+      };
+    }, [categorySlug, tshirtType, audience, sort, minPrice, maxPrice, moq, color, initialProducts, initialCursor]);
+
+  // Load more trigger
+  const handleLoadMore = useCallback(async () => {
+    if (!nextCursor || isLoadingMore) return;
+    setIsLoadingMore(true);
+    try {
+      const query = new URLSearchParams();
+      query.set("category", categorySlug);
+      if (tshirtType !== "all") query.set("type", tshirtType);
+      if (audience !== "all") query.set("audience", audience);
+      if (sort !== "popularity") query.set("sort", sort);
+      if (minPrice !== 50) query.set("minPrice", String(minPrice));
+      if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
+      if (moq) query.set("moq", moq);
+      if (color !== "all") query.set("color", color);
+      query.set("cursor", nextCursor);
+      query.set("limit", "12");
+
+      const res = await fetch(`/api/collections?${query.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setProducts((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          const next = (data.items as ProductCardData[]).filter((p) => !seen.has(p.id));
+          return [...prev, ...next];
+        });
+        setNextCursor(data.nextCursor);
+      }
+    } finally {
+      setIsLoadingMore(false);
     }
-  } finally {
-    setIsLoadingMore(false);
-  }
 }, [nextCursor, isLoadingMore, categorySlug, tshirtType, audience, sort, minPrice, maxPrice, moq, color]);
 
 // IntersectionObserver for infinite scroll "Load more"

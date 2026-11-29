@@ -117,7 +117,14 @@ export async function generateMetadata({
       // Fetch initial products (for t-shirts, this includes both t-shirts & polo-shirts)
       const rawProducts = await getCachedProducts(canonicalSlug);
 
-      const initialProducts: ProductCardData[] = rawProducts.slice(0, 12).map((p) => ({
+      const seenIds = new Set<string>();
+      const dedupedRaw = rawProducts.filter((p) => {
+        if (seenIds.has(p.id)) return false;
+        seenIds.add(p.id);
+        return true;
+      });
+
+      const initialProducts: ProductCardData[] = dedupedRaw.slice(0, 12).map((p) => ({
         id: p.id,
         slug: p.slug,
         name: p.name,
@@ -131,16 +138,17 @@ export async function generateMetadata({
         reviewCount: p.reviewCount || 42,
         badges: p.badges,
         template: p.template || p.slug,
+        audience: p.audience,
         color: p.colors?.[0]?.hex || "#FFFFFF",
         colors: p.colors,
       }));
 
-      const initialCursor = rawProducts.length > 12 ? rawProducts[11].slug : null;
+      const initialCursor = dedupedRaw.length > 12 ? dedupedRaw[11].slug : null;
 
       const counts = {
-        all: rawProducts.length,
-        team: rawProducts.filter((p) => p.audience === "TEAM" || p.audience === "BOTH").length,
-        gifting: rawProducts.filter((p) => p.audience === "GIFTING" || p.audience === "BOTH").length,
+        all: dedupedRaw.length,
+        team: dedupedRaw.filter((p) => p.audience === "TEAM" || p.audience === "BOTH").length,
+        gifting: dedupedRaw.filter((p) => p.audience === "GIFTING" || p.audience === "BOTH").length,
       };
 
       const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://purplefriday.in";

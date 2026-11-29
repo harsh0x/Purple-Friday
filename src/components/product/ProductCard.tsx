@@ -24,6 +24,7 @@ export interface ProductCardData {
   reviewCount?: number;
   badges?: string[];
   template: string;
+  audience?: "TEAM" | "GIFTING" | "BOTH";
   color?: string;
   colors?: Array<{ name: string; hex: string; images?: string[] }>;
 }

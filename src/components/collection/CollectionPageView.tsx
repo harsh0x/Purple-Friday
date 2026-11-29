@@ -126,8 +126,11 @@ export function CollectionPageView({
   useEffect(() => {
     let ignore = false;
     const applyLocalFilter = () => {
-      const filtered = initialProducts
+      const seenIds = new Set<string>();
+      let filtered = initialProducts
         .filter((p) => {
+          if (seenIds.has(p.id)) return false;
+          seenIds.add(p.id);
           if (tshirtType === "polo" && p.template !== "polo" && !p.slug.includes("polo")) return false;
           if (tshirtType === "round-neck" && (p.template === "polo" || p.slug.includes("polo"))) return false;
           if (p.basePrice < minPrice || p.basePrice > maxPrice) return false;
@@ -143,10 +146,39 @@ export function CollectionPageView({
           if (sort === "newest") return b.id.localeCompare(a.id);
           return (b.reviewCount || 0) - (a.reviewCount || 0);
         });
-      setProducts(filtered);
+
+      if (color !== "all") {
+        const seenVariants = new Set<string>();
+        filtered = filtered.filter((p) => {
+          const styleKey =
+            p.template === "polo" || p.slug.includes("polo") ? "polo" : p.template || "item";
+          const matchedColor = p.colors?.find((c) =>
+            c.name.toLowerCase().includes(color.toLowerCase())
+          );
+          const colorImg = matchedColor?.images?.[0] || matchedColor?.hex || color;
+          const canonicalKey = `${styleKey}::${colorImg}`;
+          if (seenVariants.has(canonicalKey)) return false;
+          seenVariants.add(canonicalKey);
+          return true;
+        });
+      }
+
+      setCounts({
+        all: filtered.length,
+        team: filtered.filter((p) => !p.audience || p.audience === "TEAM" || p.audience === "BOTH").length,
+        gifting: filtered.filter((p) => !p.audience || p.audience === "GIFTING" || p.audience === "BOTH").length,
+      });
+
+      const audienceFiltered = filtered.filter((p) => {
+        if (!p.audience) return true;
+        if (audience === "team") return p.audience === "TEAM" || p.audience === "BOTH";
+        if (audience === "gifting") return p.audience === "GIFTING" || p.audience === "BOTH";
+        return true;
+      });
+      setProducts(audienceFiltered);
     };
 
-    if (!initialCursor && audience === "all") {
+    if (!initialCursor) {
       applyLocalFilter();
     }
 
@@ -191,6 +223,7 @@ const handleLoadMore = useCallback(async () => {
   try {
     const query = new URLSearchParams();
     query.set("category", categorySlug);
+    if (tshirtType !== "all") query.set("type", tshirtType);
     if (audience !== "all") query.set("audience", audience);
     if (sort !== "popularity") query.set("sort", sort);
     if (minPrice !== 50) query.set("minPrice", String(minPrice));
@@ -203,13 +236,17 @@ const handleLoadMore = useCallback(async () => {
     const res = await fetch(`/api/collections?${query.toString()}`);
     if (res.ok) {
       const data = await res.json();
-      setProducts((prev) => [...prev, ...data.items]);
+      setProducts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const next = (data.items as ProductCardData[]).filter((p) => !seen.has(p.id));
+        return [...prev, ...next];
+      });
       setNextCursor(data.nextCursor);
     }
   } finally {
     setIsLoadingMore(false);
   }
-}, [nextCursor, isLoadingMore, categorySlug, audience, sort, minPrice, maxPrice, moq, color]);
+}, [nextCursor, isLoadingMore, categorySlug, tshirtType, audience, sort, minPrice, maxPrice, moq, color]);
 
 // IntersectionObserver for infinite scroll "Load more"
 useEffect(() => {

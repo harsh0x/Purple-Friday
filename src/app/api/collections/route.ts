@@ -16,54 +16,66 @@ export async function GET(request: NextRequest) {
     const cursor = searchParams.get("cursor") || null;
     const limit = Math.min(Number(searchParams.get("limit")) || 12, 48);
 
-    // Get all products for category
-    const allProducts = await getCachedProducts(category);
-
-    // Compute audience counts for this category BEFORE applying audience filter
-    const totalCountAll = allProducts.length;
-    const totalCountTeam = allProducts.filter(
-      (p) => p.audience === "TEAM" || p.audience === "BOTH"
-    ).length;
-    const totalCountGifting = allProducts.filter(
-      (p) => p.audience === "GIFTING" || p.audience === "BOTH"
-    ).length;
-
-    // Filter by Audience & Sub-Type (Polo / Round Neck)
-    let filtered = allProducts.filter((p) => {
-      if (type === "polo" && p.template !== "polo" && !p.slug.includes("polo")) return false;
-      if (type === "round-neck" && (p.template === "polo" || p.slug.includes("polo"))) return false;
-      if (audience === "team") return p.audience === "TEAM" || p.audience === "BOTH";
-      if (audience === "gifting") return p.audience === "GIFTING" || p.audience === "BOTH";
+    // Get all products for category and deduplicate by id
+    const rawProducts = await getCachedProducts(category);
+    const seenIds = new Set<string>();
+    const allProducts = rawProducts.filter((p) => {
+      if (seenIds.has(p.id)) return false;
+      seenIds.add(p.id);
       return true;
     });
 
-    // Filter by Price Range
-    if (minPrice !== null && !isNaN(minPrice)) {
-      filtered = filtered.filter((p) => p.basePrice >= minPrice);
-    }
-    if (maxPrice !== null && !isNaN(maxPrice)) {
-      filtered = filtered.filter((p) => p.basePrice <= maxPrice);
-    }
+    // Apply style, price, MOQ, and colour filters BEFORE computing audience counts
+    let filtered = allProducts.filter((p) => {
+      if (type === "polo" && p.template !== "polo" && !p.slug.includes("polo")) return false;
+      if (type === "round-neck" && (p.template === "polo" || p.slug.includes("polo"))) return false;
+      if (minPrice !== null && !isNaN(minPrice) && p.basePrice < minPrice) return false;
+      if (maxPrice !== null && !isNaN(maxPrice) && p.basePrice > maxPrice) return false;
+      if (moq !== null && !isNaN(moq) && p.minQty > moq) return false;
+      if (color && color !== "all") {
+        const hasColor = p.colors?.some((c) => c.name.toLowerCase().includes(color));
+        if (!hasColor) return false;
+      }
+      return true;
+    });
 
-    // Filter by MOQ (Maximum MOQ allowed)
-    if (moq !== null && !isNaN(moq)) {
-      filtered = filtered.filter((p) => p.minQty <= moq);
-    }
-
-    // Filter by Color
-    if (color && color !== "all") {
-      filtered = filtered.filter((p) =>
-        p.colors?.some((c) => c.name.toLowerCase().includes(color))
-      );
-    }
-
-    // Sort
+    // Sort before deduplicating by style + selectedColor so best/most popular variant wins
     filtered.sort((a, b) => {
       if (sort === "price-asc") return a.basePrice - b.basePrice;
       if (sort === "price-desc") return b.basePrice - a.basePrice;
       if (sort === "newest") return b.id.localeCompare(a.id);
-      // default: popularity / reviewCount
       return (b.reviewCount || 0) - (a.reviewCount || 0);
+    });
+
+    // When a specific colour is selected, deduplicate identical style + colour image cards
+    if (color && color !== "all") {
+      const seenVariantKeys = new Set<string>();
+      filtered = filtered.filter((p) => {
+        const styleKey =
+          p.template === "polo" || p.slug.includes("polo") ? "polo" : p.template || "item";
+        const matchedColor = p.colors?.find((c) => c.name.toLowerCase().includes(color));
+        const colorImg = matchedColor?.images?.[0] || matchedColor?.hex || color;
+        const canonicalKey = `${styleKey}::${colorImg}`;
+        if (seenVariantKeys.has(canonicalKey)) return false;
+        seenVariantKeys.add(canonicalKey);
+        return true;
+      });
+    }
+
+    // Compute audience counts AFTER style/price/MOQ/color filters
+    const totalCountAll = filtered.length;
+    const totalCountTeam = filtered.filter(
+      (p) => p.audience === "TEAM" || p.audience === "BOTH"
+    ).length;
+    const totalCountGifting = filtered.filter(
+      (p) => p.audience === "GIFTING" || p.audience === "BOTH"
+    ).length;
+
+    // Filter by Audience tab
+    filtered = filtered.filter((p) => {
+      if (audience === "team") return p.audience === "TEAM" || p.audience === "BOTH";
+      if (audience === "gifting") return p.audience === "GIFTING" || p.audience === "BOTH";
+      return true;
     });
 
     // Cursor pagination

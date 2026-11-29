@@ -50,23 +50,28 @@ export async function POST(req: NextRequest) {
 
     const { orderNumber } = parsed.data;
     const memOrder = ORDER_STORE.get(orderNumber);
-    let totalRupees = memOrder?.total ?? 0;
+    let amountInPaise = memOrder ? Math.round(memOrder.total) : 0;
 
     if (!memOrder) {
-      const dbOrder = await prisma.order.findUnique({
-        where: { orderNumber },
-        select: { id: true, total: true },
-      });
-      if (!dbOrder) {
+      try {
+        const dbOrder = await prisma.order.findUnique({
+          where: { orderNumber },
+          select: { id: true, total: true },
+        });
+        if (dbOrder) {
+          amountInPaise = Math.round(dbOrder.total * 100);
+        }
+      } catch {
+        // Prisma DB may be unconfigured in local dev
+      }
+      if (!amountInPaise) {
         return NextResponse.json(
           { success: false, error: "Order not found." },
           { status: 404 }
         );
       }
-      totalRupees = dbOrder.total;
     }
 
-    const amountInPaise = Math.round(totalRupees * 100);
     if (amountInPaise < 100) {
       return NextResponse.json(
         { success: false, error: "Order amount must be at least ₹1." },

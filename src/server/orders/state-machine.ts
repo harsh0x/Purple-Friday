@@ -267,8 +267,14 @@ export interface StoredOrderRecord {
   }>;
 }
 
-// Global in-memory registry fallback for dev / tests
-export const ORDER_STORE = new Map<string, StoredOrderRecord>();
+const globalForOrders = globalThis as unknown as {
+  __pfOrderStore?: Map<string, StoredOrderRecord>;
+};
+
+// Global in-memory registry fallback for dev / tests (shared across route bundles)
+export const ORDER_STORE =
+  globalForOrders.__pfOrderStore ??
+  (globalForOrders.__pfOrderStore = new Map<string, StoredOrderRecord>());
 
 export async function getOrderByIdOrNumber(identifier: string): Promise<StoredOrderRecord | null> {
   try {

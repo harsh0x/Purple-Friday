@@ -5,7 +5,6 @@ import prisma from "@/lib/prisma";
 import { ORDER_STORE } from "@/server/orders/state-machine";
 import { isSameOrigin } from "@/lib/security/origin";
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
-import { toPaise } from "@/server/pricing/engine";
 
 const verifySchema = z.object({
   orderNumber: z.string().min(3),
@@ -86,7 +85,7 @@ export async function POST(req: NextRequest) {
       memOrder.razorpayOrderId = razorpay_order_id;
       memOrder.razorpayPaymentId = razorpay_payment_id;
       memOrder.paidAt = nowIso;
-      memOrder.advancePaidPaise = toPaise(memOrder.total);
+      memOrder.advancePaidPaise = memOrder.total;
       memOrder.balanceDuePaise = 0;
       memOrder.updatedAt = nowIso;
     }

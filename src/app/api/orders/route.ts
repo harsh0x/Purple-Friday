@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -167,8 +168,18 @@ export async function POST(req: NextRequest) {
       console.warn("[orders] Customer order_placed notification failed:", notifErr);
     }
 
-    // Signed guest ownership cookie
+    // Signed guest ownership cookie & stateless payment amount token
     const guestToken = await signGuestOrderToken(order.orderNumber);
+    const amountPaise = Math.round(order.total * 100);
+    const signingKey =
+      process.env.RAZORPAY_KEY_SECRET?.trim() ||
+      process.env.NEXTAUTH_SECRET?.trim() ||
+      process.env.ADMIN_JWT_SECRET?.trim() ||
+      "pf_stateless_fallback";
+    const paymentToken = crypto
+      .createHmac("sha256", signingKey)
+      .update(`${order.orderNumber}:${amountPaise}`)
+      .digest("hex");
 
     const responsePayload: CachedOrderResponse = {
       success: true,
@@ -180,9 +191,9 @@ export async function POST(req: NextRequest) {
       cookieToken: guestToken,
     };
 
-      if (idempotencyKey) {
-        ORDER_IDEMPOTENCY_MAP.set(idempotencyKey, responsePayload);
-      }
+    if (idempotencyKey) {
+      ORDER_IDEMPOTENCY_MAP.set(idempotencyKey, responsePayload);
+    }
 
     const isHttps =
       req.nextUrl.protocol === "https:" ||
@@ -194,6 +205,7 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       orderNumber: order.orderNumber,
       token: guestToken,
+      paymentToken,
       total: order.total,
       paymentMethod: order.paymentMethod || "COD",
       paymentStatus: order.paymentStatus || "PENDING",
@@ -216,8 +228,8 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Failed to create order";
-        return NextResponse.json({ success: false, error: msg }, { status: 500 });
-      }
-    }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to create order";
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+  }
+}

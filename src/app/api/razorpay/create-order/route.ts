@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -7,6 +8,8 @@ import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
 
 const createOrderSchema = z.object({
   orderNumber: z.string().min(3, "Order number is required."),
+  amountPaise: z.number().int().positive().optional(),
+  paymentToken: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -48,7 +51,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { orderNumber } = parsed.data;
+    const { orderNumber, amountPaise: clientAmountPaise, paymentToken } = parsed.data;
     const memOrder = ORDER_STORE.get(orderNumber);
     let amountInPaise = memOrder ? Math.round(memOrder.total) : 0;
 
@@ -63,6 +66,22 @@ export async function POST(req: NextRequest) {
         }
       } catch {
         // Prisma DB may be unconfigured in local dev
+      }
+      if (!amountInPaise && clientAmountPaise && paymentToken) {
+        const signingKey =
+          keySecret ||
+          process.env.NEXTAUTH_SECRET?.trim() ||
+          process.env.ADMIN_JWT_SECRET?.trim() ||
+          "pf_stateless_fallback";
+        const expected = crypto
+          .createHmac("sha256", signingKey)
+          .update(`${orderNumber}:${clientAmountPaise}`)
+          .digest("hex");
+        const a = Buffer.from(expected, "utf8");
+        const b = Buffer.from(paymentToken.trim(), "utf8");
+        if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+          amountInPaise = clientAmountPaise;
+        }
       }
       if (!amountInPaise) {
         return NextResponse.json(

@@ -25,17 +25,35 @@ export function ProductGallery({
   const hasRealPhoto = Boolean(selectedImage && selectedImage.startsWith("/products/tshirts/"));
   const [activeView, setActiveView] = useState<"front" | "back">("front");
   const [isZooming, setIsZooming] = useState<boolean>(false);
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [zoomState, setZoomState] = useState({ px: 0, py: 0, w: 0, h: 0 });
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Mouse move for desktop zoom lens
+  const LENS_SIZE = 140;
+  const LENS_RADIUS = LENS_SIZE / 2;
+  const ZOOM_SCALE = 2.5;
+
+  // Keep stage dimensions accurate on resize
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      setZoomState((prev) => ({ ...prev, w: rect.width, h: rect.height }));
+    };
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Mouse move for desktop zoom lens (exact pixel coordinates relative to stage)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
-    const { left, top, width, height } = containerRef.current.getBoundingClientRect();
-    const x = Math.min(Math.max(((e.clientX - left) / width) * 100, 0), 100);
-    const y = Math.min(Math.max(((e.clientY - top) / height) * 100, 0), 100);
-    setZoomPos({ x, y });
+    const rect = containerRef.current.getBoundingClientRect();
+    const px = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+    const py = Math.min(Math.max(e.clientY - rect.top, 0), rect.height);
+    setZoomState({ px, py, w: rect.width, h: rect.height });
   };
 
   // Keyboard navigation
@@ -88,32 +106,45 @@ export function ProductGallery({
             />
           )}
 
-          {/* Desktop Hover Zoom Lens (Magnifies 2.5x) */}
-          {isZooming && (
+          {/* Desktop Hover Zoom Lens (Magnifies 2.5x centered at exact cursor position) */}
+          {isZooming && zoomState.w > 0 && zoomState.h > 0 && (
             <div
-              className="hidden lg:block absolute pointer-events-none rounded-full border-2 border-ink shadow-2xl overflow-hidden bg-white z-30"
+              className="hidden lg:block absolute pointer-events-none rounded-full border-2 border-ink shadow-2xl overflow-hidden bg-[#F5F3EF] z-30"
               style={{
-                width: 140,
-                height: 140,
-                left: `calc(${zoomPos.x}% - 70px)`,
-                top: `calc(${zoomPos.y}% - 70px)`,
+                width: LENS_SIZE,
+                height: LENS_SIZE,
+                left: zoomState.px - LENS_RADIUS,
+                top: zoomState.py - LENS_RADIUS,
               }}
             >
               <div
-                className="w-full h-full relative"
+                className="p-4 flex items-center justify-center relative"
                 style={{
-                  transform: "scale(2.5)",
-                  transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                  width: zoomState.w,
+                  height: zoomState.h,
+                  transform: `translate(${LENS_RADIUS - zoomState.px * ZOOM_SCALE}px, ${LENS_RADIUS - zoomState.py * ZOOM_SCALE}px) scale(${ZOOM_SCALE})`,
+                  transformOrigin: "0 0",
                 }}
               >
-                <ProductMockup
-                  slug={slug}
-                  template={template}
-                  color={selectedColor}
-                  view={activeView}
-                  size="gallery"
-                  className="w-full h-full"
-                />
+                {hasRealPhoto && selectedImage && activeView === "front" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={selectedImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-full h-full max-h-[460px] max-w-[460px] object-contain drop-shadow-sm"
+                  />
+                ) : (
+                  <ProductMockup
+                    slug={slug}
+                    template={template}
+                    color={selectedColor}
+                    view={activeView}
+                    size="gallery"
+                    showBadge
+                    className="w-full h-full max-h-[460px] max-w-[460px]"
+                  />
+                )}
               </div>
             </div>
           )}
@@ -122,14 +153,24 @@ export function ProductGallery({
           <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
             <div className="h-16 w-16 rounded-full border-2 border-ink overflow-hidden shadow-stamp-sm bg-white/90 backdrop-blur-xs relative group/lens">
               <div className="w-full h-full scale-[2.2] origin-center flex items-center justify-center">
-                <ProductMockup
-                  slug={slug}
-                  template={template}
-                  color={selectedColor}
-                  view={activeView}
-                  size="thumb"
-                  className="w-full h-full"
-                />
+                {hasRealPhoto && selectedImage && activeView === "front" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={selectedImage}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <ProductMockup
+                    slug={slug}
+                    template={template}
+                    color={selectedColor}
+                    view={activeView}
+                    size="thumb"
+                    className="w-full h-full"
+                  />
+                )}
               </div>
               <div className="absolute inset-0 bg-ink/10 flex items-center justify-center opacity-0 group-hover/lens:opacity-100 transition-opacity">
                 <ZoomIn className="h-4 w-4 text-white" />

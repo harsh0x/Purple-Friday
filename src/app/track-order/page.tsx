@@ -1,20 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Search,
-  ExternalLink,
   ShieldCheck,
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { OrderTrackingStepper, TrackableEvent } from "@/components/order/OrderTrackingStepper";
 
 interface TrackedOrder {
   orderNumber: string;
   status: string;
   createdAt: string;
   expectedDispatchDate: string;
+  courier?: string;
+  courierName?: string;
   trackingNumber?: string;
+  trackingUrl?: string;
+  expectedDelivery?: string;
+  events?: TrackableEvent[];
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -30,6 +35,14 @@ export default function TrackOrderPage() {
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const qOrder = params.get("order") || params.get("orderNumber");
+      if (qOrder) setOrderNumber(qOrder);
+    }
+  }, []);
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,17 +71,6 @@ export default function TrackOrderPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const getStepIndex = (status: string) => {
-    const s = status.toUpperCase();
-    if (s === "PENDING_PAYMENT") return 0;
-    if (s === "PAID" || s === "PROOF_PENDING") return 1;
-    if (s === "PROOF_READY" || s === "CHANGES_REQUESTED") return 2;
-    if (s === "APPROVED" || s === "IN_PRODUCTION") return 3;
-    if (s === "PACKED" || s === "DISPATCHED") return 4;
-    if (s === "DELIVERED") return 5;
-    return 1;
   };
 
   return (
@@ -186,80 +188,16 @@ export default function TrackOrderPage() {
               </div>
             </div>
 
-            {/* Interactive Timeline */}
-            <div className="space-y-4 pt-2">
-              <h4 className="font-display font-bold text-lg text-pf-ink">
-                Production & Fulfilment Steps
-              </h4>
-
-              <div className="space-y-3 font-mono text-xs">
-                {[
-                  { step: 1, label: "Order Received & Vectors Sanitized", desc: "Pre-press rasterization complete." },
-                  { step: 2, label: "Pre-Press Technical Proof Preparation", desc: "Studio team generates color-calibrated proof." },
-                  { step: 3, label: "Client Proof Approval", desc: "Customer approves alignment and color." },
-                  { step: 4, label: "Press Production & Tajima Runs", desc: "Offset/DTG or high-density embroidery in progress." },
-                  { step: 5, label: "Inspection & Express Dispatch", desc: "Packed in moisture-proof cartons with tracking." },
-                ].map((s) => {
-                  const currentIdx = getStepIndex(order.status);
-                  const isDone = s.step <= currentIdx;
-                  const isCurrent = s.step === currentIdx + 1;
-
-                  return (
-                    <div
-                      key={s.step}
-                      className={`flex items-start gap-3 p-3 rounded-xl border transition-colors ${isDone
-                          ? "bg-emerald-50/60 border-emerald-200"
-                          : isCurrent
-                            ? "bg-pf-lilac/20 border-pf-violet"
-                            : "bg-pf-paper/40 border-pf-ink/10 opacity-50"
-                        }`}
-                    >
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 font-bold ${isDone
-                            ? "bg-emerald-600 text-white"
-                            : isCurrent
-                              ? "bg-pf-violet text-white animate-pulse"
-                              : "bg-pf-ink/10 text-pf-ink/60"
-                          }`}
-                      >
-                        {isDone ? "✓" : s.step}
-                      </div>
-
-                      <div className="flex-1">
-                        <div className={`font-bold ${isCurrent ? "text-pf-violet" : "text-pf-ink"}`}>
-                          {s.label}
-                        </div>
-                        <div className="text-pf-ink/70 font-sans text-xs mt-0.5">{s.desc}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Courier Tracking ID if Dispatched */}
-            {order.trackingNumber && (
-              <div className="p-4 bg-pf-lilac/20 border border-pf-violet/30 rounded-xl flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-pf-ink/70">
-                    Express Waybill Tracking ID
-                  </div>
-                  <div className="font-mono font-bold text-sm text-pf-violet">
-                    {order.trackingNumber}
-                  </div>
-                </div>
-
-                <a
-                  href={`https://www.delhivery.com/track/package/${order.trackingNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-pf-ink text-white rounded-lg text-xs font-mono font-bold hover:bg-pf-ink/90 transition-colors"
-                >
-                  <span>Delhivery Track</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            )}
+            {/* Unified Order Tracking Stepper */}
+            <OrderTrackingStepper
+              status={order.status}
+              createdAt={order.createdAt}
+              courierName={order.courierName || order.courier}
+              trackingNumber={order.trackingNumber}
+              trackingUrl={order.trackingUrl}
+              expectedDelivery={order.expectedDelivery}
+              events={order.events}
+            />
           </div>
         )}
       </div>

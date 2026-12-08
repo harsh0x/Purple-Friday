@@ -9,16 +9,14 @@ import {
   Eye,
   MessageSquare,
   Sparkles,
-  Truck,
   RotateCcw,
-  XCircle,
   AlertCircle,
   MapPin,
-  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { StoredOrder } from "@/lib/orders";
 import { useCart } from "@/hooks/useCart";
+import { OrderTrackingStepper } from "@/components/order/OrderTrackingStepper";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -62,76 +60,91 @@ export default function OrderDetailPage({ params }: PageProps) {
   });
   const [isSubmittingProblem, setIsSubmittingProblem] = useState(false);
 
-  useEffect(() => {
-    async function loadOrder() {
-      try {
-        const res = await fetch(`/api/orders/user`);
-        if (res.ok) {
-          const data = await res.json();
-          const match = (data.orders as StoredOrder[]).find(
-            (o) => o.id === orderIdentifier || o.orderNumber === orderIdentifier
-          );
-          if (match) {
-            setOrder(match);
-            if (match.shippingAddress) {
-              setAddressForm({
-                line1: match.shippingAddress.line1 || "",
-                line2: match.shippingAddress.line2 || "",
-                city: match.shippingAddress.city || "",
-                state: match.shippingAddress.state || "",
-                pin: match.shippingAddress.pin || "",
-              });
-            }
-            return;
+  const loadOrder = async () => {
+    try {
+      const res = await fetch(`/api/orders/user`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const match = (data.orders as StoredOrder[]).find(
+          (o) => o.id === orderIdentifier || o.orderNumber === orderIdentifier
+        );
+        if (match) {
+          setOrder(match);
+          if (match.shippingAddress) {
+            setAddressForm({
+              line1: match.shippingAddress.line1 || "",
+              line2: match.shippingAddress.line2 || "",
+              city: match.shippingAddress.city || "",
+              state: match.shippingAddress.state || "",
+              pin: match.shippingAddress.pin || "",
+            });
           }
+          return;
         }
-
-        // Fallback 1: Direct order lookup (handles guest tokens or direct reference)
-        const directRes = await fetch(`/api/orders/${encodeURIComponent(orderIdentifier)}`);
-        if (directRes.ok) {
-          const directData = await directRes.json();
-          if (directData?.success && directData.order) {
-            setOrder(directData.order);
-            if (directData.order.shippingAddress) {
-              setAddressForm({
-                line1: directData.order.shippingAddress.line1 || "",
-                line2: directData.order.shippingAddress.line2 || "",
-                city: directData.order.shippingAddress.city || "",
-                state: directData.order.shippingAddress.state || "",
-                pin: directData.order.shippingAddress.pin || "",
-              });
-            }
-            return;
-          }
-        }
-
-        // Fallback 2: Client storage snapshot fallback
-        if (typeof window !== "undefined") {
-          try {
-            const stored = localStorage.getItem(`pf_order_${orderIdentifier}`);
-            if (stored) {
-              const parsed = JSON.parse(stored);
-              setOrder(parsed);
-              if (parsed.shippingAddress) {
-                setAddressForm({
-                  line1: parsed.shippingAddress.line1 || "",
-                  line2: parsed.shippingAddress.line2 || "",
-                  city: parsed.shippingAddress.city || "",
-                  state: parsed.shippingAddress.state || "",
-                  pin: parsed.shippingAddress.pin || "",
-                });
-              }
-              return;
-            }
-          } catch {}
-        }
-      } catch {
-        // Fallback
-      } finally {
-        setLoading(false);
       }
+
+      // Fallback 1: Direct order lookup (handles guest tokens or direct reference)
+      const directRes = await fetch(`/api/orders/${encodeURIComponent(orderIdentifier)}`, { cache: "no-store" });
+      if (directRes.ok) {
+        const directData = await directRes.json();
+        if (directData?.success && directData.order) {
+          setOrder(directData.order);
+          if (directData.order.shippingAddress) {
+            setAddressForm({
+              line1: directData.order.shippingAddress.line1 || "",
+              line2: directData.order.shippingAddress.line2 || "",
+              city: directData.order.shippingAddress.city || "",
+              state: directData.order.shippingAddress.state || "",
+              pin: directData.order.shippingAddress.pin || "",
+            });
+          }
+          return;
+        }
+      }
+
+      // Fallback 2: Client storage snapshot fallback
+      if (typeof window !== "undefined") {
+        try {
+          const stored = localStorage.getItem(`pf_order_${orderIdentifier}`);
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            setOrder(parsed);
+            if (parsed.shippingAddress) {
+              setAddressForm({
+                line1: parsed.shippingAddress.line1 || "",
+                line2: parsed.shippingAddress.line2 || "",
+                city: parsed.shippingAddress.city || "",
+                state: parsed.shippingAddress.state || "",
+                pin: parsed.shippingAddress.pin || "",
+              });
+            }
+            return;
+          }
+        } catch {}
+      }
+    } catch {
+      // Fallback
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
     loadOrder();
+    const poll = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        loadOrder();
+      }
+    };
+    const interval = setInterval(poll, 20000);
+    window.addEventListener("focus", poll);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", poll);
+      document.removeEventListener("visibilitychange", poll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderIdentifier]);
 
   // Proof Approval
@@ -353,28 +366,6 @@ export default function OrderDetailPage({ params }: PageProps) {
     "REVISION_REQUESTED",
   ].includes(order.status);
 
-  // Lifecycle Steps
-  const stages = [
-    { label: "Order Placed", key: "ORDER_PLACED" },
-    { label: "Proof Ready", key: "MOCKUP_SENT" },
-    { label: "Approved", key: "CUSTOMER_APPROVED" },
-    { label: "Printing", key: "IN_PRINTING" },
-    { label: "Dispatched", key: "DISPATCHED" },
-    { label: "Delivered", key: "DELIVERED" },
-  ];
-
-  const getStageIndex = (st: string) => {
-    if (st === "ORDER_PLACED" || st === "PAID") return 0;
-    if (["ARTWORK_UPLOADED", "MOCKUP_SENT", "CHANGES_REQUESTED", "PROOF_READY"].includes(st)) return 1;
-    if (st === "CUSTOMER_APPROVED" || st === "APPROVED") return 2;
-    if (st === "IN_PRINTING" || st === "QC_PASSED") return 3;
-    if (st === "DISPATCHED") return 4;
-    if (st === "DELIVERED") return 5;
-    return -1;
-  };
-
-  const currentStageIdx = getStageIndex(order.status);
-
   return (
     <div className="min-h-screen bg-pf-paper text-pf-ink pt-24 pb-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -446,83 +437,18 @@ export default function OrderDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* ORDER PROGRESS TIMELINE */}
-          {order.status !== "CANCELLED" && order.status !== "REFUNDED" ? (
-            <div className="mt-8 bg-white p-6 rounded-2xl border border-pf-ink/10 shadow-sm">
-              <h3 className="font-display font-bold text-sm text-pf-ink uppercase tracking-wider mb-6">
-                Order Lifecycle Progress
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
-                {stages.map((st, idx) => {
-                  const isPassed = currentStageIdx >= idx;
-                  const isCurrent = currentStageIdx === idx;
-                  return (
-                    <div key={st.key} className="flex flex-col items-center text-center space-y-2">
-                      <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-mono text-xs font-bold transition-all ${isCurrent
-                            ? "bg-pf-violet text-white ring-4 ring-pf-violet/20"
-                            : isPassed
-                              ? "bg-emerald-600 text-white"
-                              : "bg-pf-paper text-pf-ink/40 border border-pf-ink/20"
-                          }`}
-                      >
-                        {isPassed && !isCurrent ? "✓" : idx + 1}
-                      </div>
-                      <span
-                        className={`text-xs font-mono uppercase tracking-wider ${isCurrent
-                            ? "font-bold text-pf-violet"
-                            : isPassed
-                              ? "font-medium text-pf-ink"
-                              : "text-pf-ink/40"
-                          }`}
-                      >
-                        {st.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-8 p-5 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-3 text-rose-800">
-              <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
-              <div className="text-xs font-mono">
-                <span className="font-bold uppercase tracking-wider">Order Cancelled:</span> This order has been cancelled and payments are being refunded according to standard banking timelines.
-              </div>
-            </div>
-          )}
-
-          {/* LOGISTICS & COURIER DISPATCH CARD */}
-          {(order.trackingNumber || order.status === "DISPATCHED" || order.status === "DELIVERED") && (
-            <div className="mt-6 bg-white p-6 rounded-2xl border border-pf-ink/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-pf-lilac/30 flex items-center justify-center text-pf-violet shrink-0">
-                  <Truck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-display font-bold text-sm text-pf-ink">
-                    Logistics Courier: {order.courier || "Shiprocket Express Logistics"}
-                  </h4>
-                  <div className="text-xs font-mono text-pf-ink/70 mt-0.5">
-                    AWB Tracking Number:{" "}
-                    <span className="font-bold text-pf-ink">
-                      {order.trackingNumber || "AWB-8923471029"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <a
-                href={order.trackingUrl || `https://shiprocket.co/tracking/${order.trackingNumber || "AWB-8923471029"}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 bg-pf-paper hover:bg-pf-lilac/20 text-pf-ink text-xs font-mono uppercase tracking-wider font-bold rounded-xl border border-pf-ink/20 flex items-center gap-1.5 transition-colors self-start sm:self-auto"
-              >
-                <span>Track Courier Live</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          )}
+          {/* ORDER PROGRESS TIMELINE & COURIER TRACKING */}
+          <div className="mt-8">
+            <OrderTrackingStepper
+              status={order.status}
+              createdAt={order.createdAt}
+              courierName={order.courierName || order.courier}
+              trackingNumber={order.trackingNumber}
+              trackingUrl={order.trackingUrl}
+              expectedDelivery={order.expectedDelivery}
+              events={order.events}
+            />
+          </div>
 
           {/* PROOF APPROVAL INTERFACE */}
           <div className="mt-8 bg-white p-6 sm:p-8 rounded-2xl border border-pf-ink/10 shadow-sm space-y-6">

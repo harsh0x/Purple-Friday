@@ -3,6 +3,9 @@ import { REVIEW_STORE, StoredReview } from "@/server/reviews/review-service";
 import { safeCsvCell } from "@/lib/security/csv";
 import { writeAudit } from "@/lib/admin/audit";
 import { listRegisteredCustomers } from "@/lib/auth-service";
+import prisma from "@/lib/prisma";
+import { CUSTOMER_EVENTS, CustomerEventRecord } from "@/server/customers/customer-events";
+import { getCustomerAddresses, CustomerAddress } from "@/server/customers/account-service";
 
 export interface CustomerOrderSummary {
   id: string;
@@ -22,6 +25,9 @@ export interface CustomerProfile {
   orderCount: number;
   totalSpendPaise: number;
   lastOrderDate: string;
+  emailVerified?: boolean;
+  joinedAt?: string;
+  lastLogin?: string | null;
   orders: CustomerOrderSummary[];
 }
 
@@ -165,16 +171,95 @@ export async function setCustomerNote(
 /**
  * Returns complete aggregated customer detail: profile, all orders, reviews, and private admin note.
  */
+export async function getAllCustomerProfiles(): Promise<CustomerProfile[]> {
+  const allOrders = Array.from(new Set(ORDER_STORE.values()));
+  const baseProfiles = computeCustomerProfiles(allOrders);
+  const byEmail = new Map<string, CustomerProfile>();
+  for (const p of baseProfiles) {
+    byEmail.set(p.customerEmail.toLowerCase(), p);
+  }
+
+  // Merge registered customers from DB and in-memory auth store
+  const regUsers: Array<{
+    id: string;
+    email: string;
+    name?: string | null;
+    phone?: string | null;
+    active?: boolean;
+    createdAt?: Date | string;
+    lastLogin?: Date | string | null;
+  }> = [...listRegisteredCustomers()];
+
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const dbUsers = await prisma.user.findMany({
+        where: { role: "CUSTOMER" },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          phone: true,
+          active: true,
+          createdAt: true,
+          lastLogin: true,
+        },
+        orderBy: { createdAt: "desc" },
+        take: 200,
+      });
+      for (const u of dbUsers) regUsers.push(u);
+    }
+  } catch {
+    // Memory fallback
+  }
+
+  for (const u of regUsers) {
+    const emailKey = u.email.toLowerCase().trim();
+    const existing = byEmail.get(emailKey);
+    const joinedAt = u.createdAt ? new Date(u.createdAt).toISOString() : undefined;
+    const lastLogin = u.lastLogin ? new Date(u.lastLogin).toISOString() : null;
+    if (existing) {
+      existing.customerId = u.id || existing.customerId;
+      existing.customerName = u.name || existing.customerName;
+      existing.customerPhone = u.phone || existing.customerPhone;
+      existing.emailVerified = u.active;
+      existing.joinedAt = joinedAt || existing.joinedAt;
+      existing.lastLogin = lastLogin ?? existing.lastLogin;
+    } else {
+      byEmail.set(emailKey, {
+        customerId: u.id,
+        customerName: u.name || emailKey.split("@")[0] || "Customer",
+        customerEmail: emailKey,
+        customerPhone: u.phone || "",
+        companyName: "",
+        city: "",
+        orderCount: 0,
+        totalSpendPaise: 0,
+        lastOrderDate: joinedAt || new Date().toISOString(),
+        emailVerified: u.active,
+        joinedAt,
+        lastLogin,
+        orders: [],
+      });
+    }
+  }
+
+  return Array.from(byEmail.values()).sort(
+    (a, b) => new Date(b.lastOrderDate).getTime() - new Date(a.lastOrderDate).getTime()
+  );
+}
+
 export async function getCustomerDetail(customerId: string): Promise<{
   profile: CustomerProfile;
   orders: StoredOrderRecord[];
   reviews: StoredReview[];
+  addresses: CustomerAddress[];
+  recentChanges: CustomerEventRecord[];
   privateNote: string;
   totalSpentPaise: number;
 } | null> {
   const cleanId = decodeURIComponent(customerId).trim().toLowerCase();
   const allOrders = Array.from(new Set(ORDER_STORE.values()));
-  const profiles = computeCustomerProfiles(allOrders);
+  const profiles = await getAllCustomerProfiles();
 
   const profile = profiles.find(
     (p) =>
@@ -192,9 +277,48 @@ export async function getCustomerDetail(customerId: string): Promise<{
     const profPhone = profile.customerPhone.replace(/\D/g, "");
     return (
       email === profile.customerEmail.toLowerCase() ||
+      (o.userId && o.userId.toLowerCase() === profile.customerId.toLowerCase()) ||
       (phone && profPhone && phone === profPhone)
     );
   });
+
+  // Fetch addresses
+  let addresses: CustomerAddress[] = [];
+  try {
+    addresses = await getCustomerAddresses(profile.customerId);
+  } catch { }
+
+  // Fetch recent customer events (DB + in-memory merged)
+  const memEvents = CUSTOMER_EVENTS.filter(
+    (ev) =>
+      ev.customerEmail.toLowerCase() === profile.customerEmail.toLowerCase() ||
+      (ev.userId && ev.userId.toLowerCase() === profile.customerId.toLowerCase())
+  );
+  const eventsMap = new Map<string, CustomerEventRecord>();
+  for (const ev of memEvents) eventsMap.set(ev.id, ev);
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const dbEvents = await prisma.customerEvent.findMany({
+        where: { userId: profile.customerId },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      });
+      for (const ev of dbEvents) {
+        eventsMap.set(ev.id, {
+          id: ev.id,
+          userId: ev.userId,
+          customerEmail: profile.customerEmail,
+          type: ev.type as CustomerEventRecord["type"],
+          summary: ev.message,
+          metadata: (ev.metadata || undefined) as Record<string, unknown> | undefined,
+          createdAt: ev.createdAt.toISOString(),
+        });
+      }
+    }
+  } catch { }
+  const recentChanges = Array.from(eventsMap.values())
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 30);
 
   // Filter reviews for this customer
   const allReviews = Array.from(REVIEW_STORE.values());
@@ -214,6 +338,8 @@ export async function getCustomerDetail(customerId: string): Promise<{
     profile,
     orders: customerOrders,
     reviews: customerReviews,
+    addresses,
+    recentChanges,
     privateNote,
     totalSpentPaise: profile.totalSpendPaise,
   };

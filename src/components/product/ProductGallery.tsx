@@ -4,12 +4,16 @@ import React, { useState, useEffect, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Maximize2, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { ProductMockup } from "@/components/mockup/ProductMockup";
+import { getMerchPhotoMeta, isRealMerchPhoto } from "@/lib/merch-photos";
 
 interface ProductGalleryProps {
   template: string;
   slug?: string;
   selectedColor?: string;
   selectedImage?: string;
+  selectedImages?: string[];
+  initialView?: "front" | "back";
+  onViewChange?: (view: "front" | "back") => void;
   productName: string;
   isApparel?: boolean;
 }
@@ -19,11 +23,27 @@ export function ProductGallery({
   slug,
   selectedColor = "#FFFFFF",
   selectedImage,
+  selectedImages,
+  initialView = "front",
+  onViewChange,
   productName,
   isApparel = false,
 }: ProductGalleryProps) {
-  const hasRealPhoto = Boolean(selectedImage && selectedImage.startsWith("/products/tshirts/"));
-  const [activeView, setActiveView] = useState<"front" | "back">("front");
+  const hasRealPhoto = isRealMerchPhoto(selectedImage);
+  const hasMultipleViews = !hasRealPhoto || (selectedImages ? selectedImages.length > 1 : false);
+  const photoMeta = getMerchPhotoMeta(selectedImage);
+  const isSmallPhoto = Boolean(hasRealPhoto && photoMeta && photoMeta.width < 800);
+  const canZoom = !isSmallPhoto;
+  const imgClass = photoMeta?.isLifestyle
+    ? "w-full h-full object-cover transition-opacity duration-200"
+    : isSmallPhoto
+      ? `w-auto h-auto max-w-full max-h-full object-contain ${photoMeta?.isNearWhite ? "mix-blend-multiply" : ""} drop-shadow-sm transition-opacity duration-200`
+      : `w-full h-full max-h-[460px] max-w-[460px] object-contain ${photoMeta?.isNearWhite ? "mix-blend-multiply" : ""} drop-shadow-sm transition-opacity duration-200`;
+  const [activeView, setActiveView] = useState<"front" | "back">(hasMultipleViews ? initialView : "front");
+  const updateView = (next: "front" | "back") => {
+    setActiveView(next);
+    onViewChange?.(next);
+  };
   const [isZooming, setIsZooming] = useState<boolean>(false);
   const [zoomState, setZoomState] = useState({ px: 0, py: 0, w: 0, h: 0 });
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
@@ -72,10 +92,11 @@ export function ProductGallery({
       {/* Main Photographic Stage */}
       <div
         ref={containerRef}
-        onMouseEnter={() => setIsZooming(true)}
+        onMouseEnter={() => canZoom && setIsZooming(true)}
         onMouseLeave={() => setIsZooming(false)}
-        onMouseMove={handleMouseMove}
-        className="relative aspect-square w-full border-2 border-ink bg-[#F5F3EF] overflow-hidden shadow-stamp group cursor-crosshair"
+        onMouseMove={(e) => canZoom && handleMouseMove(e)}
+        className={`relative aspect-[4/5] w-full border-2 border-ink overflow-hidden shadow-stamp group ${canZoom ? "cursor-crosshair" : "cursor-default"} ${!photoMeta || photoMeta.isNearWhite ? "bg-[#F5F3EF]" : ""}`}
+        style={photoMeta && !photoMeta.isNearWhite ? { backgroundColor: photoMeta.bgColor } : undefined}
       >
         {/* Registration Marks Motif */}
         <span className="absolute top-2 left-2 font-mono text-[10px] text-ink/30 z-10 pointer-events-none">
@@ -86,13 +107,13 @@ export function ProductGallery({
         </span>
 
         {/* Real Product Photo with Logo Compositing */}
-        <div className="h-full w-full p-4 flex items-center justify-center relative">
+        <div className={`h-full w-full flex items-center justify-center relative ${photoMeta?.isLifestyle ? "p-0" : "p-4"}`}>
           {hasRealPhoto && selectedImage && activeView === "front" ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={selectedImage}
               alt={productName}
-              className="w-full h-full max-h-[460px] max-w-[460px] object-contain drop-shadow-sm"
+              className={imgClass}
             />
           ) : (
             <ProductMockup
@@ -107,18 +128,19 @@ export function ProductGallery({
           )}
 
             {/* Desktop Hover Zoom Lens (Magnifies 2.5x centered at exact cursor position) */ }
-          {isZooming && zoomState.w > 0 && zoomState.h > 0 && (
+          {canZoom && isZooming && zoomState.w > 0 && zoomState.h > 0 && (
             <div
-              className="hidden lg:block absolute pointer-events-none rounded-full border-2 border-ink shadow-2xl overflow-hidden bg-[#F5F3EF] z-30"
+              className={`hidden lg:block absolute pointer-events-none rounded-full border-2 border-ink shadow-2xl overflow-hidden z-30 ${!photoMeta || photoMeta.isNearWhite ? "bg-[#F5F3EF]" : ""}`}
               style={{
                 width: LENS_SIZE,
                 height: LENS_SIZE,
                 left: zoomState.px - LENS_RADIUS,
                 top: zoomState.py - LENS_RADIUS,
+                ...(photoMeta && !photoMeta.isNearWhite ? { backgroundColor: photoMeta.bgColor } : {}),
               }}
             >
               <div
-                className="p-4 flex items-center justify-center relative"
+                className={`flex items-center justify-center relative ${photoMeta?.isLifestyle ? "p-0" : "p-4"}`}
                 style={{
                   width: zoomState.w,
                   height: zoomState.h,
@@ -132,7 +154,7 @@ export function ProductGallery({
                     src={selectedImage}
                     alt=""
                     aria-hidden="true"
-                    className="w-full h-full max-h-[460px] max-w-[460px] object-contain drop-shadow-sm"
+                    className={imgClass}
                   />
                 ) : (
                   <ProductMockup
@@ -159,7 +181,7 @@ export function ProductGallery({
                     src={selectedImage}
                     alt=""
                     aria-hidden="true"
-                    className="w-full h-full object-contain"
+                    className={`w-full h-full object-contain ${photoMeta?.isNearWhite ? "mix-blend-multiply" : ""}`}
                   />
                 ) : (
                   <ProductMockup
@@ -182,23 +204,27 @@ export function ProductGallery({
           </div>
         </div>
 
-        {/* Left & Right Switcher Arrows for Apparel / Multi-View Products */}
-        <button
-          type="button"
-          onClick={() => setActiveView((prev) => (prev === "front" ? "back" : "front"))}
-          aria-label="Previous View"
-          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full border-2 border-ink bg-white/90 text-ink hover:bg-violet hover:text-white flex items-center justify-center shadow-stamp-sm transition-all"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView((prev) => (prev === "front" ? "back" : "front"))}
-          aria-label="Next View"
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full border-2 border-ink bg-white/90 text-ink hover:bg-violet hover:text-white flex items-center justify-center shadow-stamp-sm transition-all"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
+        {/* Left & Right Switcher Arrows for Multi-View Products */}
+        {hasMultipleViews && (
+          <>
+            <button
+              type="button"
+              onClick={() => updateView(activeView === "front" ? "back" : "front")}
+              aria-label="Previous View"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full border-2 border-ink bg-white/90 text-ink hover:bg-violet hover:text-white flex items-center justify-center shadow-stamp-sm transition-all"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => updateView(activeView === "front" ? "back" : "front")}
+              aria-label="Next View"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full border-2 border-ink bg-white/90 text-ink hover:bg-violet hover:text-white flex items-center justify-center shadow-stamp-sm transition-all"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </>
+        )}
 
         {/* Fullscreen Expand Action */}
         <button
@@ -226,29 +252,31 @@ export function ProductGallery({
         </div>
       )}
 
-      {/* View Switcher Thumbnails */}
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveView("front")}
-          className={`py-2 px-3 border-2 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeView === "front"
-            ? "border-violet bg-violet text-white shadow-stamp-sm"
-            : "border-ink/20 bg-white text-ink hover:border-ink"
-            }`}
-        >
-          <span>Front View (Chest)</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView("back")}
-          className={`py-2 px-3 border-2 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeView === "back"
-            ? "border-violet bg-violet text-white shadow-stamp-sm"
-            : "border-ink/20 bg-white text-ink hover:border-ink"
-            }`}
-        >
-          <span>Rear View (Upper Back)</span>
-        </button>
-      </div>
+      {/* View Switcher Thumbnails (hidden when single view) */}
+      {hasMultipleViews && (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => updateView("front")}
+            className={`py-2 px-3 border-2 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeView === "front"
+              ? "border-violet bg-violet text-white shadow-stamp-sm"
+              : "border-ink/20 bg-white text-ink hover:border-ink"
+              }`}
+          >
+            <span>Front View (Chest)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => updateView("back")}
+            className={`py-2 px-3 border-2 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeView === "back"
+              ? "border-violet bg-violet text-white shadow-stamp-sm"
+              : "border-ink/20 bg-white text-ink hover:border-ink"
+              }`}
+          >
+            <span>Rear View (Upper Back)</span>
+          </button>
+        </div>
+      )}
 
       {/* Fullscreen Lightbox Modal */}
       <Dialog.Root open={lightboxOpen} onOpenChange={setLightboxOpen}>

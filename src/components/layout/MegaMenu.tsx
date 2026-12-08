@@ -29,9 +29,9 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     href: "/category/magnetic-badges",
     description: "Dual-neodymium magnetic fastener lapel pins and conference badges. Zero clothing damage.",
     products: [
-      { name: "58mm Round Gloss Badge", slug: "round-gloss-badge-58mm", price: "From ₹42", template: "badge", color: "#F5F0E8" },
-      { name: "Executive Rectangle Name Badge", slug: "matte-rectangle-name-badge", price: "From ₹95", template: "badge", color: "#DDD4E6" },
-      { name: "Die-Cast Enamel Lapel Pin", slug: "metallic-gold-lapel-badge", price: "From ₹120", template: "badge", color: "#6A2CFF" },
+      { name: "58mm Round Gloss Badge", slug: "round-gloss-badge-58mm", image: "/products/badges/magnetic/circle-front-160.webp", price: "From ₹42", template: "badge", color: "#F5F0E8" },
+      { name: "Executive Rectangle Name Badge", slug: "matte-rectangle-name-badge", image: "/products/badges/magnetic/rect-front-160.webp", price: "From ₹95", template: "badge", color: "#DDD4E6" },
+      { name: "Die-Cast Enamel Lapel Pin", slug: "metallic-gold-lapel-badge", image: "/products/badges/magnetic/contour-front-160.webp", price: "From ₹120", template: "badge", color: "#6A2CFF" },
     ],
   },
   {
@@ -40,9 +40,8 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     href: "/category/t-shirts",
     description: "Polo & Round Neck custom t-shirts in 180–260 GSM bio-washed cotton and piqué knit.",
     products: [
-      { name: "Round Neck T-Shirts", slug: "classic-crewneck-tshirt", href: "/category/t-shirts?type=round-neck", image: "/products/tshirts/round-neck/black.webp", price: "From ₹165", template: "tee", color: "#15101F" },
-      { name: "Polo T-Shirts", slug: "executive-pique-polo", href: "/category/t-shirts?type=polo", image: "/products/tshirts/polo/black.webp", price: "From ₹260", template: "polo", color: "#15101F" },
-      { name: "240 GSM Oversized Tee", slug: "heavyweight-oversized-tee", image: "/products/tshirts/round-neck/navy-blue.webp", price: "From ₹310", template: "tee", color: "#17223B" },
+      { name: "Round Neck T-Shirts", slug: "classic-crewneck-tshirt", href: "/product/classic-crewneck-tshirt", image: "/products/tshirts/round-neck/black-front-160.webp", price: "From ₹165", template: "tee", color: "#15101F" },
+      { name: "Polo T-Shirts", slug: "executive-pique-polo", href: "/product/executive-pique-polo", image: "/products/tshirts/polo/black-front-160.webp", price: "From ₹260", template: "polo", color: "#15101F" },
     ],
   },
   {
@@ -51,9 +50,9 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     href: "/category/hoodies",
     description: "320 GSM brushed heavy fleece hoodies and crewneck sweatshirts with Japanese Tajima embroidery.",
     products: [
-      { name: "320 GSM Pullover Kangaroo Hoodie", slug: "classic-pullover-hoodie", price: "From ₹495", template: "hoodie", color: "#15101F" },
-      { name: "Full-Zip Executive Fleece Jacket", slug: "metal-zipper-fleece-jacket", price: "From ₹720", template: "hoodie", color: "#221A31" },
-      { name: "Minimalist Crewneck Sweatshirt", slug: "minimalist-crewneck-sweatshirt", price: "From ₹450", template: "hoodie", color: "#CDB8FF" },
+      { name: "320 GSM Pullover Hoodie — Black", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Obsidian%20Black", image: "/products/hoodies/pullover/obsidian-black-front-160.webp", price: "From ₹495", template: "hoodie", color: "#15101F" },
+      { name: "320 GSM Pullover Hoodie — Navy", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Navy%20Blue", image: "/products/hoodies/pullover/navy-blue-front-160.webp", price: "From ₹495", template: "hoodie", color: "#17223B" },
+      { name: "320 GSM Pullover Hoodie — Red", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Crimson%20Red", image: "/products/hoodies/pullover/crimson-red-front-160.webp", price: "From ₹495", template: "hoodie", color: "#DC2626" },
     ],
   },
   {
@@ -62,9 +61,9 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     href: "/category/caps",
     description: "Structured 6-panel twill caps and breathable mesh truckers with 3D high-density puff embroidery.",
     products: [
-      { name: "Structured 6-Panel Twill Cap", slug: "structured-cotton-twill-cap", price: "From ₹150", template: "cap", color: "#15101F" },
-      { name: "Retro Mesh Trucker Snapback", slug: "trucker-mesh-snapback-cap", price: "From ₹120", template: "cap", color: "#6A2CFF" },
-      { name: "Vintage Washed Dad Hat", slug: "unstructured-dad-hat", price: "From ₹140", template: "cap", color: "#816F98" },
+      { name: "6-Panel Twill Cap — Black", slug: "structured-cotton-twill-cap", href: "/product/structured-cotton-twill-cap?colour=Obsidian%20Black", image: "/products/caps/baseball-6panel/obsidian-black-front-160.webp", price: "From ₹150", template: "cap", color: "#15101F" },
+      { name: "6-Panel Twill Cap — Navy", slug: "structured-cotton-twill-cap", href: "/product/structured-cotton-twill-cap?colour=Navy%20Blue", image: "/products/caps/baseball-6panel/navy-blue-front-160.webp", price: "From ₹150", template: "cap", color: "#17223B" },
+      { name: "6-Panel Twill Cap — Green", slug: "structured-cotton-twill-cap", href: "/product/structured-cotton-twill-cap?colour=Emerald%20Green", image: "/products/caps/baseball-6panel/emerald-green-front-160.webp", price: "From ₹150", template: "cap", color: "#16A34A" },
     ],
   },
 ];
@@ -152,7 +151,7 @@ export function MegaMenuPanel({
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="max-h-full max-w-full object-contain drop-shadow-sm"
+                      className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-sm"
                     />
                   ) : (
                     <ProductMockup

@@ -29,6 +29,7 @@ import {
 import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
 import { StoredOrder } from "@/lib/orders";
+import { OrderMiniProgressBar } from "@/components/order/OrderTrackingStepper";
 
 interface CustomerAddress {
   id: string;
@@ -47,6 +48,7 @@ interface CustomerAddress {
 
 interface NotificationItem {
   id: string;
+  category?: string | null;
   title: string;
   body: string;
   link?: string | null;
@@ -165,22 +167,44 @@ export default function AccountPage() {
     }
   };
 
-  // Fetch orders
-  useEffect(() => {
-    async function fetchOrders() {
-      try {
-        const res = await fetch("/api/orders/user");
-        if (res.ok) {
-          const data = await res.json();
-          setOrders(data.orders || []);
-        }
-      } catch {
-        // Fallback silently
-      } finally {
-        setLoadingOrders(false);
+  // Fetch orders + 20s visibility-aware polling for orders & notifications
+  const loadOrders = async () => {
+    try {
+      const res = await fetch("/api/orders/user", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data.orders || []);
       }
+    } catch {
+      // Fallback silently
+    } finally {
+      setLoadingOrders(false);
     }
-    fetchOrders();
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  useEffect(() => {
+    const poll = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        loadOrders();
+        loadNotifications();
+      }
+    };
+    const interval = setInterval(poll, 20000);
+    const onFocus = () => poll();
+    const onVis = () => {
+      if (document.visibilityState === "visible") poll();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   // Fetch addresses
@@ -834,6 +858,8 @@ export default function AccountPage() {
                       <div className="text-xs text-pf-ink/80 pt-1">
                         {o.items.map((i) => `${i.qty}x ${i.productName || (i as any).name || (i as any).template || i.productId?.replace(/-/g, " ") || "Custom Merchandise"}`).join(", ")}
                       </div>
+
+                      <OrderMiniProgressBar status={o.status} />
                     </div>
 
                     <div className="flex flex-col md:items-end gap-2.5 pt-3 md:pt-0 border-t md:border-t-0 border-pf-ink/10">
@@ -1114,7 +1140,11 @@ export default function AccountPage() {
               <div>
                 <h2 className="font-display font-bold text-xl text-pf-ink">In-App Notifications</h2>
                 <p className="text-xs text-pf-ink/60 mt-0.5">
-                  Order status updates, prepress proofs, and account alerts.
+                  Order status updates, messages from Purple Friday, and security alerts. You can reply to any message by emailing{" "}
+                  <a href="mailto:orders@purplefriday.in" className="text-pf-violet underline font-mono">
+                    orders@purplefriday.in
+                  </a>{" "}
+                  or messaging us on WhatsApp.
                 </p>
               </div>
 
@@ -1138,42 +1168,76 @@ export default function AccountPage() {
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
-                {notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    className={`bg-white p-5 rounded-2xl border transition-colors flex items-start justify-between gap-4 ${
-                      !n.readTime ? "border-pf-violet/40 bg-pf-lilac/5" : "border-pf-ink/10"
-                    }`}
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        {!n.readTime && (
-                          <span className="w-2 h-2 rounded-full bg-pf-violet shrink-0" />
-                        )}
-                        <h4 className="font-display font-bold text-sm text-pf-ink">{n.title}</h4>
-                      </div>
-                      <p className="text-xs text-pf-ink/70 font-sans">{n.body}</p>
-                      <div className="text-[10px] font-mono text-pf-ink/40 pt-1">
-                        {new Date(n.createdAt).toLocaleString("en-IN", {
-                          timeZone: "Asia/Kolkata",
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
-                      </div>
-                    </div>
+              <div className="space-y-6">
+                {[
+                  { key: "order", label: "Order Updates" },
+                  { key: "message", label: "Messages from Purple Friday" },
+                  { key: "security", label: "Security Alerts" },
+                ].map((group) => {
+                  const groupItems = notifications.filter((n) => {
+                    const cat = n.category || "order";
+                    return group.key === "order"
+                      ? cat !== "message" && cat !== "security"
+                      : cat === group.key;
+                  });
+                  if (groupItems.length === 0) return null;
+                  return (
+                    <div key={group.key} className="space-y-3">
+                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-pf-ink/60">
+                        {group.label} ({groupItems.length})
+                      </h3>
+                      {groupItems.map((n) => (
+                        <div
+                          key={n.id}
+                          className={`bg-white p-5 rounded-2xl border transition-colors flex items-start justify-between gap-4 ${
+                            !n.readTime ? "border-pf-violet/40 bg-pf-lilac/5" : "border-pf-ink/10"
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              {!n.readTime && (
+                                <span className="w-2 h-2 rounded-full bg-pf-violet shrink-0" />
+                              )}
+                              <h4 className="font-display font-bold text-sm text-pf-ink">{n.title}</h4>
+                            </div>
+                            <p className="text-xs text-pf-ink/70 font-sans whitespace-pre-wrap break-words">{n.body}</p>
+                            <div className="text-[10px] font-mono text-pf-ink/40 pt-1">
+                              {new Date(n.createdAt).toLocaleString("en-IN", {
+                                timeZone: "Asia/Kolkata",
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                              })}
+                            </div>
+                          </div>
 
-                    {n.link && (
-                      <Link
-                        href={n.link}
-                        className="px-3 py-1 bg-pf-paper text-pf-ink rounded-lg text-xs font-mono uppercase tracking-wider font-bold hover:bg-pf-lilac/30 transition-colors shrink-0 flex items-center gap-1"
-                      >
-                        <span>View</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    )}
-                  </div>
-                ))}
+                          <div className="flex items-center gap-2 shrink-0">
+                            {!n.readTime && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await fetch(`/api/account/notifications/${n.id}/read`, { method: "POST" });
+                                  loadNotifications();
+                                }}
+                                className="px-2.5 py-1 bg-white border border-pf-ink/20 text-pf-ink rounded-lg text-[11px] font-mono hover:bg-pf-paper"
+                              >
+                                Mark read
+                              </button>
+                            )}
+                            {n.link && (
+                              <Link
+                                href={n.link}
+                                className="px-3 py-1 bg-pf-paper text-pf-ink rounded-lg text-xs font-mono uppercase tracking-wider font-bold hover:bg-pf-lilac/30 transition-colors flex items-center gap-1"
+                              >
+                                <span>View</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

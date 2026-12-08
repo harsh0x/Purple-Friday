@@ -5,6 +5,9 @@ node_modules
 ROUTES-AND-LOGINS.txt
 routes-and-credentials.txt
 source-photos
+merch-source
+tshirt-source
+*.zip
 docs/screenshots*
 test-results
 playwright-report

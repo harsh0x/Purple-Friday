@@ -307,7 +307,7 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
                               fill
                               priority={cardIndex === 0}
                               sizes="(max-width: 640px) 46vw, 240px"
-                              className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                              className="object-contain object-center p-2 pb-12 mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                             />
                             <CropCorners offset={4} length={8} />
 
@@ -365,7 +365,7 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
                               fill
                               priority={false}
                               sizes="(max-width: 640px) 46vw, 240px"
-                              className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                              className="object-contain object-center p-2 pb-12 mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                             />
                             <CropCorners offset={4} length={8} />
 

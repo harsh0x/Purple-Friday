@@ -7,6 +7,29 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PosterCard } from "../product/PosterCard";
 import { ProductCardData } from "../product/ProductCard";
 import { SectionHeading } from "../ui/section-heading";
+import { isRealMerchPhoto } from "@/lib/merch-photos";
+
+const CAROUSEL_ORDER = [
+  "classic-crewneck-tshirt",
+  "classic-pullover-hoodie",
+  "structured-cotton-twill-cap",
+  "executive-pique-polo",
+  "matte-rectangle-name-badge",
+  "metallic-gold-lapel-badge",
+  "clear-acrylic-conference-badge",
+  "round-gloss-badge-58mm",
+];
+
+const PREFERRED_BEST_SELLER_COLORS: Record<string, { color: string; image: string }> = {
+  "classic-crewneck-tshirt": { color: "Crimson Red", image: "/products/tshirts/round-neck/red-front-800.webp" },
+  "executive-pique-polo": { color: "Forest Green", image: "/products/tshirts/polo/forest-green-front-800.webp" },
+  "classic-pullover-hoodie": { color: "Sky Blue", image: "/products/hoodies/pullover/sky-blue-front-800.webp" },
+  "structured-cotton-twill-cap": { color: "Bright Yellow", image: "/products/caps/baseball-6panel/bright-yellow-front-800.webp" },
+  "matte-rectangle-name-badge": { color: "Brushed Silver", image: "/products/badges/magnetic/rect-front-800.webp" },
+  "metallic-gold-lapel-badge": { color: "Mirror Gold", image: "/products/badges/magnetic/contour-front-800.webp" },
+  "clear-acrylic-conference-badge": { color: "Crystal Clear", image: "/products/badges/magnetic/square-front-800.webp" },
+  "round-gloss-badge-58mm": { color: "White Core", image: "/products/badges/magnetic/circle-front-800.webp" },
+};
 
 export function BestSellersCarousel({ products }: { products: ProductCardData[] }) {
   const [emblaRef, emblaApi] = useEmblaCarousel(
@@ -89,14 +112,47 @@ export function BestSellersCarousel({ products }: { products: ProductCardData[] 
       {/* Embla Carousel Viewport */}
       <div className="overflow-hidden cursor-grab active:cursor-grabbing p-1" ref={emblaRef}>
         <div className="flex -ml-4 sm:-ml-6">
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex-[0_0_88%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] pl-4 sm:pl-6 min-w-0"
-            >
-              <PosterCard product={product} />
-            </div>
-          ))}
+          {(() => {
+            const usedImages = new Set<string>();
+            return products
+              .filter(
+                (p) =>
+                  Boolean(PREFERRED_BEST_SELLER_COLORS[p.slug]) ||
+                  isRealMerchPhoto(p.colors?.[0]?.images?.[0])
+              )
+              .sort((a, b) => {
+                const ia = CAROUSEL_ORDER.indexOf(a.slug);
+                const ib = CAROUSEL_ORDER.indexOf(b.slug);
+                return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+              })
+              .map((product) => {
+                const pref = PREFERRED_BEST_SELLER_COLORS[product.slug];
+                const candidate =
+                  pref && !usedImages.has(pref.image)
+                    ? pref
+                    : (() => {
+                        const altColor = (product.colors || []).find(
+                          (c) => c.images?.[0] && !usedImages.has(c.images[0])
+                        );
+                        return altColor?.images?.[0]
+                          ? { color: altColor.name, image: altColor.images[0] }
+                          : { color: product.colors?.[0]?.name || "", image: product.colors?.[0]?.images?.[0] || "" };
+                      })();
+                if (candidate.image) usedImages.add(candidate.image);
+                return (
+                  <div
+                    key={product.id}
+                    className="flex-[0_0_88%] sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] pl-4 sm:pl-6 min-w-0"
+                  >
+                    <PosterCard
+                      product={product}
+                      displayImage={candidate.image}
+                      displayColor={candidate.color}
+                    />
+                  </div>
+                );
+              });
+          })()}
         </div>
       </div>
 

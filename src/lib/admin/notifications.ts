@@ -1,9 +1,15 @@
 import crypto from "crypto";
 import prisma from "../prisma";
 
+export type NotificationAudience = "ADMIN" | "CUSTOMER";
+
 export interface NotificationItem {
   id: string;
+  audience: NotificationAudience;
+  userId?: string | null;
   userOrRole: string; // "role:SUPER_ADMIN", "role:GRAPHIC_DESIGNER", or user ID
+  category?: string | null; // "order" | "message" | "security" | "admin"
+  orderNumber?: string | null;
   title: string;
   body: string;
   link?: string | null;
@@ -20,7 +26,11 @@ export const NOTIFICATIONS_STORE: NotificationItem[] =
   (globalForNotifs.__pfNotificationsStore = [
     {
       id: "notif_seed_welcome",
+      audience: "ADMIN",
+      userId: null,
       userOrRole: "role:SUPER_ADMIN",
+      category: "admin",
+      orderNumber: null,
       title: "Admin System Initialized",
       body: "Purple Friday Admin Control Room Part 1 is active. Security rules & RBAC ready.",
       link: "/admin/settings",
@@ -30,17 +40,35 @@ export const NOTIFICATIONS_STORE: NotificationItem[] =
   ]);
 
 export async function createNotification(params: {
+  audience?: NotificationAudience;
+  userId?: string | null;
   userOrRole: string;
+  category?: string | null;
+  orderNumber?: string | null;
   title: string;
   body: string;
   link?: string;
 }): Promise<NotificationItem> {
   const now = new Date();
   const id = `notif_${now.getTime()}_${crypto.randomBytes(3).toString("hex")}`;
+  const inferredAudience: NotificationAudience =
+    params.audience ||
+    (params.userOrRole.startsWith("role:ADMIN") ||
+    params.userOrRole.startsWith("role:SUPER_ADMIN") ||
+    params.userOrRole.startsWith("role:STAFF") ||
+    params.userOrRole.startsWith("role:GRAPHIC_DESIGNER") ||
+    params.userOrRole.startsWith("role:OPS_MANAGER") ||
+    params.userOrRole.toLowerCase().startsWith("admin@")
+      ? "ADMIN"
+      : "CUSTOMER");
 
   const record: NotificationItem = {
     id,
+    audience: inferredAudience,
+    userId: params.userId ?? (inferredAudience === "CUSTOMER" && !params.userOrRole.startsWith("role:") && !params.userOrRole.includes("@") ? params.userOrRole : null),
     userOrRole: params.userOrRole,
+    category: params.category || (inferredAudience === "ADMIN" ? "admin" : "order"),
+    orderNumber: params.orderNumber || null,
     title: params.title,
     body: params.body,
     link: params.link || null,
@@ -58,7 +86,11 @@ export async function createNotification(params: {
       await prisma.notification.create({
         data: {
           id: record.id,
+          audience: record.audience,
+          userId: record.userId,
           userOrRole: record.userOrRole,
+          category: record.category,
+          orderNumber: record.orderNumber,
           title: record.title,
           body: record.body,
           link: record.link,
@@ -75,22 +107,39 @@ export async function createNotification(params: {
 
 export async function getNotificationsForUserOrRole(
   identifiers: string[],
-  after?: string | null
+  after?: string | null,
+  options?: { audience?: NotificationAudience; userId?: string }
 ): Promise<NotificationItem[]> {
+  const targetAudience = options?.audience;
   try {
     if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const whereClause: Record<string, unknown> =
+        targetAudience === "CUSTOMER" && options?.userId
+          ? {
+              audience: "CUSTOMER",
+              OR: [
+                { userId: options.userId },
+                ...(identifiers.length > 0 ? [{ userOrRole: { in: identifiers } }] : []),
+              ],
+            }
+          : targetAudience
+            ? { audience: targetAudience, userOrRole: { in: identifiers } }
+            : { userOrRole: { in: identifiers } };
+
       const rows = await prisma.notification.findMany({
-        where: {
-          userOrRole: { in: identifiers },
-        },
+        where: whereClause,
         orderBy: { createdAt: "desc" },
         take: 50,
       });
 
       if (rows.length > 0) {
-        const mapped = rows.map((r) => ({
+        const mapped: NotificationItem[] = rows.map((r) => ({
           id: r.id,
+          audience: (r.audience === "CUSTOMER" ? "CUSTOMER" : "ADMIN") as NotificationAudience,
+          userId: r.userId,
           userOrRole: r.userOrRole,
+          category: r.category,
+          orderNumber: r.orderNumber,
           title: r.title,
           body: r.body,
           link: r.link,
@@ -110,13 +159,70 @@ export async function getNotificationsForUserOrRole(
     // Fallback to memory
   }
 
-  const all = NOTIFICATIONS_STORE.filter((n) => identifiers.includes(n.userOrRole));
+  const all = NOTIFICATIONS_STORE.filter((n) => {
+    if (targetAudience && n.audience !== targetAudience) return false;
+    if (targetAudience === "CUSTOMER" && options?.userId) {
+      return n.userId === options.userId || identifiers.includes(n.userOrRole);
+    }
+    return identifiers.includes(n.userOrRole);
+  });
   if (after) {
     const idx = all.findIndex((n) => n.id === after);
     if (idx > 0) return all.slice(0, idx);
     if (idx === 0) return [];
   }
   return all.slice(0, 50);
+}
+
+export async function getCustomerNotifications(
+  userId: string,
+  userEmail?: string | null
+): Promise<NotificationItem[]> {
+  const identifiers = [userId];
+  if (userEmail) identifiers.push(userEmail.toLowerCase().trim());
+  return getNotificationsForUserOrRole(identifiers, null, {
+    audience: "CUSTOMER",
+    userId,
+  });
+}
+
+export async function markCustomerNotificationAsRead(
+  id: string,
+  userId: string,
+  userEmail?: string | null
+): Promise<boolean> {
+  const now = new Date();
+  const identifiers = [userId];
+  if (userEmail) identifiers.push(userEmail.toLowerCase().trim());
+
+  let updated = false;
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const res = await prisma.notification.updateMany({
+        where: {
+          id,
+          audience: "CUSTOMER",
+          OR: [{ userId }, { userOrRole: { in: identifiers } }],
+        },
+        data: { readTime: now },
+      });
+      updated = res.count > 0;
+    }
+  } catch {
+    // Memory fallback
+  }
+
+  const inMem = NOTIFICATIONS_STORE.find(
+    (n) =>
+      n.id === id &&
+      n.audience === "CUSTOMER" &&
+      (n.userId === userId || identifiers.includes(n.userOrRole))
+  );
+  if (inMem) {
+    inMem.readTime = now.toISOString();
+    updated = true;
+  }
+  return updated;
 }
 
 export async function markNotificationAsRead(id: string): Promise<void> {

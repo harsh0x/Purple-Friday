@@ -58,8 +58,10 @@ export interface StoredOrder {
   | "RTO"
   | (string & {});
   courier?: string;
+  courierName?: string;
   trackingNumber?: string;
   trackingUrl?: string;
+  expectedDelivery?: string;
   paymentReference?: string;
   paymentMethod?: string;
   paymentStatus?: string;
@@ -71,6 +73,16 @@ export interface StoredOrder {
   verifyError?: string | null;
   createdAt: string;
   updatedAt: string;
+  events?: Array<{
+    id: string;
+    type: string;
+    status: string;
+    actor: string;
+    actorRole: string;
+    message: string;
+    visible?: boolean;
+    createdAt: string;
+  }>;
 }
 
 const ORDER_REGISTRY = new Map<string, StoredOrder>();
@@ -465,6 +477,60 @@ export async function markOrderPaid(
   }
 
   return order;
+}
+
+export async function attachGuestOrdersToUser(
+  userId: string,
+  email: string
+): Promise<number> {
+  const normEmail = email.toLowerCase().trim();
+  if (!userId || !normEmail) return 0;
+
+  let attached = 0;
+
+  for (const o of ORDER_REGISTRY.values()) {
+    if (!o.userId && o.customerEmail?.toLowerCase().trim() === normEmail) {
+      o.userId = userId;
+      attached++;
+    }
+  }
+
+  for (const o of ORDER_STORE.values()) {
+    const addr = (o.address || {}) as Record<string, string>;
+    const orderEmail = (addr.customerEmail || addr.email || "").toLowerCase().trim();
+    if (!o.userId && orderEmail === normEmail) {
+      o.userId = userId;
+    }
+  }
+
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      const unattached = await prisma.order.findMany({
+        where: { userId: null },
+        select: { id: true, address: true },
+        take: 200,
+      });
+      const matchingIds = unattached
+        .filter((row) => {
+          const addr = (row.address || {}) as Record<string, string>;
+          const orderEmail = (addr.customerEmail || addr.email || "").toLowerCase().trim();
+          return orderEmail === normEmail;
+        })
+        .map((row) => row.id);
+
+      if (matchingIds.length > 0) {
+        const res = await prisma.order.updateMany({
+          where: { id: { in: matchingIds }, userId: null },
+          data: { userId },
+        });
+        attached += res.count;
+      }
+    }
+  } catch {
+    // Memory fallback
+  }
+
+  return attached;
 }
 
 export function getAllOrders(): StoredOrder[] {

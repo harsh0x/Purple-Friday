@@ -30,16 +30,37 @@ import { cn } from "@/lib/utils";
   );
   }
 
+  function HoodieNavIcon({ className }: { className?: string }) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden="true"
+      >
+        <path d="M8 5a4 4 0 0 1 8 0l4 3-2 4-2-1v9H8v-9l-2 1-2-4 4-3Z" />
+        <path d="M10 9v3" />
+        <path d="M14 9v3" />
+      </svg>
+    );
+  }
+
   const PRIMARY_NAV_ITEMS = [
     { id: "magnetic-badge", label: "Magnetic Badge", href: "/category/magnetic-badges", categorySlug: "magnetic-badges", icon: "badge" as const },
     { id: "t-shirts", label: "T-Shirts", href: "/category/t-shirts", categorySlug: "t-shirts", icon: "shirt" as const },
-    { id: "best-seller", label: "Best Seller", href: "/category/best-sellers", categorySlug: null, icon: "hash" as const },
+    { id: "hoodies", label: "Hoodies", href: "/category/hoodies", categorySlug: "hoodies", icon: "hoodie" as const },
     { id: "caps", label: "Caps", href: "/category/caps", categorySlug: "caps", icon: "cap" as const },
+    { id: "best-seller", label: "Best Seller", href: "/category/best-sellers", categorySlug: null, icon: "hash" as const },
   ];
 
-function NavItemIcon({ icon }: { icon: "badge" | "shirt" | "hash" | "cap" }) {
+function NavItemIcon({ icon }: { icon: "badge" | "shirt" | "hoodie" | "hash" | "cap" }) {
   if (icon === "badge") return <IdCard className="h-4 w-4 shrink-0" aria-hidden="true" />;
   if (icon === "shirt") return <Shirt className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  if (icon === "hoodie") return <HoodieNavIcon className="h-4 w-4 shrink-0" />;
   if (icon === "hash") return <Hash className="h-4 w-4 shrink-0" aria-hidden="true" />;
   return <CapNavIcon className="h-4 w-4 shrink-0" />;
 }

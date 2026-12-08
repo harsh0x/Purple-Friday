@@ -8,6 +8,7 @@ import { Rating } from "../ui/rating";
 import { CropCorners } from "../ui/decorative";
 import { useWishlist } from "@/hooks/useWishlist";
 import { formatINR, calculateDiscountPercent } from "@/lib/utils";
+import { getMerchPhotoMeta, isRealMerchPhoto } from "@/lib/merch-photos";
 import { QuickViewSheet } from "./QuickViewSheet";
 
 export interface ProductCardData {
@@ -56,7 +57,8 @@ export function ProductCard({
   const discountPercent = calculateDiscountPercent(product.mrp, product.basePrice);
   const activeColor = product.colors?.[selectedColorIdx] || product.colors?.[0];
   const activeImage = activeColor?.images?.[0];
-  const hasRealPhoto = Boolean(activeImage && activeImage.startsWith("/products/tshirts/"));
+  const hasRealPhoto = isRealMerchPhoto(activeImage);
+  const photoMeta = getMerchPhotoMeta(activeImage);
   const productUrl = activeColor
     ? `/product/${product.slug}?color=${encodeURIComponent(activeColor.name)}`
     : `/product/${product.slug}`;
@@ -96,13 +98,20 @@ export function ProductCard({
 
           {/* Product Image Container */}
             <Link href={productUrl} className="block">
-              <div className="aspect-square w-full flex items-center justify-center p-3 bg-paper rounded-xs mb-2.5 overflow-hidden relative">
+              <div
+                className={`aspect-[4/5] w-full flex items-center justify-center rounded-xs mb-2.5 overflow-hidden relative ${photoMeta?.isLifestyle ? "p-0" : "p-3"} ${!photoMeta || photoMeta.isNearWhite ? "bg-paper" : ""}`}
+                style={photoMeta && !photoMeta.isNearWhite ? { backgroundColor: photoMeta.bgColor } : undefined}
+              >
                 {hasRealPhoto && activeImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={activeImage}
                     alt={`${product.name}${activeColor ? ` - ${activeColor.name}` : ""}`}
-                    className="max-h-full max-w-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                    className={
+                      photoMeta?.isLifestyle
+                        ? "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        : `max-h-full max-w-full object-contain ${photoMeta?.isNearWhite ? "mix-blend-multiply" : ""} drop-shadow-sm transition-transform duration-300 group-hover:scale-105`
+                    }
                     loading="lazy"
                   />
                 ) : (
@@ -150,7 +159,7 @@ export function ProductCard({
 
             {/* Product Name */}
               <Link href={productUrl}>
-                <h3 className="font-display font-bold text-sm text-ink truncate hover:text-violet transition-colors">
+                <h3 className="font-display font-bold text-sm text-ink line-clamp-2 hover:text-violet transition-colors">
                   {product.name}
                 </h3>
               </Link>

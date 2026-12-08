@@ -18,10 +18,10 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const PREVIEW_TEMPLATES = [
-  { id: "badge", name: "Magnetic Badge", slug: "round-gloss-badge-58mm", template: "badge", color: "#FFFFFF", col: 0, row: 0 },
-  { id: "tee", name: "Crewneck Tee", slug: "classic-crewneck-tshirt", template: "tee", color: "#FFFFFF", image: "/products/tshirts/round-neck/black.webp", col: 1, row: 0 },
-  { id: "hoodie", name: "Pullover Hoodie", slug: "classic-pullover-hoodie", template: "hoodie", color: "#FFFFFF", col: 0, row: 1 },
-  { id: "cap", name: "Twill Cap", slug: "structured-cotton-twill-cap", template: "cap", color: "#FFFFFF", col: 1, row: 1 },
+  { id: "badge", name: "Magnetic Badge", slug: "clear-acrylic-conference-badge", template: "badge", color: "#FFFFFF", image: "/products/badges/magnetic/square-front-800.webp", col: 0, row: 0 },
+  { id: "tee", name: "Crewneck Tee", slug: "classic-crewneck-tshirt", template: "tee", color: "#1D4ED8", image: "/products/tshirts/round-neck/royal-blue-front-800.webp", col: 1, row: 0 },
+  { id: "hoodie", name: "Pullover Hoodie", slug: "classic-pullover-hoodie", template: "hoodie", color: "#166534", image: "/products/hoodies/pullover/forest-green-front-800.webp", col: 0, row: 1 },
+  { id: "cap", name: "Twill Cap", slug: "structured-cotton-twill-cap", template: "cap", color: "#DC2626", image: "/products/caps/baseball-6panel/crimson-red-front-800.webp", col: 1, row: 1 },
 ];
 
 type PreviewPhase = "idle" | "uploading" | "scanning" | "ready";
@@ -513,7 +513,7 @@ export function LogoPreviewSection() {
                               src={"image" in item && item.image ? item.image : `/products/${item.slug}/card.webp`}
                               alt={item.name}
                               className={cn(
-                                "w-full h-full object-contain transition-opacity duration-300",
+                                "w-full h-full object-contain mix-blend-multiply transition-opacity duration-300",
                                 isProcessed && logoUrl ? "opacity-0" : "opacity-100"
                               )}
                               loading="lazy"

@@ -18,6 +18,7 @@ import { ProductCard, ProductCardData } from "./ProductCard";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { formatINR, calculateDiscountPercent } from "@/lib/utils";
+import { isRealMerchPhoto } from "@/lib/merch-photos";
 import { categoryHref } from "@/lib/urls";
 
 // Complete 15-color studio palette as specified by user
@@ -63,6 +64,7 @@ export interface ProductDetailProps {
   };
   relatedProducts: ProductCardData[];
   initialColor?: string;
+  initialView?: "front" | "back";
 }
 
   function resolveColorHex(colors: ColorOption[], target?: string): string {
@@ -81,6 +83,7 @@ export interface ProductDetailProps {
     product,
     relatedProducts,
     initialColor,
+    initialView = "front",
   }: ProductDetailProps) {
     const router = useRouter();
     const { addItem, openCart } = useCart();
@@ -107,8 +110,8 @@ export interface ProductDetailProps {
       product.template.includes("keychain");
 
     // Color options: use product's real color photos if present, else 15-color apparel palette
-    const hasRealColorPhotos = Boolean(
-      product.colors?.[0]?.images?.[0]?.startsWith("/products/tshirts/")
+    const hasRealColorPhotos = isRealMerchPhoto(
+      product.colors?.[0]?.images?.[0]
     );
     const effectiveColors: ColorOption[] =
       hasRealColorPhotos || !isApparel ? product.colors : STORE_PALETTE;
@@ -124,7 +127,41 @@ export interface ProductDetailProps {
         setSelectedColor(resolveColorHex(effectiveColors, initialColor));
       }
     }, [initialColor, effectiveColors]);
-    const [selectedShape, setSelectedShape] = useState<string>("circle");
+
+    // Preload other colour photos on idle
+    useEffect(() => {
+      if (typeof window === "undefined") return;
+      const run = () => {
+        for (const c of effectiveColors) {
+          for (const src of c.images || []) {
+            const img = new window.Image();
+            img.src = src;
+          }
+        }
+      };
+      const timer = setTimeout(run, 400);
+      return () => clearTimeout(timer);
+    }, [effectiveColors]);
+
+    // Sync ?colour= & ?view= in URL on change
+    const [activeGalleryView, setActiveGalleryView] = useState<"front" | "back">(initialView);
+    useEffect(() => {
+      if (typeof window === "undefined") return;
+      const activeColorObj = effectiveColors.find(
+        (c) => c.hex.toLowerCase() === selectedColor.toLowerCase()
+      );
+      if (!activeColorObj) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("colour", activeColorObj.name);
+      url.searchParams.set("view", activeGalleryView);
+      window.history.replaceState({}, "", url.toString());
+    }, [selectedColor, activeGalleryView, effectiveColors]);
+    const [selectedShape, setSelectedShape] = useState<string>(() => {
+      if (product.slug === "matte-rectangle-name-badge") return "rect";
+      if (product.slug === "metallic-gold-lapel-badge") return "contour";
+      if (product.slug === "clear-acrylic-conference-badge") return "square";
+      return "circle";
+    });
     const [selectedFabric, setSelectedFabric] = useState<string>("cotton-100");
     const [selectedSize, setSelectedSize] = useState<string>("L");
     const [selectedFinish, setSelectedFinish] = useState<string>("gloss");
@@ -327,10 +364,21 @@ export interface ProductDetailProps {
                 slug={effectivePhotoSlug}
                 selectedColor={selectedColor}
                 selectedImage={
-                  effectiveColors.find(
-                    (c) => c.hex.toLowerCase() === selectedColor.toLowerCase()
-                  )?.images?.[0]
+                  isBadge && hasRealColorPhotos
+                    ? `/products/badges/magnetic/${selectedShape}-front-800.webp`
+                    : effectiveColors.find(
+                        (c) => c.hex.toLowerCase() === selectedColor.toLowerCase()
+                      )?.images?.[0]
                 }
+                selectedImages={
+                  isBadge && hasRealColorPhotos
+                    ? [`/products/badges/magnetic/${selectedShape}-front-800.webp`]
+                    : effectiveColors.find(
+                        (c) => c.hex.toLowerCase() === selectedColor.toLowerCase()
+                      )?.images
+                }
+                initialView={initialView}
+                onViewChange={setActiveGalleryView}
                 productName={product.name}
                 isApparel={isApparel}
               />
@@ -338,6 +386,37 @@ export interface ProductDetailProps {
 
             {/* Right Column: Product Info & Purchase Controls (6 cols) */}
             <div className="lg:col-span-6 space-y-6">
+              {/* T-Shirt Style Switch (Polo | Round neck) */}
+              {(product.slug === "classic-crewneck-tshirt" || product.slug === "executive-pique-polo") && (() => {
+                const activeName =
+                  effectiveColors.find((c) => c.hex.toLowerCase() === selectedColor.toLowerCase())?.name || "";
+                const qs = activeName ? `?colour=${encodeURIComponent(activeName)}` : "";
+                return (
+                  <div className="inline-flex items-center border-2 border-ink bg-paper p-1 rounded-xs shadow-stamp-sm" role="group" aria-label="T-Shirt Style Switch">
+                    <Link
+                      href={`/product/executive-pique-polo${qs}`}
+                      className={`px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
+                        product.slug === "executive-pique-polo"
+                          ? "bg-violet text-white"
+                          : "text-ink/70 hover:text-ink"
+                      }`}
+                    >
+                      Polo
+                    </Link>
+                    <Link
+                      href={`/product/classic-crewneck-tshirt${qs}`}
+                      className={`px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
+                        product.slug === "classic-crewneck-tshirt"
+                          ? "bg-violet text-white"
+                          : "text-ink/70 hover:text-ink"
+                      }`}
+                    >
+                      Round neck
+                    </Link>
+                  </div>
+                );
+              })()}
+
               {/* Header info */}
               <div>
                 {/* Badges & Trust Chips */}

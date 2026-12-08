@@ -8,6 +8,7 @@ import { Drawer, DrawerContent, DrawerBody } from "../ui/drawer";
 import { useSearchDrawer } from "@/hooks/useSearchDrawer";
 import { ProductMockup } from "../mockup/ProductMockup";
 import { formatINR } from "@/lib/utils";
+import { isRealMerchPhoto } from "@/lib/merch-photos";
 
 interface SearchResultItem {
   id: string;
@@ -18,6 +19,8 @@ interface SearchResultItem {
   basePrice: number;
   categoryName: string;
   template: string;
+  image?: string;
+  matchedColor?: string;
 }
 
 const POPULAR_SEARCHES = [
@@ -233,7 +236,11 @@ export function SearchDrawer() {
                   {results.map((item, idx) => (
                     <Link
                       key={item.id}
-                      href={`/product/${item.slug}`}
+                      href={
+                        item.matchedColor
+                          ? `/product/${item.slug}?color=${encodeURIComponent(item.matchedColor)}`
+                          : `/product/${item.slug}`
+                      }
                       onClick={() => {
                         saveRecentSearch(item.name);
                         closeSearch();
@@ -245,11 +252,20 @@ export function SearchDrawer() {
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="h-12 w-12 p-1 bg-paper rounded-xs shrink-0 flex items-center justify-center">
-                          <ProductMockup
-                            template={item.template}
-                            className="max-h-full max-w-full"
-                          />
+                        <div className="h-12 w-10 p-1 bg-paper rounded-xs shrink-0 flex items-center justify-center overflow-hidden">
+                          {isRealMerchPhoto(item.image) ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="max-h-full max-w-full object-contain mix-blend-multiply"
+                            />
+                          ) : (
+                            <ProductMockup
+                              template={item.template}
+                              className="max-h-full max-w-full"
+                            />
+                          )}
                         </div>
                         <div>
                           <p

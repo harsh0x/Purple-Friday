@@ -6,9 +6,24 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { ProductMockup } from "../mockup/ProductMockup";
 import { CropCorners, RegistrationMark } from "../ui/decorative";
 import { formatINR } from "@/lib/utils";
+import { getMerchPhotoMeta, isRealMerchPhoto } from "@/lib/merch-photos";
 import { ProductCardData } from "./ProductCard";
 
-export function PosterCard({ product }: { product: ProductCardData }) {
+export function PosterCard({
+  product,
+  displayImage,
+  displayColor,
+}: {
+  product: ProductCardData;
+  displayImage?: string;
+  displayColor?: string;
+}) {
+  const activeImg = displayImage || product.colors?.[0]?.images?.[0];
+  const hasRealPhoto = isRealMerchPhoto(activeImg);
+  const photoMeta = getMerchPhotoMeta(activeImg);
+  const targetUrl = displayColor
+    ? `/product/${product.slug}?colour=${encodeURIComponent(displayColor)}`
+    : `/product/${product.slug}`;
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
@@ -60,23 +75,36 @@ export function PosterCard({ product }: { product: ProductCardData }) {
         </span>
       </div>
 
-      {/* Center SVG Mockup Stage */}
-      <Link href={`/product/${product.slug}`} className="block my-auto py-2">
-        <div className="h-44 sm:h-52 w-full flex items-center justify-center p-3 bg-paper-pure rounded-xs border border-ink/10 transition-transform duration-300 group-hover:scale-105">
-          <ProductMockup
-            slug={product.slug}
-            template={product.template}
-            color={product.color}
-            size="card"
-            className="max-h-full max-w-full drop-shadow-md"
-          />
+      {/* Center Image / Mockup Stage */}
+      <Link href={targetUrl} className="block my-auto py-2">
+        <div
+          className={`h-44 sm:h-52 w-full flex items-center justify-center p-3 rounded-xs border border-ink/10 transition-transform duration-300 group-hover:scale-105 ${!photoMeta || photoMeta.isNearWhite ? "bg-paper-pure" : ""}`}
+          style={photoMeta && !photoMeta.isNearWhite ? { backgroundColor: photoMeta.bgColor } : undefined}
+        >
+          {hasRealPhoto && activeImg ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={activeImg}
+              alt={product.name}
+              className={`max-h-full max-w-full object-contain ${photoMeta?.isNearWhite ? "mix-blend-multiply" : ""} drop-shadow-md`}
+              loading="lazy"
+            />
+          ) : (
+            <ProductMockup
+              slug={product.slug}
+              template={product.template}
+              color={product.color}
+              size="card"
+              className="max-h-full max-w-full drop-shadow-md"
+            />
+          )}
         </div>
       </Link>
 
       {/* Bottom Bold Editorial Name & Stamp Action Button */}
       <div className="space-y-3 pt-3 border-t border-ink/15">
         <div>
-          <Link href={`/product/${product.slug}`}>
+          <Link href={targetUrl}>
             <h3 className="heading-sub font-black text-ink tracking-tight line-clamp-1 group-hover:text-violet transition-colors">
               {product.shortName || product.name}
             </h3>

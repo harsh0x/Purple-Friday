@@ -32,6 +32,8 @@ export interface TransitionContext {
   isCustomer?: boolean;
   courier?: string;
   trackingNumber?: string;
+  trackingUrl?: string;
+  expectedDelivery?: string;
 }
 
 export interface TransitionResult {
@@ -213,6 +215,7 @@ export interface StoredOrderRecord {
   courier?: string | null;
   courierName?: string | null;
   trackingUrl?: string | null;
+  expectedDelivery?: string | null;
   couponCode?: string | null;
   paymentReference?: string | null;
   razorpayOrderId?: string | null;
@@ -262,6 +265,7 @@ export interface StoredOrderRecord {
     actor: string;
     actorRole: string;
     message: string;
+    visible?: boolean;
     metadata?: Record<string, unknown> | null;
     createdAt: string;
   }>;
@@ -452,6 +456,7 @@ export async function changeOrderStatus(
     actor: actorName ? `${actorName} (${actorEmail})` : actorEmail,
     actorRole,
     message: eventMessage,
+    visible: true,
     metadata: {
       fromStatus: from,
       toStatus: to,
@@ -494,29 +499,36 @@ export async function changeOrderStatus(
 
   if (to === "MOCKUP_SENT") {
     await createNotification({
+      audience: "CUSTOMER",
+      userId: order.userId || null,
       userOrRole: customerNotifTarget,
+      category: "order",
+      orderNumber: order.orderNumber,
       title: `Proof Ready: Order #${order.orderNumber}`,
       body: `Your custom merchandise mockup has been prepared. Please review and approve.`,
       link: `/proof/${order.approvalTokenHash || order.orderNumber}`,
     });
-  } else {
+  } else if (to !== "DISPATCHED" && to !== "DELIVERED" && to !== "CANCELLED") {
     const label = statusLabels[to] || to;
-    const trackingExtra =
-      to === "DISPATCHED" && (customContext?.trackingNumber || order.trackingNumber)
-        ? ` Tracking: ${customContext?.trackingNumber || order.trackingNumber}${customContext?.courier || order.courier ? ` (${customContext?.courier || order.courier})` : ""}.`
-        : "";
     const reasonExtra = reason ? ` Note: ${reason}` : "";
     await createNotification({
+      audience: "CUSTOMER",
+      userId: order.userId || null,
       userOrRole: customerNotifTarget,
+      category: "order",
+      orderNumber: order.orderNumber,
       title: `Order #${order.orderNumber}: ${label}`,
-      body: `Your order status is now ${label}.${trackingExtra}${reasonExtra}`,
+      body: `Your order status is now ${label}.${reasonExtra}`,
       link: `/account/orders/${order.orderNumber}`,
     });
   }
 
   if (to === "CUSTOMER_APPROVED") {
     await createNotification({
+      audience: "ADMIN",
       userOrRole: "role:ADMIN",
+      category: "admin",
+      orderNumber: order.orderNumber,
       title: `Proof Approved: Order #${order.orderNumber}`,
       body: `Customer approved the design proof. Order is ready for printing.`,
       link: `/admin/orders`,
@@ -529,7 +541,10 @@ export async function changeOrderStatus(
     } catch { }
   } else if (to === "REVISION_REQUESTED") {
     await createNotification({
+      audience: "ADMIN",
       userOrRole: "role:ADMIN",
+      category: "admin",
+      orderNumber: order.orderNumber,
       title: `Revision Requested: Order #${order.orderNumber}`,
       body: `Customer requested adjustments on the proof. Reason: ${reason || "Check comments"}.`,
       link: `/admin/orders`,
@@ -543,7 +558,10 @@ export async function changeOrderStatus(
     } catch { }
   } else if (to === "CANCELLED") {
     await createNotification({
+      audience: "ADMIN",
       userOrRole: "role:ADMIN",
+      category: "admin",
+      orderNumber: order.orderNumber,
       title: `Order Cancelled: #${order.orderNumber}`,
       body: `Order was cancelled by ${actorRole} (${actorEmail}). Reason: ${reason || "N/A"}.`,
       link: `/admin/orders`,
@@ -551,8 +569,10 @@ export async function changeOrderStatus(
     if (customerEmail) {
       try {
         await notify("cancelled_or_refunded", customerEmail, {
+          userId: order.userId || undefined,
           orderNumber: order.orderNumber,
           reason: reason || "Order cancelled.",
+          link: `/account/orders/${order.orderNumber}`,
         });
       } catch { }
     }
@@ -565,15 +585,22 @@ export async function changeOrderStatus(
       });
     } catch { }
   } else if (to === "DISPATCHED") {
-    const courier = customContext?.courier || order.courier || "Delhivery";
+    const courier = customContext?.courier || order.courier || order.courierName || "Delhivery";
     const trackingNumber = customContext?.trackingNumber || order.trackingNumber || "DEL12345678IN";
+    const trackingUrl =
+      customContext?.trackingUrl ||
+      order.trackingUrl ||
+      (trackingNumber ? `https://track.delhivery.com/p/${trackingNumber}` : undefined);
     if (customerEmail) {
       try {
         await notify("shipped", customerEmail, {
+          userId: order.userId || undefined,
           orderNumber: order.orderNumber,
           courier,
           trackingNumber,
-          trackingUrl: trackingNumber ? `https://track.delhivery.com/p/${trackingNumber}` : undefined,
+          trackingUrl,
+          expectedDelivery: customContext?.expectedDelivery || order.expectedDelivery || undefined,
+          link: `/account/orders/${order.orderNumber}`,
         });
       } catch { }
     }
@@ -581,7 +608,9 @@ export async function changeOrderStatus(
     if (customerEmail) {
       try {
         await notify("delivered", customerEmail, {
+          userId: order.userId || undefined,
           orderNumber: order.orderNumber,
+          link: `/account/orders/${order.orderNumber}`,
         });
       } catch { }
     }
@@ -606,6 +635,10 @@ export async function changeOrderStatus(
     // Non-blocking statistics update
   }
 
+  const nextCourier = customContext?.courier || order.courierName || order.courier || null;
+  const nextTrackingUrl = customContext?.trackingUrl || order.trackingUrl || null;
+  const nextExpectedDelivery = customContext?.expectedDelivery || order.expectedDelivery || null;
+
   // 9. Persist to Database if active
   try {
     if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
@@ -615,6 +648,9 @@ export async function changeOrderStatus(
           status: to,
           version: nextVersion,
           trackingNumber: customContext?.trackingNumber || order.trackingNumber || null,
+          courierName: nextCourier,
+          trackingUrl: nextTrackingUrl,
+          expectedDelivery: nextExpectedDelivery ? new Date(nextExpectedDelivery) : null,
           cancellationReason: newCancellationReason,
           cancelledBy: newCancelledBy,
           cancelledAt: newCancelledAt ? new Date(newCancelledAt) : null,
@@ -628,6 +664,7 @@ export async function changeOrderStatus(
               actor: orderEvent.actor,
               actorRole: orderEvent.actorRole,
               message: orderEvent.message,
+              visible: true,
               metadata: orderEvent.metadata as unknown as Prisma.InputJsonValue,
               createdAt: now,
             },
@@ -643,8 +680,11 @@ export async function changeOrderStatus(
   const updatedOrder: StoredOrderRecord = {
     ...order,
     status: to,
-    courier: customContext?.courier || order.courier,
+    courier: nextCourier,
+    courierName: nextCourier,
     trackingNumber: customContext?.trackingNumber || order.trackingNumber,
+    trackingUrl: nextTrackingUrl,
+    expectedDelivery: nextExpectedDelivery,
     version: nextVersion,
     cancellationReason: newCancellationReason,
     cancelledBy: newCancelledBy,
@@ -656,6 +696,124 @@ export async function changeOrderStatus(
     events: [orderEvent, ...(order.events || [])],
   };
 
+  ORDER_STORE.set(order.id, updatedOrder);
+  ORDER_STORE.set(order.orderNumber, updatedOrder);
+
+  return { success: true, order: updatedOrder, eventId };
+}
+
+/**
+ * Adds a customer-visible tracking update note without changing status.
+ */
+export async function addTrackingUpdate(
+  orderId: string,
+  message: string,
+  actorArg?: OrderActor | string,
+  expectedVersion?: number
+): Promise<{ success: boolean; order: StoredOrderRecord; eventId: string }> {
+  const order = await getOrderByIdOrNumber(orderId);
+  if (!order) {
+    throw new Error(`Order "${orderId}" not found.`);
+  }
+  if (expectedVersion !== undefined && order.version !== expectedVersion) {
+    throw new Error("Someone else changed this order, refresh.");
+  }
+  const cleanMsg = message.trim().slice(0, 500);
+  if (!cleanMsg) {
+    throw new Error("Tracking update message is required.");
+  }
+
+  const actorEmail =
+    typeof actorArg === "string" ? actorArg : actorArg?.email || "admin@purplefriday.in";
+  const actorName =
+    typeof actorArg === "object" && actorArg !== null ? actorArg.name : undefined;
+  const actorRole =
+    typeof actorArg === "object" && actorArg !== null ? (actorArg.role || "ADMIN").toUpperCase() : "ADMIN";
+
+  const now = new Date();
+  const nextVersion = order.version + 1;
+  const eventId = `evt_${now.getTime()}_${crypto.randomBytes(3).toString("hex")}`;
+  const orderEvent = {
+    id: eventId,
+    type: "TRACKING_UPDATE",
+    status: order.status,
+    actor: actorName ? `${actorName} (${actorEmail})` : actorEmail,
+    actorRole,
+    message: cleanMsg,
+    visible: true,
+    metadata: { version: nextVersion },
+    createdAt: now.toISOString(),
+  };
+
+  await writeAudit({
+    actor: actorEmail,
+    actorRole,
+    action: "order.tracking_update",
+    entityType: "ORDER",
+    entityId: order.orderNumber,
+    before: { version: order.version },
+    after: { version: nextVersion, message: cleanMsg },
+  });
+
+  const orderAddr = (order.address || {}) as Record<string, string>;
+  const customerEmail = (order.customerEmail || orderAddr.email || "").toLowerCase().trim();
+  const customerNotifTarget = order.userId || customerEmail || "role:CUSTOMER";
+
+  if (customerEmail) {
+    try {
+      await notify("problem_report_update", customerEmail, {
+        userId: order.userId || undefined,
+        orderNumber: order.orderNumber,
+        statusNote: cleanMsg,
+        category: "order",
+        link: `/account/orders/${order.orderNumber}`,
+      });
+    } catch { }
+  } else {
+    await createNotification({
+      audience: "CUSTOMER",
+      userId: order.userId || null,
+      userOrRole: customerNotifTarget,
+      category: "order",
+      orderNumber: order.orderNumber,
+      title: `Tracking Update: Order #${order.orderNumber}`,
+      body: cleanMsg,
+      link: `/account/orders/${order.orderNumber}`,
+    });
+  }
+
+  try {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          version: nextVersion,
+          events: {
+            create: {
+              id: orderEvent.id,
+              type: orderEvent.type,
+              status: orderEvent.status,
+              actor: orderEvent.actor,
+              actorRole: orderEvent.actorRole,
+              message: orderEvent.message,
+              visible: true,
+              metadata: orderEvent.metadata as unknown as Prisma.InputJsonValue,
+              createdAt: now,
+            },
+          },
+        },
+      });
+    }
+  } catch {
+    // Memory fallback
+  }
+
+  const updatedOrder: StoredOrderRecord = {
+    ...order,
+    version: nextVersion,
+    updatedAt: now.toISOString(),
+    events: [orderEvent, ...(order.events || [])],
+  };
   ORDER_STORE.set(order.id, updatedOrder);
   ORDER_STORE.set(order.orderNumber, updatedOrder);
 

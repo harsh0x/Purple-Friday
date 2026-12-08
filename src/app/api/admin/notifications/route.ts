@@ -32,8 +32,12 @@ const PatchNotificationSchema = z
       "role:ADMIN",
     ];
 
-    const notifications = await getNotificationsForUserOrRole(identifiers, after);
-    const allNotifications = await getNotificationsForUserOrRole(identifiers);
+    const notifications = await getNotificationsForUserOrRole(identifiers, after, {
+      audience: "ADMIN",
+    });
+    const allNotifications = await getNotificationsForUserOrRole(identifiers, null, {
+      audience: "ADMIN",
+    });
     const unreadCount = allNotifications.filter((n) => !n.readTime).length;
 
     return NextResponse.json({ notifications, unreadCount });

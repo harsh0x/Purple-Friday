@@ -90,6 +90,7 @@ model User {
   reviews           Review[]
   couponRedemptions CouponRedemption[]
   auditLogs         AuditLog[]
+  customerEvents    CustomerEvent[]
 
   @@index([email])
   @@index([role])
@@ -246,6 +247,9 @@ model Order {
   address                Json
   gstin                  String?
   trackingNumber         String?
+  courierName            String?
+  trackingUrl            String?
+  expectedDelivery       DateTime?
   notes                  String?
   version                Int          @default(1)
   assignedDesignerId     String?
@@ -318,6 +322,7 @@ model OrderEvent {
   actor     String
   actorRole String
   message   String
+  visible   Boolean  @default(true)
   metadata  Json?
   createdAt DateTime @default(now())
 
@@ -680,18 +685,57 @@ model AuditLog {
 }
 
 model Notification {
-  id         String    @id @default(uuid())
-  userOrRole String    // "role:SUPER_ADMIN", "role:GRAPHIC_DESIGNER", or specific user UUID
-  title      String
-  body       String
-  link       String?
-  readTime   DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id          String    @id @default(uuid())
+  audience    String    @default("ADMIN") // "ADMIN" | "CUSTOMER"
+  userId      String?
+  userOrRole  String    // "role:SUPER_ADMIN", "role:GRAPHIC_DESIGNER", or specific user UUID
+  category    String?   // "order" | "message" | "security" | "admin"
+  orderNumber String?
+  title       String
+  body        String
+  link        String?
+  readTime    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
+  @@index([audience, userId])
+  @@index([audience])
+  @@index([userId])
   @@index([userOrRole])
   @@index([readTime])
   @@index([createdAt])
+}
+
+model CustomerEvent {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  message   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([type])
+}
+
+model MessageLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  orderId     String?
+  orderNumber String?
+  adminId     String
+  template    String
+  subject     String?
+  body        String
+  channels    String[]
+  status      String   @default("SENT")
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([orderId, createdAt])
+  @@index([orderNumber])
 }
 
 model AppSetting {

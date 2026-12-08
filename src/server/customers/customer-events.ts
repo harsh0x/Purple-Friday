@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import { Prisma } from "@prisma/client";
+import prisma from "@/lib/prisma";
 import { notify } from "../notifications/notify";
 import { notifyAdmin } from "../notifications/admin-dispatcher";
 
@@ -54,6 +56,23 @@ export async function recordCustomerEvent(params: {
   CUSTOMER_EVENTS.unshift(record);
   if (CUSTOMER_EVENTS.length > 1000) {
     CUSTOMER_EVENTS.pop();
+  }
+
+  try {
+    if (params.userId && process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("dummy")) {
+      await prisma.customerEvent.create({
+        data: {
+          id,
+          userId: params.userId,
+          type: params.type,
+          message: params.summary,
+          metadata: (params.metadata || {}) as unknown as Prisma.InputJsonValue,
+          createdAt: new Date(now),
+        },
+      });
+    }
+  } catch {
+    // Memory fallback
   }
 
   // Trigger real-time admin in-app notification via notify()

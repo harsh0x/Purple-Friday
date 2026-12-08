@@ -87,6 +87,17 @@ export default function AdminOrderDetailPage({
   const [newNote, setNewNote] = useState("");
   const [addingNote, setAddingNote] = useState(false);
 
+  // Shipment fields for DISPATCHED transition
+  const [shipCourier, setShipCourier] = useState("Delhivery");
+  const [shipTrackingNumber, setShipTrackingNumber] = useState("");
+  const [shipTrackingUrl, setShipTrackingUrl] = useState("");
+  const [shipExpectedDelivery, setShipExpectedDelivery] = useState("");
+
+  // Customer-visible Tracking Update modal/inline state
+  const [trackingModalOpen, setTrackingModalOpen] = useState(false);
+  const [trackingUpdateText, setTrackingUpdateText] = useState("");
+  const [addingTrackingUpdate, setAddingTrackingUpdate] = useState(false);
+
   const fetchOrderDetail = useCallback(async () => {
     try {
       setLoading(true);
@@ -178,6 +189,10 @@ export default function AdminOrderDetailPage({
   const handleOpenTransitionModal = (target: OrderStatus) => {
     setSelectedTargetStatus(target);
     setTransitionReason("");
+    setShipCourier(order?.courierName || "Delhivery");
+    setShipTrackingNumber(order?.trackingNumber || "");
+    setShipTrackingUrl("");
+    setShipExpectedDelivery("");
     setTransitionModalOpen(true);
   };
 
@@ -185,6 +200,10 @@ export default function AdminOrderDetailPage({
     if (!selectedTargetStatus || !order) return;
     if (selectedTargetStatus === "CANCELLED" && !transitionReason.trim()) {
       toast.error("A detailed reason is required to cancel an order.");
+      return;
+    }
+    if (selectedTargetStatus === "DISPATCHED" && (!shipCourier.trim() || !shipTrackingNumber.trim())) {
+      toast.error("Courier name and tracking number / AWB are required to mark shipped.");
       return;
     }
 
@@ -197,6 +216,14 @@ export default function AdminOrderDetailPage({
           to: selectedTargetStatus,
           reason: transitionReason,
           expectedVersion: order.version,
+          ...(selectedTargetStatus === "DISPATCHED"
+            ? {
+                courier: shipCourier.trim(),
+                trackingNumber: shipTrackingNumber.trim(),
+                trackingUrl: shipTrackingUrl.trim() || undefined,
+                expectedDelivery: shipExpectedDelivery || undefined,
+              }
+            : {}),
         }),
       });
 
@@ -211,6 +238,34 @@ export default function AdminOrderDetailPage({
       toast.error(msg);
     } finally {
       setTransitioning(false);
+    }
+  };
+
+  const handleAddTrackingUpdate = async () => {
+    if (!order || !trackingUpdateText.trim()) {
+      toast.error("Please enter a tracking update message.");
+      return;
+    }
+    setAddingTrackingUpdate(true);
+    try {
+      const res = await fetch(`/api/admin/orders/${order.orderNumber}/tracking-update`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: trackingUpdateText.trim(),
+          expectedVersion: order.version,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to add tracking update");
+      toast.success("Tracking update added and sent to customer.");
+      setTrackingUpdateText("");
+      setTrackingModalOpen(false);
+      fetchOrderDetail();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to add tracking update");
+    } finally {
+      setAddingTrackingUpdate(false);
     }
   };
 
@@ -477,6 +532,15 @@ export default function AdminOrderDetailPage({
             ) : (
               <span className="text-xs text-zinc-400 italic">No next actions permitted</span>
             )}
+
+            <button
+              type="button"
+              onClick={() => setTrackingModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#6A2CFF]/40 bg-[#6A2CFF]/5 text-[#6A2CFF] hover:bg-[#6A2CFF]/10 transition-all"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Add tracking update</span>
+            </button>
           </div>
         </div>
 
@@ -1087,6 +1151,66 @@ export default function AdminOrderDetailPage({
                       className="w-full p-2.5 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none focus:ring-2 focus:ring-rose-500/40"
                     />
                   </div>
+                ) : selectedTargetStatus === "DISPATCHED" ? (
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
+                        Courier Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={shipCourier}
+                        onChange={(e) => setShipCourier(e.target.value)}
+                        placeholder="e.g. Delhivery, BlueDart"
+                        className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
+                        Tracking Number / AWB *
+                      </label>
+                      <input
+                        type="text"
+                        value={shipTrackingNumber}
+                        onChange={(e) => setShipTrackingNumber(e.target.value)}
+                        placeholder="e.g. DEL99887766IN"
+                        className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-mono text-zinc-500 block">
+                        Tracking Link (Optional)
+                      </label>
+                      <input
+                        type="url"
+                        value={shipTrackingUrl}
+                        onChange={(e) => setShipTrackingUrl(e.target.value)}
+                        placeholder="https://track.delhivery.com/p/..."
+                        className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-mono text-zinc-500 block">
+                        Expected Delivery Date (Optional)
+                      </label>
+                      <input
+                        type="date"
+                        value={shipExpectedDelivery}
+                        onChange={(e) => setShipExpectedDelivery(e.target.value)}
+                        className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-mono text-zinc-500 block">Note (Optional)</label>
+                      <input
+                        type="text"
+                        value={transitionReason}
+                        onChange={(e) => setTransitionReason(e.target.value)}
+                        placeholder="Dispatch note..."
+                        className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 ) : (
                   <div className="space-y-1">
                     <label className="text-xs font-mono text-zinc-500 block">Audit Note / Comment (Optional)</label>
@@ -1116,6 +1240,50 @@ export default function AdminOrderDetailPage({
                       }`}
                   >
                     {transitioning ? "Updating..." : "Confirm Transition"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL: ADD TRACKING UPDATE */}
+          {trackingModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <div className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
+                  <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
+                    Add Tracking Update
+                  </h3>
+                  <button onClick={() => setTrackingModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                  This note will appear on the customer&apos;s order timeline and send a notification without changing the order status.
+                </p>
+                <textarea
+                  value={trackingUpdateText}
+                  onChange={(e) => setTrackingUpdateText(e.target.value)}
+                  placeholder="e.g. Dispatched from Bengaluru hub; arriving tomorrow."
+                  rows={3}
+                  maxLength={500}
+                  className="w-full p-2.5 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                />
+                <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setTrackingModalOpen(false)}
+                    className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddTrackingUpdate}
+                    disabled={addingTrackingUpdate}
+                    className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#6A2CFF] hover:bg-[#5822db]"
+                  >
+                    {addingTrackingUpdate ? "Sending..." : "Save & Notify Customer"}
                   </button>
                 </div>
               </div>

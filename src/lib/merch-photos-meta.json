@@ -1,0 +1,472 @@
+{
+  "/products/hoodies/pullover/obsidian-black-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/obsidian-black-front-160.webp",
+    "gallery": "/products/hoodies/pullover/obsidian-black-front-800.webp"
+  },
+  "/products/hoodies/pullover/classic-white-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/classic-white-front-160.webp",
+    "gallery": "/products/hoodies/pullover/classic-white-front-800.webp"
+  },
+  "/products/hoodies/pullover/navy-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/navy-blue-front-160.webp",
+    "gallery": "/products/hoodies/pullover/navy-blue-front-800.webp"
+  },
+  "/products/hoodies/pullover/heather-grey-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/heather-grey-front-160.webp",
+    "gallery": "/products/hoodies/pullover/heather-grey-front-800.webp"
+  },
+  "/products/hoodies/pullover/burgundy-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/burgundy-front-160.webp",
+    "gallery": "/products/hoodies/pullover/burgundy-front-800.webp"
+  },
+  "/products/hoodies/pullover/crimson-red-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/crimson-red-front-160.webp",
+    "gallery": "/products/hoodies/pullover/crimson-red-front-800.webp"
+  },
+  "/products/hoodies/pullover/bright-orange-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/bright-orange-front-160.webp",
+    "gallery": "/products/hoodies/pullover/bright-orange-front-800.webp"
+  },
+  "/products/hoodies/pullover/bright-yellow-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/bright-yellow-front-160.webp",
+    "gallery": "/products/hoodies/pullover/bright-yellow-front-800.webp"
+  },
+  "/products/hoodies/pullover/deep-forest-green-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/deep-forest-green-front-160.webp",
+    "gallery": "/products/hoodies/pullover/deep-forest-green-front-800.webp"
+  },
+  "/products/hoodies/pullover/forest-green-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/forest-green-front-160.webp",
+    "gallery": "/products/hoodies/pullover/forest-green-front-800.webp"
+  },
+  "/products/hoodies/pullover/mint-green-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/mint-green-front-160.webp",
+    "gallery": "/products/hoodies/pullover/mint-green-front-800.webp"
+  },
+  "/products/hoodies/pullover/sky-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/sky-blue-front-160.webp",
+    "gallery": "/products/hoodies/pullover/sky-blue-front-800.webp"
+  },
+  "/products/hoodies/pullover/royal-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/royal-blue-front-160.webp",
+    "gallery": "/products/hoodies/pullover/royal-blue-front-800.webp"
+  },
+  "/products/hoodies/pullover/pastel-pink-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/hoodies/pullover/pastel-pink-front-160.webp",
+    "gallery": "/products/hoodies/pullover/pastel-pink-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/obsidian-black-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FFFFFF",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/obsidian-black-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/obsidian-black-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/classic-white-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FFFFFF",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/classic-white-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/classic-white-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/navy-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FDFDFD",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/navy-blue-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/navy-blue-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/light-gray-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FDFDFD",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/light-gray-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/light-gray-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/royal-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/royal-blue-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/royal-blue-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/sky-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FDFDFD",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/sky-blue-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/sky-blue-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/emerald-green-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/emerald-green-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/emerald-green-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/bright-yellow-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/bright-yellow-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/bright-yellow-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/bright-orange-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FCFCFC",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/bright-orange-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/bright-orange-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/crimson-red-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FFFFFF",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/crimson-red-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/crimson-red-front-800.webp"
+  },
+  "/products/caps/baseball-6panel/pastel-pink-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FFFFFF",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/caps/baseball-6panel/pastel-pink-front-160.webp",
+    "gallery": "/products/caps/baseball-6panel/pastel-pink-front-800.webp"
+  },
+  "/products/badges/magnetic/circle-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": false,
+    "thumb": "/products/badges/magnetic/circle-front-160.webp",
+    "gallery": "/products/badges/magnetic/circle-front-800.webp"
+  },
+  "/products/badges/magnetic/square-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": false,
+    "thumb": "/products/badges/magnetic/square-front-160.webp",
+    "gallery": "/products/badges/magnetic/square-front-800.webp"
+  },
+  "/products/badges/magnetic/rect-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": false,
+    "thumb": "/products/badges/magnetic/rect-front-160.webp",
+    "gallery": "/products/badges/magnetic/rect-front-800.webp"
+  },
+  "/products/badges/magnetic/contour-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": false,
+    "thumb": "/products/badges/magnetic/contour-front-160.webp",
+    "gallery": "/products/badges/magnetic/contour-front-800.webp"
+  },
+  "/products/tshirts/polo/black-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/black-front-160.webp",
+    "gallery": "/products/tshirts/polo/black-front-800.webp"
+  },
+  "/products/tshirts/polo/bright-green-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/bright-green-front-160.webp",
+    "gallery": "/products/tshirts/polo/bright-green-front-800.webp"
+  },
+  "/products/tshirts/polo/charcoal-grey-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/charcoal-grey-front-160.webp",
+    "gallery": "/products/tshirts/polo/charcoal-grey-front-800.webp"
+  },
+  "/products/tshirts/polo/forest-green-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/forest-green-front-160.webp",
+    "gallery": "/products/tshirts/polo/forest-green-front-800.webp"
+  },
+  "/products/tshirts/polo/maroon-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/maroon-front-160.webp",
+    "gallery": "/products/tshirts/polo/maroon-front-800.webp"
+  },
+  "/products/tshirts/polo/navy-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/navy-blue-front-160.webp",
+    "gallery": "/products/tshirts/polo/navy-blue-front-800.webp"
+  },
+  "/products/tshirts/polo/pink-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/pink-front-160.webp",
+    "gallery": "/products/tshirts/polo/pink-front-800.webp"
+  },
+  "/products/tshirts/polo/white-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FFFFFF",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/white-front-160.webp",
+    "gallery": "/products/tshirts/polo/white-front-800.webp"
+  },
+  "/products/tshirts/polo/yellow-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#FEFEFE",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/polo/yellow-front-160.webp",
+    "gallery": "/products/tshirts/polo/yellow-front-800.webp"
+  },
+  "/products/tshirts/round-neck/black-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#E3E1E2",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/black-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/black-front-800.webp"
+  },
+  "/products/tshirts/round-neck/brown-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#F3F0F3",
+    "isNearWhite": true,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/brown-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/brown-front-800.webp"
+  },
+  "/products/tshirts/round-neck/navy-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#EFECF0",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/navy-blue-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/navy-blue-front-800.webp"
+  },
+  "/products/tshirts/round-neck/orange-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#EFECEF",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/orange-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/orange-front-800.webp"
+  },
+  "/products/tshirts/round-neck/red-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#E5E3E3",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/red-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/red-front-800.webp"
+  },
+  "/products/tshirts/round-neck/royal-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#E7E5E5",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/royal-blue-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/royal-blue-front-800.webp"
+  },
+  "/products/tshirts/round-neck/sky-blue-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#EDEAED",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/sky-blue-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/sky-blue-front-800.webp"
+  },
+  "/products/tshirts/round-neck/white-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#DCDADB",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/white-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/white-front-800.webp"
+  },
+  "/products/tshirts/round-neck/yellow-front-800.webp": {
+    "width": 1254,
+    "height": 1254,
+    "bgColor": "#EEEBEE",
+    "isNearWhite": false,
+    "isLifestyle": false,
+    "hasPrintArea": true,
+    "thumb": "/products/tshirts/round-neck/yellow-front-160.webp",
+    "gallery": "/products/tshirts/round-neck/yellow-front-800.webp"
+  }
+}

@@ -4,6 +4,7 @@ import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/security/origin";
 import { verifyEmailOtp } from "@/server/otp/email-otp";
 import { activateUser, findUserByEmail } from "@/lib/auth-service";
+import { attachGuestOrdersToUser } from "@/lib/orders";
 import { notify } from "@/server/notifications/notify";
 import { recordCustomerEvent } from "@/server/customers/customer-events";
 
@@ -65,6 +66,9 @@ export async function POST(req: NextRequest) {
 
     // Activate the user
     await activateUser(normEmail);
+
+    // Attach any earlier guest orders placed with this verified email
+    await attachGuestOrdersToUser(user.id, normEmail);
 
     // Welcome email (after verification)
     await notify("welcome", normEmail, { name: user.name });

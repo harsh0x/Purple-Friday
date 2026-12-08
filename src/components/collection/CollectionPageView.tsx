@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as Tabs from "@radix-ui/react-tabs";
 import * as Slider from "@radix-ui/react-slider";
@@ -13,8 +13,10 @@ import {
   ChevronDown,
   Layers,
 } from "lucide-react";
+import Link from "next/link";
 import { ProductCard, ProductCardData } from "@/components/product/ProductCard";
 import { formatINR } from "@/lib/utils";
+import { getMerchPhotoMeta } from "@/lib/merch-photos";
 
 interface CollectionPageViewProps {
   title: string;
@@ -277,6 +279,28 @@ const clearAllFilters = () => {
 };
 
 // Reusable Filter Sidebar Content
+const showCollectionControls = initialProducts.length > 4;
+
+const availableColorOptions = useMemo(() => {
+  const countsMap = new Map<string, number>();
+  for (const col of COLOR_OPTIONS) {
+    if (col.value === "all") {
+      countsMap.set("all", initialProducts.length);
+      continue;
+    }
+    const matching = initialProducts.filter((p) =>
+      (p.colors || []).some((c) =>
+        c.name.toLowerCase().includes(col.value.toLowerCase())
+      )
+    ).length;
+    if (matching > 0) countsMap.set(col.value, matching);
+  }
+  return COLOR_OPTIONS.filter((col) => countsMap.has(col.value)).map((col) => ({
+    ...col,
+    count: countsMap.get(col.value) || 0,
+  }));
+}, [initialProducts]);
+
 const FilterContent = (
   <div className="space-y-7">
     <div className="flex items-center justify-between pb-3 border-b-2 border-pf-ink/10">
@@ -356,7 +380,7 @@ const FilterContent = (
         Colorway Tone
       </span>
       <div className="flex flex-wrap gap-2">
-        {COLOR_OPTIONS.map((col) => {
+        {availableColorOptions.map((col) => {
           const isSelected = color === col.value;
           return (
             <button
@@ -374,6 +398,7 @@ const FilterContent = (
                 />
               )}
               <span>{col.label}</span>
+              <span className="opacity-60 text-[10px]">({col.count})</span>
             </button>
           );
         })}
@@ -421,6 +446,7 @@ return (
     </div>
 
     {/* 2. Radix Tabs Bar for Audience & T-Shirt Style */}
+    {showCollectionControls && (
     <div className="border-b-2 border-pf-ink bg-pf-paper sticky top-16 z-20 shadow-sm backdrop-blur-md bg-pf-paper/95">
       <div className="mx-auto max-w-7xl px-4 md:px-8 flex flex-wrap items-center justify-between gap-3">
         {categorySlug === "t-shirts" && (
@@ -522,17 +548,20 @@ return (
         </Tabs.Root>
       </div>
     </div>
+    )}
 
     {/* 3. Main Workspace: Sidebar Filters + Products Grid */}
     <div className="mx-auto max-w-7xl px-4 md:px-8 pt-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Desktop Filter Sidebar (3 cols) */}
-        <aside className="hidden lg:block lg:col-span-3 border-2 border-pf-ink bg-white p-6 shadow-[4px_4px_0_0_#15101F] sticky top-36">
-          {FilterContent}
-        </aside>
+        {showCollectionControls && (
+          <aside className="hidden lg:block lg:col-span-3 border-2 border-pf-ink bg-white p-6 shadow-[4px_4px_0_0_#15101F] sticky top-36">
+            {FilterContent}
+          </aside>
+        )}
 
-        {/* Product Grid Area (9 cols) */}
-        <main className="lg:col-span-9">
+        {/* Product Grid Area */}
+        <main className={showCollectionControls ? "lg:col-span-9" : "lg:col-span-12"}>
           {products.length === 0 ? (
             /* Empty State */
             <div className="border-2 border-dashed border-pf-ink/30 bg-white p-12 text-center shadow-[4px_4px_0_0_#15101F]">
@@ -551,6 +580,79 @@ return (
               >
                 Clear All Filters
               </button>
+            </div>
+          ) : categorySlug === "t-shirts" && products.length <= 2 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {products.map((product) => {
+                const firstColor = product.colors?.[0];
+                const frontPhoto = firstColor?.images?.[0] || "";
+                const meta = getMerchPhotoMeta(frontPhoto);
+                const colorCount = product.colors?.length || 0;
+                const displayName = product.template === "polo" ? "Polo T-Shirt" : "Round Neck T-Shirt";
+                return (
+                  <Link
+                    key={product.id}
+                    href={`/product/${product.slug}`}
+                    className="group relative flex flex-col justify-between h-full border border-pf-ink bg-pf-paper bg-halftone p-6 shadow-[4px_4px_0_0_#15101F] hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#6A2CFF] transition-all"
+                  >
+                    <div>
+                      <div
+                        className={`aspect-[4/5] w-full flex items-center justify-center p-5 rounded-xs mb-5 overflow-hidden border border-pf-ink/15 ${!meta || meta.isNearWhite ? "bg-pf-paper-pure" : ""}`}
+                        style={meta && !meta.isNearWhite ? { backgroundColor: meta.bgColor } : undefined}
+                      >
+                        {frontPhoto && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={frontPhoto}
+                            alt={product.name}
+                            className={`max-h-full max-w-full object-contain ${meta?.isNearWhite ? "mix-blend-multiply" : ""} transition-transform duration-300 group-hover:scale-105`}
+                          />
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-pf-ink bg-white px-2.5 py-0.5 border border-pf-ink/20">
+                          Min. {product.minQty} pcs
+                        </span>
+                        <span className="font-mono text-xs font-bold text-pf-ink/70">
+                          {colorCount} colours
+                        </span>
+                      </div>
+
+                      <h2 className="font-display text-2xl font-black text-pf-ink group-hover:text-pf-violet transition-colors">
+                        {displayName}
+                      </h2>
+                      <p className="mt-1 text-xs font-sans text-pf-ink/70 line-clamp-2">
+                        {product.name}
+                      </p>
+
+                      {product.colors && product.colors.length > 0 && (
+                        <div className="mt-4 flex items-center gap-2">
+                          {product.colors.slice(0, 6).map((c) => (
+                            <span
+                              key={c.name}
+                              title={c.name}
+                              className="w-5 h-5 rounded-full border border-pf-ink/30"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-pf-ink/15 flex items-center justify-between gap-3">
+                      <div className="font-mono">
+                        <span className="text-base font-bold text-pf-ink">
+                          From {formatINR(product.basePrice)} per pc
+                        </span>
+                      </div>
+                      <span className="px-4 py-2 bg-pf-violet text-white font-mono text-xs font-bold uppercase tracking-wider border border-pf-ink shadow-[2px_2px_0_0_#15101F] group-hover:bg-pf-ink transition-colors">
+                        Choose colours
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           ) : (
             <div>

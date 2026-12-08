@@ -3,6 +3,9 @@ import { z } from "zod";
 import { getOrderByNumberAsync } from "@/lib/orders";
 import { ORDER_STORE } from "@/server/orders/state-machine";
 import { maskCustomerName, maskPhoneNumber, maskEmail } from "@/lib/security/privacy";
+import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
+
+export const dynamic = "force-dynamic";
 
 const trackOrderSchema = z.object({
   orderNumber: z.string().min(3),
@@ -11,6 +14,14 @@ const trackOrderSchema = z.object({
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now();
+
+  const rl = await checkRateLimit(getClientKey(req, "track_order"), 20, 60000);
+  if (!rl.success) {
+    return NextResponse.json(
+      { success: false, error: "Too many tracking requests. Please wait a minute." },
+      { status: 429 }
+    );
+  }
 
   try {
     const body = await req.json();
@@ -78,9 +89,12 @@ export async function POST(req: NextRequest) {
           month: "short",
           year: "numeric",
         }),
-        courier: stateRecord?.courier || stateRecord?.courierName || undefined,
+        courier: stateRecord?.courier || stateRecord?.courierName || order.courierName || undefined,
+        courierName: stateRecord?.courierName || stateRecord?.courier || order.courierName || undefined,
         trackingNumber: liveTracking,
-        events: liveEvents,
+        trackingUrl: stateRecord?.trackingUrl || order.trackingUrl || undefined,
+        expectedDelivery: stateRecord?.expectedDelivery || order.expectedDelivery || undefined,
+        events: liveEvents.length > 0 ? liveEvents : (order.events || []).filter((e) => e.visible !== false),
         customerName: maskCustomerName(order.customerName),
         customerPhone: maskPhoneNumber(order.customerPhone),
         customerEmail: maskEmail(order.customerEmail),

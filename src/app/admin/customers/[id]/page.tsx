@@ -15,6 +15,10 @@ import {
   RefreshCw,
   ExternalLink,
   ShieldAlert,
+  Copy,
+  CheckCircle2,
+  Clock,
+  MessageCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageTransition } from "@/components/admin/PageTransition";
@@ -35,6 +39,24 @@ export default function AdminCustomerDetailPage({
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<StoredOrderRecord[]>([]);
   const [reviews, setReviews] = useState<StoredReview[]>([]);
+  const [addresses, setAddresses] = useState<Array<{
+    id: string;
+    label: string;
+    name: string;
+    phone: string;
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    pin: string;
+    isDefault?: boolean;
+  }>>([]);
+  const [recentChanges, setRecentChanges] = useState<Array<{
+    id: string;
+    type: string;
+    summary: string;
+    createdAt: string;
+  }>>([]);
   const [privateNote, setPrivateNote] = useState<string>("");
   const [noteDraft, setNoteDraft] = useState<string>("");
   const [savingNote, setSavingNote] = useState(false);
@@ -49,6 +71,8 @@ export default function AdminCustomerDetailPage({
       setProfile(data.profile);
       setOrders(data.orders || []);
       setReviews(data.reviews || []);
+      setAddresses(data.addresses || []);
+      setRecentChanges(data.recentChanges || []);
       setPrivateNote(data.privateNote || "");
       setNoteDraft(data.privateNote || "");
     } catch (err: unknown) {
@@ -196,28 +220,83 @@ export default function AdminCustomerDetailPage({
               </h3>
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-[11px] font-mono text-[#8A829E] block uppercase">Email Address</span>
-                  <a
-                    href={`mailto:${profile.customerEmail}`}
-                    className="font-mono text-xs text-[#6A2CFF] hover:underline flex items-center gap-1.5 mt-0.5"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>{profile.customerEmail}</span>
-                  </a>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono text-[#8A829E] uppercase">Email Address</span>
+                    {profile.emailVerified && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">
+                        <CheckCircle2 className="w-3 h-3" /> Verified
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 mt-0.5">
+                    <a
+                      href={`mailto:${profile.customerEmail}`}
+                      className="font-mono text-xs text-[#6A2CFF] hover:underline flex items-center gap-1.5 truncate"
+                    >
+                      <Mail className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{profile.customerEmail}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(profile.customerEmail);
+                        toast.success("Email copied");
+                      }}
+                      title="Copy email"
+                      className="p-1 rounded hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {profile.customerPhone && (
                   <div>
-                    <span className="text-[11px] font-mono text-[#8A829E] block uppercase">Phone Number</span>
-                    <a
-                      href={`tel:${profile.customerPhone}`}
-                      className="font-mono text-xs text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 mt-0.5"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>{profile.customerPhone}</span>
-                    </a>
+                    <span className="text-[11px] font-mono text-[#8A829E] block uppercase">Phone / WhatsApp</span>
+                    <div className="flex items-center justify-between gap-2 mt-0.5">
+                      <a
+                        href={`tel:${profile.customerPhone}`}
+                        className="font-mono text-xs text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5"
+                      >
+                        <Phone className="w-3.5 h-3.5 shrink-0" />
+                        <span>{profile.customerPhone}</span>
+                      </a>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(profile.customerPhone);
+                            toast.success("Phone copied");
+                          }}
+                          title="Copy phone"
+                          className="p-1 rounded hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-500"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        <a
+                          href={`https://wa.me/${profile.customerPhone.replace(/\D/g, "").length === 10 ? `91${profile.customerPhone.replace(/\D/g, "")}` : profile.customerPhone.replace(/\D/g, "")}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Open WhatsApp"
+                          className="p-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 )}
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100 dark:border-white/5 text-[11px] font-mono">
+                  <div>
+                    <span className="text-[#8A829E] block">Joined</span>
+                    <span className="text-zinc-800 dark:text-zinc-200">{profile.joinedAt ? formatIST(profile.joinedAt) : "—"}</span>
+                  </div>
+                  <div>
+                    <span className="text-[#8A829E] block">Last Login</span>
+                    <span className="text-zinc-800 dark:text-zinc-200">{profile.lastLogin ? formatIST(profile.lastLogin) : "—"}</span>
+                  </div>
+                </div>
 
                 {profile.companyName && (
                   <div>
@@ -243,6 +322,7 @@ export default function AdminCustomerDetailPage({
 
             {/* Admin-to-User Notification, Email & WhatsApp Outreach */}
             <AdminNotifyCustomerCard
+              customerId={profile.customerId}
               customerEmail={profile.customerEmail}
               customerName={profile.customerName}
               customerPhone={profile.customerPhone}
@@ -400,6 +480,56 @@ export default function AdminCustomerDetailPage({
                           {r.adminReply}
                         </div>
                       )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Saved Delivery Addresses */}
+            <div className="p-5 rounded-2xl bg-white dark:bg-white/5 border border-zinc-200 dark:border-white/10 shadow-sm space-y-3">
+              <h3 className="text-sm font-bold text-[#15101F] dark:text-[#F5F0E8] flex items-center gap-1.5 pb-2 border-b border-zinc-100 dark:border-white/5">
+                <MapPin className="w-4 h-4 text-[#6A2CFF]" />
+                <span>Saved Delivery Addresses ({addresses.length})</span>
+              </h3>
+              {addresses.length === 0 ? (
+                <p className="text-xs text-zinc-500">No saved addresses yet.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {addresses.map((a) => (
+                    <div key={a.id} className="p-3 rounded-xl border border-zinc-200 dark:border-white/10 text-xs space-y-1">
+                      <div className="flex items-center justify-between font-mono font-bold">
+                        <span>{a.label}</span>
+                        {a.isDefault && <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Default</span>}
+                      </div>
+                      <p className="font-medium text-zinc-800 dark:text-zinc-200">{a.name} ({a.phone})</p>
+                      <p className="text-zinc-600 dark:text-zinc-400">{a.line1}{a.line2 ? `, ${a.line2}` : ""}</p>
+                      <p className="text-zinc-600 dark:text-zinc-400">{a.city}, {a.state} - {a.pin}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Recent Changes (CustomerEvent) */}
+            <div className="p-5 rounded-2xl bg-white dark:bg-white/5 border border-zinc-200 dark:border-white/10 shadow-sm space-y-3">
+              <h3 className="text-sm font-bold text-[#15101F] dark:text-[#F5F0E8] flex items-center gap-1.5 pb-2 border-b border-zinc-100 dark:border-white/5">
+                <Clock className="w-4 h-4 text-[#6A2CFF]" />
+                <span>Recent Changes ({recentChanges.length})</span>
+              </h3>
+              {recentChanges.length === 0 ? (
+                <p className="text-xs text-zinc-500">No recent account events recorded.</p>
+              ) : (
+                <div className="space-y-2">
+                  {recentChanges.map((ev) => (
+                    <div key={ev.id} className="flex items-center justify-between gap-2 text-xs border-b border-zinc-100 dark:border-white/5 pb-2 last:border-b-0 last:pb-0">
+                      <div>
+                        <span className="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/10 mr-2">
+                          {ev.type.replace(/_/g, " ")}
+                        </span>
+                        <span className="text-zinc-800 dark:text-zinc-200">{ev.summary}</span>
+                      </div>
+                      <span className="font-mono text-[10px] text-zinc-400 shrink-0">{formatIST(ev.createdAt)}</span>
                     </div>
                   ))}
                 </div>

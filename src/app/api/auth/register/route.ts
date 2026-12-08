@@ -3,6 +3,7 @@ import { z } from "zod";
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
 import { validatePasswordStrength } from "@/lib/security/auth-policy";
 import { createUser, findUserByEmail } from "@/lib/auth-service";
+import { recordCustomerEvent } from "@/server/customers/customer-events";
 import { isSameOrigin } from "@/lib/security/origin";
 import { sendEmailOtp } from "@/server/otp/email-otp";
 
@@ -57,13 +58,20 @@ export async function POST(req: NextRequest) {
 
       if(!existing) {
         // Create user in inactive status until email OTP is verified
-        await createUser({
+        const created = await createUser({
           email: normEmail,
           name,
           phone,
           password,
           role: "CUSTOMER",
           active: false,
+        });
+        await recordCustomerEvent({
+          userId: created.id,
+          customerEmail: normEmail,
+          type: "registered",
+          summary: `Customer ${name} registered.`,
+          metadata: { name, phone },
         });
       }
 

@@ -56,10 +56,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   export default async function ProductPage({
     params,
     searchParams,
-  }: PageProps & { searchParams?: Promise<{ color?: string; variant?: string }> }) {
+  }: PageProps & { searchParams?: Promise<{ color?: string; colour?: string; variant?: string; view?: string }> }) {
     const resolved = await params;
     const resolvedSearch = searchParams ? await searchParams : {};
-    const initialColor = resolvedSearch?.color || resolvedSearch?.variant;
+    const initialColor = resolvedSearch?.colour || resolvedSearch?.color || resolvedSearch?.variant;
+    const initialView = resolvedSearch?.view === "back" ? "back" : "front";
     const slug = resolved?.slug;
     if (!slug) {
       notFound();
@@ -188,6 +189,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           product={product}
           relatedProducts={relatedProducts}
           initialColor={initialColor}
+          initialView={initialView}
         />
       </>
     );

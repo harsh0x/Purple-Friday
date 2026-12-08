@@ -19,7 +19,7 @@ export async function POST(
 
   try {
     const body = await req.json();
-    const { to, reason, expectedVersion, courier, trackingNumber } = body;
+    const { to, reason, expectedVersion, courier, trackingNumber, trackingUrl, expectedDelivery } = body;
 
     if (!to) {
       return NextResponse.json({ error: "Missing target status" }, { status: 400 });
@@ -37,7 +37,7 @@ export async function POST(
       actor,
       reason,
       expectedVersion,
-      { courier, trackingNumber }
+      { courier, trackingNumber, trackingUrl, expectedDelivery }
     );
     return NextResponse.json(result);
   } catch (err: unknown) {

@@ -22,53 +22,35 @@ export function FactoryTeamSection() {
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-violet" />
                   <span className="font-bold uppercase tracking-wider text-ink">
-                    Production Unit 01 • Heavy Textile & Metal Lab
+                    Purple Friday Atelier • Production &amp; Design Team
                   </span>
                 </div>
-                <span>400 GSM TEST RUN #884</span>
+                <span className="font-bold text-violet">IN-HOUSE CREW</span>
               </div>
 
-              {/* Graphic Factory Illustration / Showcase Frame */}
-              <div className="relative aspect-[16/10] bg-ink text-white overflow-hidden border border-ink/20 flex flex-col justify-between p-6">
-                {/* Technical blueprint overlay */}
-                <div
-                  className="absolute inset-0 opacity-15 pointer-events-none"
-                  style={{
-                    backgroundImage: `linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px)`,
-                    backgroundSize: "24px 24px",
-                  }}
+              {/* Real Team Photo Frame */}
+              <div className="relative aspect-[16/10] bg-paper-pure overflow-hidden border-2 border-ink">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/purple-friday-team.webp"
+                  alt="Purple Friday Atelier production, print, and design team"
+                  className="w-full h-full object-cover object-center"
+                  loading="lazy"
                 />
-
-                <div className="relative z-10 flex items-start justify-between">
-                  <span className="font-mono text-xs text-spot-lime uppercase tracking-widest border border-spot-lime/40 px-2 py-1">
-                    Direct-From-Floor
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent p-4 flex items-end justify-between text-white">
+                  <span className="font-mono text-[11px] uppercase tracking-wider bg-spot-lime text-ink font-bold px-2.5 py-0.5 border border-ink">
+                    Direct From Our Floor
                   </span>
-                  <Factory className="h-6 w-6 text-lilac opacity-80" />
-                </div>
-
-                <div className="relative z-10 space-y-2">
-                  <span className="font-mono text-xs text-lilac tracking-wider uppercase">
-                    No middlemen. No broker markups.
+                  <span className="font-mono text-[11px] text-white/90 hidden sm:inline">
+                    Print • Embroidery • Quality Control
                   </span>
-                  <h4 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                    Every seam, cut, and print proofed by master pressmen.
-                  </h4>
-                  <p className="text-xs sm:text-sm font-sans text-white/80 max-w-lg">
-                    We own our 8-color Tajima embroidery rigs and industrial direct-to-garment printers in Bengaluru and Tirupur. You deal straight with the craftspeople executing your order.
-                  </p>
-                </div>
-
-                {/* Calibration Footer Strip */}
-                <div className="relative z-10 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] font-mono text-white/60">
-                  <span>C • M • Y • K • SPOT VIOLET</span>
-                  <span>100% IN-HOUSE CALIBRATION</span>
                 </div>
               </div>
 
               {/* Caption */}
               <div className="mt-3 flex items-center justify-between text-xs font-mono text-ink/60">
-                <span>PRESS SPEC: ISO 12647-2 CERTIFIED COLOUR PROFILES</span>
-                <span>TOLERANCE: ±0.2MM</span>
+                <span>PURPLE FRIDAY STUDIO • BENGALURU &amp; TIRUPUR</span>
+                <span>100% IN-HOUSE</span>
               </div>
             </div>
           </div>
@@ -77,13 +59,13 @@ export function FactoryTeamSection() {
           <div className="lg:col-span-5 space-y-8">
             <div>
               <div className="inline-flex items-center gap-2 border border-ink/20 bg-spot-lime px-3 py-1 text-xs font-mono font-bold text-ink uppercase tracking-wider mb-4 shadow-[2px_2px_0_0_#15101F]">
-                The Workshop
+                Our Team &amp; Workshop
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-tight">
-                Built by makers, not drop-shippers.
+                Real makers behind every print.
               </h2>
               <p className="mt-4 text-base font-sans text-ink/75 leading-relaxed">
-                Most custom merchandise websites are drop-ship middlemen routing orders to unverified vendors. Purple Friday operates our own print lines, embroidery heads, and laser cutters.
+                Most custom merchandise websites are drop-ship middlemen routing orders to unverified vendors. Our Purple Friday team runs our own print lines, embroidery heads, and quality checks in-house.
               </p>
             </div>
 

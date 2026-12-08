@@ -218,3 +218,18 @@
 - Cleanly removed non-core Corporate Gifts items (flasks, pens, notebooks, keychains) from seeds, listings, and footers.
 - Updated Logo Preview 2x2 grid & scan sweep animation to 4 products ("Preview ready: 4 of 4 products").
 - Verification: Typecheck (0 errors), Lint (0 errors), Next.js build clean (104 routes), 38/38 Vitest suites (317 tests), and Playwright E2E passed.
+
+## Merch Real Photos Integration (Complete)
+- Processed 29 real photos (14 pullover hoodies, 11 6-panel caps, 4 magnetic badges) via `scripts/prepare-photos.mjs` into `-800.webp` and `-160.webp` with `src/lib/merch-photos-meta.json` (`isNearWhite: true`, `hasPrintArea: false` for badges).
+- Updated `catalogue-seed-data.ts`, `ProductCard.tsx`, `ProductGallery.tsx`, `ProductDetailView.tsx`, `CollectionPageView.tsx`, `MegaMenu.tsx`, `src/app/api/search/route.ts`, and `SearchDrawer.tsx`.
+- Verified `typecheck`, `lint` (0 warnings), `vitest` (38 files / 317 tests), `next build`, and Playwright (categories, URL restore, shape switch, search).
+
+## Order, Notification, Tracking & Customer Messaging Sync (Complete)
+- Audited flow in `docs/ORDER-FLOW.md`; scoped `Notification` by `audience` (`ADMIN` | `CUSTOMER`), `userId`, `category`, `orderNumber` with backfill migration and blocked admin storefront login (`"Use the admin login"`).
+- Added `attachGuestOrdersToUser`, `force-dynamic` on `/account`, `/track-order`, and account/order APIs, plus 20s visibility-aware polling.
+- Extended `Order` & `OrderEvent` (`courierName`, `trackingUrl`, `expectedDelivery`, `visible`, `addTrackingUpdate`), unified 5-step `OrderTrackingStepper`, synced `CustomerEvent` + `MessageLog` to Admin Customers/Orders, and added `AdminNotifyCustomerCard` template/channel/WhatsApp outreach.
+
+## T-Shirts Real Photos & Two-Option Storefront (Complete)
+- Processed 18 T-shirt photos (9 Polo, 9 Round Neck, all 1254x1254 front) via `scripts/prepare-photos.mjs` into `-front-{800,160}.webp` and `src/lib/merch-photos-meta.json`.
+- Archived 6 extra T-shirt products (`heavyweight-oversized-tee`, `sports-performance-tee`, `premium-organic-cotton-tee`, `contrast-tipped-polo`, `drifit-team-polo`, `heavyweight-uniform-polo`) in `catalogue-seed-data.ts` (`ALL_PRODUCTS` & `product-service.ts`), leaving `classic-crewneck-tshirt` & `executive-pique-polo`.
+- Added 2-option `/category/t-shirts` layout, `MegaMenu` 2-option links, `Polo | Round neck` style switch with `?colour=`/`?view=` restore, single-view toggle hiding, and badge-indexed colour search; verified `typecheck`, `lint`, `vitest` (305/305), `build`, and Playwright.

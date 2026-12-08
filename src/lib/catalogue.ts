@@ -42,7 +42,7 @@ export interface CatalogueProduct {
 }
 
 // Single source of truth export sourced from seed data for static typings
-export const ALL_PRODUCTS: CatalogueProduct[] = CATALOGUE_SEED_PRODUCTS.map((p) => ({
+export const ALL_PRODUCTS: CatalogueProduct[] = CATALOGUE_SEED_PRODUCTS.filter((p) => !p.archived).map((p) => ({
   id: p.id,
   slug: p.slug,
   name: p.name,
@@ -183,7 +183,7 @@ export const getCachedProducts = unstable_cache(
     const products = await getStorefrontProducts(categorySlug);
     return products.map(toCatalogueProduct);
   },
-  ["products-cache-key"],
+  ["products-cache-key-v2"],
   { tags: ["catalogue", "products"], revalidate: 3600 }
 );
 
@@ -269,10 +269,10 @@ const HERO_OFFERING_CATEGORIES = [
 ];
 
 const HERO_PHOTOS: Record<string, string> = {
-  "round-gloss-badge-58mm": "/products/round-gloss-badge-58mm/hero-badge.webp",
-  "executive-pique-polo": "/products/tshirts/polo/black.webp",
-  "structured-cotton-twill-cap": "/products/structured-cotton-twill-cap/hero-caps.webp",
-  "classic-pullover-hoodie": "/products/classic-pullover-hoodie/hero-hoodies.webp",
+  "round-gloss-badge-58mm": "/products/badges/magnetic/circle-front-800.webp",
+  "executive-pique-polo": "/products/tshirts/polo/navy-blue-front-800.webp",
+  "structured-cotton-twill-cap": "/products/caps/baseball-6panel/royal-blue-front-800.webp",
+  "classic-pullover-hoodie": "/products/hoodies/pullover/burgundy-front-800.webp",
 };
 
 /**

@@ -8,6 +8,8 @@ import {
 } from "@/server/customers/account-service";
 import { isSameOrigin } from "@/lib/security/origin";
 
+export const dynamic = "force-dynamic";
+
 const addressSchema = z.object({
   label: z.enum(["Home", "Office", "Other"]),
   name: z.string().min(2, "Contact name is required."),

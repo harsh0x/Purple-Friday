@@ -3,7 +3,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { ORDER_STORE, normalizeOrderStatus } from "@/server/orders/state-machine";
-import { StoredOrder } from "@/lib/orders";
+import { StoredOrder, attachGuestOrdersToUser } from "@/lib/orders";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -12,8 +14,17 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const userRole = (session.user as { role?: string }).role;
+  if (userRole && userRole !== "CUSTOMER") {
+    return NextResponse.json({ success: true, orders: [] });
+  }
+
   const userId = (session.user as { id?: string }).id;
   const userEmail = session.user.email?.toLowerCase().trim();
+
+  if (userId && userEmail) {
+    await attachGuestOrdersToUser(userId, userEmail);
+  }
 
   const ordersMap = new Map<string, StoredOrder>();
 
@@ -28,6 +39,10 @@ export async function GET() {
         include: {
           items: {
             include: { product: true },
+          },
+          events: {
+            where: { visible: true },
+            orderBy: { createdAt: "desc" },
           },
         },
         orderBy: { createdAt: "desc" },
@@ -73,8 +88,22 @@ export async function GET() {
             paymentMethod: o.paymentMethod,
             paymentStatus: o.paymentStatus || "PAID",
             trackingNumber: o.trackingNumber || undefined,
+            courier: o.courierName || undefined,
+            courierName: o.courierName || undefined,
+            trackingUrl: o.trackingUrl || undefined,
+            expectedDelivery: o.expectedDelivery ? o.expectedDelivery.toISOString() : undefined,
             createdAt: o.createdAt.toISOString(),
             updatedAt: o.updatedAt.toISOString(),
+            events: (o.events || []).map((ev) => ({
+              id: ev.id,
+              type: ev.type,
+              status: ev.status,
+              actor: ev.actor,
+              actorRole: ev.actorRole,
+              message: ev.message,
+              visible: ev.visible,
+              createdAt: ev.createdAt.toISOString(),
+            })),
           };
           ordersMap.set(o.orderNumber, mappedOrder);
         }
@@ -126,8 +155,13 @@ export async function GET() {
           paymentMethod: o.paymentMethod,
           paymentStatus: o.paymentStatus,
           trackingNumber: (o.trackingNumber as string | null) || undefined,
+          courier: (o.courierName as string | null) || (o.courier as string | null) || undefined,
+          courierName: (o.courierName as string | null) || (o.courier as string | null) || undefined,
+          trackingUrl: (o.trackingUrl as string | null) || undefined,
+          expectedDelivery: (o.expectedDelivery as string | null) || undefined,
           createdAt: o.createdAt,
           updatedAt: o.updatedAt,
+          events: (o.events || []).filter((ev) => ev.visible !== false),
         };
         ordersMap.set(o.orderNumber, mappedOrder);
       }

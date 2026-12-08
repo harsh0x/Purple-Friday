@@ -51,7 +51,7 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
 
     it("verifies storefront only displays active, non-archived products", async () => {
       const storefrontItems = await getStorefrontProducts();
-      expect(storefrontItems.length).toBe(20);
+      expect(storefrontItems.length).toBe(14);
       for (const item of storefrontItems) {
         expect(item.active).toBe(true);
         expect(item.status).toBe("ACTIVE");

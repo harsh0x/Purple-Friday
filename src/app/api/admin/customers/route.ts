@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin/admin-session";
-import { ORDER_STORE } from "@/server/orders/state-machine";
-import { computeCustomerProfiles, exportCustomersCsv } from "@/server/customers/customer-service";
+import { getAllCustomerProfiles, exportCustomersCsv } from "@/server/customers/customer-service";
 import { CUSTOMER_EVENTS } from "@/server/customers/customer-events";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const session = await getAdminSession();
@@ -14,8 +15,7 @@ export async function GET(req: NextRequest) {
   const query = searchParams.get("q")?.toLowerCase();
   const isExport = searchParams.get("export") === "csv";
 
-  const orders = Array.from(new Set(ORDER_STORE.values()));
-  let profiles = computeCustomerProfiles(orders);
+  let profiles = await getAllCustomerProfiles();
 
   if (query) {
     profiles = profiles.filter(

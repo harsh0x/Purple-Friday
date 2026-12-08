@@ -1,7 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
-import { verifyUserCredentials, getUserTokenVersion } from "./auth-service";
+import { verifyUserCredentials, getUserTokenVersion, findUserByEmail } from "./auth-service";
 
 interface ExtendedUser {
   id: string;
@@ -31,7 +31,15 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Please enter both email and password.");
         }
 
+        const existing = await findUserByEmail(credentials.email);
+        if (existing && existing.role && existing.role !== "CUSTOMER") {
+          throw new Error("Use the admin login");
+        }
+
         const user = await verifyUserCredentials(credentials.email, credentials.password);
+        if (user.role && user.role !== "CUSTOMER") {
+          throw new Error("Use the admin login");
+        }
         return {
           id: user.id,
           email: user.email,

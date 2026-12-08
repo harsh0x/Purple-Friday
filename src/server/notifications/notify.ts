@@ -132,13 +132,44 @@ async function executeDelivery(
   const now = new Date().toISOString();
   const masked = maskRecipient(recipient);
 
-  // 1. In-App Notification (Always stored)
-  if (recipient.includes("@") || recipient.startsWith("usr_") || recipient.startsWith("role:")) {
+  // 1. In-App Notification (Always stored, strictly scoped by audience & userId)
+  const isAdminAlert =
+    event === "admin_alert" ||
+    event === "admin_customer_event" ||
+    recipient.startsWith("role:ADMIN") ||
+    recipient.startsWith("role:SUPER_ADMIN") ||
+    recipient.startsWith("role:STAFF") ||
+    recipient.startsWith("role:GRAPHIC_DESIGNER") ||
+    recipient.startsWith("role:OPS_MANAGER");
+  const audience = isAdminAlert ? "ADMIN" : "CUSTOMER";
+  const resolvedUserId =
+    typeof data.userId === "string" && data.userId
+      ? data.userId
+      : !recipient.startsWith("role:") && !recipient.includes("@")
+        ? recipient
+        : null;
+  const notifCategory =
+    typeof data.category === "string"
+      ? data.category
+      : isAdminAlert
+        ? "admin"
+        : event === "otp_verification" ||
+            event === "security_alert_email_changed" ||
+            event === "security_alert_phone_changed" ||
+            event === "security_alert_password_changed"
+          ? "security"
+          : "order";
+
+  if (recipient.includes("@") || recipient.startsWith("usr_") || recipient.startsWith("role:") || resolvedUserId) {
     try {
       await createNotification({
+        audience,
+        userId: resolvedUserId,
         userOrRole: recipient,
+        category: notifCategory,
+        orderNumber: typeof data.orderNumber === "string" ? data.orderNumber : null,
         title: template.subject,
-        body: template.text.slice(0, 200),
+        body: template.text.slice(0, 400),
         link: typeof data.link === "string" ? data.link : undefined,
       });
 

@@ -75,8 +75,6 @@ export function Header({
   const pathname = usePathname();
   const [activeCategory, setActiveCategory] = useState<NavCategoryItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const lastScrollY = useRef(0);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { items: cartItems, openCart } = useCart();
@@ -96,19 +94,10 @@ export function Header({
     }
   }, [totalCartCount]);
 
-  // Hide on scroll down, show on scroll up
+  // Close mega menu on scroll if open
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY > 120 && currentScrollY > lastScrollY.current + 5) {
-        setIsVisible(false); // scrolling down
-        setActiveCategory(null);
-      } else if (currentScrollY < lastScrollY.current - 5) {
-        setIsVisible(true); // scrolling up
-      }
-
-      lastScrollY.current = currentScrollY;
+      setActiveCategory(null);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -153,8 +142,7 @@ export function Header({
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 w-full bg-paper/95 backdrop-blur-md border-b border-ink/20 transition-transform duration-300 ease-editorial",
-          isVisible ? "translate-y-0" : "-translate-y-full"
+          "sticky top-0 z-40 w-full bg-paper/95 backdrop-blur-md border-b border-ink/20"
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between">

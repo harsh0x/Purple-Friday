@@ -109,6 +109,30 @@ export default function AboutPage() {
             Purple Friday was founded with a single obsession: custom merchandise shouldn&apos;t feel like throwaway plastic promotional junk. We combined the tactile craft of traditional offset-press proofing with modern high-speed Japanese embroidery and direct-to-garment machinery.
           </p>
         </div>
+
+        {/* Factory Tour Video Showcase */}
+        <div className="mx-auto max-w-4xl mt-10">
+          <div className="border-2 border-pf-ink bg-pf-paper p-3 sm:p-4 shadow-[6px_6px_0_0_#15101F]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-pf-ink/15 font-mono text-[11px]">
+              <span className="font-bold uppercase tracking-wider text-pf-ink">
+                Factory Tour // Inside Purple Friday Atelier
+              </span>
+              <span className="bg-pf-lime text-pf-ink font-bold uppercase px-2 py-0.5 border border-pf-ink">
+                1 Min Walkthrough
+              </span>
+            </div>
+            <div className="aspect-video w-full overflow-hidden border border-pf-ink bg-black">
+              <iframe
+                src="https://www.youtube.com/embed/2QmZh0iKahs?rel=0"
+                title="Purple Friday Factory Tour"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 2. Manufacturing Roots (Bengaluru & Tirupur) */}

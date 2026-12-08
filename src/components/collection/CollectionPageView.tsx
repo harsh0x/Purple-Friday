@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import * as Tabs from "@radix-ui/react-tabs";
 import * as Slider from "@radix-ui/react-slider";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -48,12 +47,6 @@ const COLOR_OPTIONS = [
   { label: "Brown", value: "brown", hex: "#78350F" },
 ];
 
-const TSHIRT_TYPE_OPTIONS = [
-  { label: "All Styles", value: "all" },
-  { label: "Round Neck", value: "round-neck" },
-  { label: "Polo T-Shirts", value: "polo" },
-];
-
 const MOQ_OPTIONS = [
   { label: "Any", value: "" },
   { label: "≤ 5 pcs", value: "5" },
@@ -75,7 +68,7 @@ export function CollectionPageView({
   categorySlug,
   initialProducts,
   initialCursor,
-  initialCounts,
+  initialCounts: _initialCounts,
 }: CollectionPageViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -92,7 +85,6 @@ export function CollectionPageView({
   // Products state & pagination
   const [products, setProducts] = useState<ProductCardData[]>(initialProducts);
   const [nextCursor, setNextCursor] = useState<string | null>(initialCursor);
-  const [counts, setCounts] = useState(initialCounts);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -165,12 +157,6 @@ export function CollectionPageView({
         });
       }
 
-      setCounts({
-        all: filtered.length,
-        team: filtered.filter((p) => !p.audience || p.audience === "TEAM" || p.audience === "BOTH").length,
-        gifting: filtered.filter((p) => !p.audience || p.audience === "GIFTING" || p.audience === "BOTH").length,
-      });
-
       const audienceFiltered = filtered.filter((p) => {
         if (!p.audience) return true;
         if (audience === "team") return p.audience === "TEAM" || p.audience === "BOTH";
@@ -195,7 +181,7 @@ export function CollectionPageView({
           if (maxPrice !== 1000) query.set("maxPrice", String(maxPrice));
           if (moq) query.set("moq", moq);
           if (color !== "all") query.set("color", color);
-          query.set("limit", "12");
+          query.set("limit", "24");
 
           const res = await fetch(`/api/collections?${query.toString()}`);
           if (!res.ok) {
@@ -206,7 +192,6 @@ export function CollectionPageView({
           if (!ignore) {
             setProducts(data.items);
             setNextCursor(data.nextCursor);
-            setCounts(data.counts);
           }
         } catch {
           if (!ignore) applyLocalFilter();
@@ -233,7 +218,7 @@ export function CollectionPageView({
       if (moq) query.set("moq", moq);
       if (color !== "all") query.set("color", color);
       query.set("cursor", nextCursor);
-      query.set("limit", "12");
+      query.set("limit", "24");
 
       const res = await fetch(`/api/collections?${query.toString()}`);
       if (res.ok) {
@@ -279,7 +264,41 @@ const clearAllFilters = () => {
 };
 
 // Reusable Filter Sidebar Content
-const showCollectionControls = initialProducts.length > 4;
+const showCollectionControls = categorySlug !== "t-shirts" && initialProducts.length > 4;
+
+const tshirtOptions = useMemo(() => {
+  if (categorySlug !== "t-shirts") return [];
+  const roundNeckItems = products.filter((p) => p.template !== "polo" && !p.slug.includes("polo"));
+  const poloItems = products.filter((p) => p.template === "polo" || p.slug.includes("polo"));
+  const opts = [];
+  if (roundNeckItems.length > 0) {
+    const first = roundNeckItems[0];
+    opts.push({
+      key: "round-neck",
+      name: "Round Neck T-Shirt",
+      subtitle: "180 GSM Bio-Washed Combed Cotton Crewneck",
+      href: "/category/round-neck-t-shirts",
+      image: first.colors?.[0]?.images?.[0] || "/products/tshirts/round-neck/black-front-800.webp",
+      minQty: Math.min(...roundNeckItems.map((p) => p.minQty)),
+      basePrice: Math.min(...roundNeckItems.map((p) => p.basePrice)),
+      colourCount: Math.max(roundNeckItems.length, first.colors?.length || 1),
+    });
+  }
+  if (poloItems.length > 0) {
+    const first = poloItems[0];
+    opts.push({
+      key: "polo",
+      name: "Polo T-Shirt",
+      subtitle: "230 GSM Combed Cotton Piqué Knit Collar",
+      href: "/category/polo-shirts",
+      image: first.colors?.[0]?.images?.[0] || "/products/tshirts/polo/black-front-800.webp",
+      minQty: Math.min(...poloItems.map((p) => p.minQty)),
+      basePrice: Math.min(...poloItems.map((p) => p.basePrice)),
+      colourCount: Math.max(poloItems.length, first.colors?.length || 1),
+    });
+  }
+  return opts;
+}, [categorySlug, products]);
 
 const availableColorOptions = useMemo(() => {
   const countsMap = new Map<string, number>();
@@ -317,6 +336,28 @@ const FilterContent = (
           Reset
         </button>
       )}
+    </div>
+
+    {/* Sort By */}
+    <div className="space-y-2.5">
+      <span className="block font-mono text-xs font-bold text-pf-ink uppercase">
+        Sort By
+      </span>
+      <div className="relative flex items-center">
+        <select
+          value={sort}
+          onChange={(e) => updateUrl({ sort: e.target.value })}
+          aria-label="Sort products"
+          className="w-full appearance-none border-2 border-pf-ink bg-white font-mono text-xs font-bold pl-3 pr-8 py-2 shadow-[2px_2px_0_0_#15101F] focus:outline-none cursor-pointer"
+        >
+          {SORT_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="h-3.5 w-3.5 absolute right-2.5 pointer-events-none text-pf-ink" />
+      </div>
     </div>
 
     {/* Max Price Slider */}
@@ -437,7 +478,9 @@ return (
 
           <div className="shrink-0 font-mono text-xs text-pf-ink/60 bg-pf-paper border-2 border-pf-ink p-3 shadow-[3px_3px_0_0_#15101F]">
             <span className="block font-bold text-pf-ink text-sm">
-              {products.length} {products.length === 1 ? "Product" : "Products"} Loaded
+              {categorySlug === "t-shirts"
+                ? `${tshirtOptions.length} Styles · ${tshirtOptions.reduce((sum, o) => sum + o.colourCount, 0)} Colours`
+                : `${products.length} ${products.length === 1 ? "Product" : "Products"} Loaded`}
             </span>
             <span>Bulk Tier Discounts Active</span>
           </div>
@@ -445,117 +488,34 @@ return (
       </div>
     </div>
 
-    {/* 2. Radix Tabs Bar for Audience & T-Shirt Style */}
+    {/* 2. Mobile Filter Trigger */}
     {showCollectionControls && (
-    <div className="border-b-2 border-pf-ink bg-pf-paper sticky top-16 z-20 shadow-sm backdrop-blur-md bg-pf-paper/95">
-      <div className="mx-auto max-w-7xl px-4 md:px-8 flex flex-wrap items-center justify-between gap-3">
-        {categorySlug === "t-shirts" && (
-          <div className="flex items-center gap-2 py-2.5" role="group" aria-label="T-Shirt Style">
-            {TSHIRT_TYPE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => updateUrl({ type: opt.value })}
-                className={`px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${tshirtType === opt.value
-                  ? "border-pf-ink bg-spot-lime text-pf-ink shadow-[2px_2px_0_0_#15101F]"
-                  : "border-pf-ink/25 bg-white text-pf-ink/75 hover:border-pf-ink"
-                  }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        )}
-        <Tabs.Root
-          value={audience}
-          onValueChange={(val) => updateUrl({ audience: val })}
-          className="flex items-center justify-between overflow-x-auto no-scrollbar"
+      <div className="lg:hidden border-b border-pf-ink/15 bg-pf-paper px-4 py-3 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setMobileFilterOpen(true)}
+          className="flex items-center gap-2 border-2 border-pf-ink bg-white px-3.5 py-1.5 font-mono text-xs font-bold shadow-[2px_2px_0_0_#15101F]"
         >
-          <Tabs.List className="flex items-center gap-2 py-3">
-            <Tabs.Trigger
-              value="all"
-              className={`flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${audience === "all"
-                ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
-                : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
-                }`}
-            >
-              <span>All Merchandise</span>
-              <span className="px-1.5 py-0.2 bg-white/20 rounded text-[10px]">
-                {counts.all}
-              </span>
-            </Tabs.Trigger>
-
-            <Tabs.Trigger
-              value="team"
-              className={`flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${audience === "team"
-                ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
-                : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
-                }`}
-            >
-              <span>For Your Team</span>
-              <span className="px-1.5 py-0.2 bg-white/20 rounded text-[10px]">
-                {counts.team}
-              </span>
-            </Tabs.Trigger>
-
-            <Tabs.Trigger
-              value="gifting"
-              className={`flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-2 transition-all ${audience === "gifting"
-                ? "border-pf-ink bg-pf-ink text-white shadow-[3px_3px_0_0_#6A2CFF]"
-                : "border-transparent bg-transparent text-pf-ink/70 hover:border-pf-ink/30"
-                }`}
-            >
-              <span>For Gifting</span>
-              <span className="px-1.5 py-0.2 bg-white/20 rounded text-[10px]">
-                {counts.gifting}
-              </span>
-            </Tabs.Trigger>
-          </Tabs.List>
-
-          {/* Mobile Filter Sheet Trigger & Desktop Sort Dropdown */}
-          <div className="flex items-center gap-3 shrink-0 py-2">
-            {/* Mobile Filter Button */}
-            <button
-              onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex items-center gap-2 border-2 border-pf-ink bg-white px-3.5 py-1.5 font-mono text-xs font-bold shadow-[2px_2px_0_0_#15101F]"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-pf-violet" />
-              <span>Filters</span>
-              {activeFiltersCount > 0 && (
-                <span className="h-4 w-4 rounded-full bg-pf-violet text-white text-[10px] flex items-center justify-center">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </button>
-
-            {/* Sort Dropdown */}
-            <div className="relative inline-flex items-center">
-              <select
-                value={sort}
-                onChange={(e) => updateUrl({ sort: e.target.value })}
-                aria-label="Sort products"
-                className="appearance-none border-2 border-pf-ink bg-white font-mono text-xs font-bold pl-3 pr-8 py-2 shadow-[2px_2px_0_0_#15101F] focus:outline-none cursor-pointer"
-              >
-                {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    Sort: {opt.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="h-3.5 w-3.5 absolute right-2.5 pointer-events-none text-pf-ink" />
-            </div>
-          </div>
-        </Tabs.Root>
+          <SlidersHorizontal className="h-3.5 w-3.5 text-pf-violet" />
+          <span>Filters &amp; Sort</span>
+          {activeFiltersCount > 0 && (
+            <span className="h-4 w-4 rounded-full bg-pf-violet text-white text-[10px] flex items-center justify-center">
+              {activeFiltersCount}
+            </span>
+          )}
+        </button>
+        <span className="font-mono text-xs text-pf-ink/60">
+          {products.length} {products.length === 1 ? "item" : "items"}
+        </span>
       </div>
-    </div>
     )}
 
     {/* 3. Main Workspace: Sidebar Filters + Products Grid */}
-    <div className="mx-auto max-w-7xl px-4 md:px-8 pt-10">
+    <div className="mx-auto max-w-7xl px-4 md:px-8 pt-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Desktop Filter Sidebar (3 cols) */}
         {showCollectionControls && (
-          <aside className="hidden lg:block lg:col-span-3 border-2 border-pf-ink bg-white p-6 shadow-[4px_4px_0_0_#15101F] sticky top-36">
+          <aside className="hidden lg:block lg:col-span-3 border-2 border-pf-ink bg-white p-6 shadow-[4px_4px_0_0_#15101F] sticky top-24">
             {FilterContent}
           </aside>
         )}
@@ -581,72 +541,55 @@ return (
                 Clear All Filters
               </button>
             </div>
-          ) : categorySlug === "t-shirts" && products.length <= 2 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {products.map((product) => {
-                const firstColor = product.colors?.[0];
-                const frontPhoto = firstColor?.images?.[0] || "";
-                const meta = getMerchPhotoMeta(frontPhoto);
-                const colorCount = product.colors?.length || 0;
-                const displayName = product.template === "polo" ? "Polo T-Shirt" : "Round Neck T-Shirt";
+          ) : categorySlug === "t-shirts" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {tshirtOptions.map((opt) => {
+                const meta = getMerchPhotoMeta(opt.image);
                 return (
                   <Link
-                    key={product.id}
-                    href={`/product/${product.slug}`}
-                    className="group relative flex flex-col justify-between h-full border border-pf-ink bg-pf-paper bg-halftone p-6 shadow-[4px_4px_0_0_#15101F] hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#6A2CFF] transition-all"
+                    key={opt.key}
+                    href={opt.href}
+                    className="group relative flex flex-col justify-between h-full border border-pf-ink/20 bg-paper-pure p-4 rounded-sm shadow-[4px_4px_0_0_#15101F] hover:border-pf-ink hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#6A2CFF] transition-all"
                   >
                     <div>
                       <div
-                        className={`aspect-[4/5] w-full flex items-center justify-center p-5 rounded-xs mb-5 overflow-hidden border border-pf-ink/15 ${!meta || meta.isNearWhite ? "bg-pf-paper-pure" : ""}`}
+                        className={`aspect-square w-full flex items-center justify-center p-4 rounded-xs mb-3 overflow-hidden relative ${!meta || meta.isNearWhite ? "bg-paper" : ""}`}
                         style={meta && !meta.isNearWhite ? { backgroundColor: meta.bgColor } : undefined}
                       >
-                        {frontPhoto && (
+                        {opt.image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={frontPhoto}
-                            alt={product.name}
-                            className={`max-h-full max-w-full object-contain ${meta?.isNearWhite ? "mix-blend-multiply" : ""} transition-transform duration-300 group-hover:scale-105`}
+                            src={opt.image}
+                            alt={opt.name}
+                            className={`max-h-full max-w-full object-contain ${meta?.isNearWhite ? "mix-blend-multiply" : ""} drop-shadow-sm transition-transform duration-300 group-hover:scale-105`}
                           />
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-pf-ink bg-white px-2.5 py-0.5 border border-pf-ink/20">
-                          Min. {product.minQty} pcs
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-pf-ink bg-paper px-2 py-0.5 rounded-full border border-pf-ink/20">
+                          Min. {opt.minQty} pcs
                         </span>
                         <span className="font-mono text-xs font-bold text-pf-ink/70">
-                          {colorCount} colours
+                          {opt.colourCount} colours
                         </span>
                       </div>
 
-                      <h2 className="font-display text-2xl font-black text-pf-ink group-hover:text-pf-violet transition-colors">
-                        {displayName}
+                      <h2 className="font-display text-xl font-black text-pf-ink group-hover:text-pf-violet transition-colors">
+                        {opt.name}
                       </h2>
-                      <p className="mt-1 text-xs font-sans text-pf-ink/70 line-clamp-2">
-                        {product.name}
+                      <p className="mt-0.5 text-xs font-sans text-pf-ink/70">
+                        {opt.subtitle}
                       </p>
-
-                      {product.colors && product.colors.length > 0 && (
-                        <div className="mt-4 flex items-center gap-2">
-                          {product.colors.slice(0, 6).map((c) => (
-                            <span
-                              key={c.name}
-                              title={c.name}
-                              className="w-5 h-5 rounded-full border border-pf-ink/30"
-                              style={{ backgroundColor: c.hex }}
-                            />
-                          ))}
-                        </div>
-                      )}
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-pf-ink/15 flex items-center justify-between gap-3">
+                    <div className="mt-4 pt-3 border-t border-pf-ink/10 flex items-center justify-between gap-3">
                       <div className="font-mono">
-                        <span className="text-base font-bold text-pf-ink">
-                          From {formatINR(product.basePrice)} per pc
+                        <span className="text-sm font-bold text-pf-ink">
+                          From {formatINR(opt.basePrice)}/pc
                         </span>
                       </div>
-                      <span className="px-4 py-2 bg-pf-violet text-white font-mono text-xs font-bold uppercase tracking-wider border border-pf-ink shadow-[2px_2px_0_0_#15101F] group-hover:bg-pf-ink transition-colors">
+                      <span className="px-3.5 py-2 bg-pf-violet text-white font-mono text-xs font-bold uppercase tracking-wider border border-pf-ink shadow-[2px_2px_0_0_#15101F] group-hover:bg-pf-ink transition-colors">
                         Choose colours
                       </span>
                     </div>

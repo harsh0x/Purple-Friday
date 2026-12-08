@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import * as Dialog from "@radix-ui/react-dialog";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowRight,
@@ -16,6 +17,7 @@ import {
   Truck,
   BarChart3,
   MapPin,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { RegistrationMark, CropCorners, HalftoneBackground } from "@/components/ui/decorative";
@@ -61,6 +63,7 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
   const col2Cards = [cards[1], cards[3]];
 
   const [wordIndex, setWordIndex] = React.useState(0);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -75,14 +78,6 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
 
     return () => clearInterval(interval);
   }, []);
-
-  const scrollToLogoPreview = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const target = document.getElementById("logo-preview");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   const handleCopyCoupon = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -210,11 +205,11 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
               </div>
             </div>
 
-            {/* 5. CTAs: Watch Factory Tour / Customizer & Shop Best Sellers */}
+            {/* 5. CTAs: Watch Factory Tour & Shop Best Sellers */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="#logo-preview"
-                onClick={scrollToLogoPreview}
+              <button
+                type="button"
+                onClick={() => setVideoModalOpen(true)}
                 className="min-h-[50px] px-6 py-2.5 rounded-full bg-violet hover:bg-violet-hover text-white font-sans text-sm font-bold border border-ink shadow-[3px_3px_0px_#15101F] hover:shadow-[4px_4px_0px_#15101F] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime cursor-pointer"
               >
                 <div className="w-7 h-7 rounded-full bg-lime text-ink border border-ink/30 flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
@@ -224,7 +219,7 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
                   <span className="block font-bold">Watch Factory Tour</span>
                   <span className="block text-[11px] font-normal text-white/80">1 min video</span>
                 </div>
-              </a>
+              </button>
 
               <Link
                 href="/collections/best-sellers"
@@ -419,6 +414,45 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
           </div>
         </div>
       </div>
+
+      {/* Factory Tour Video Modal */}
+      <Dialog.Root open={videoModalOpen} onOpenChange={setVideoModalOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-ink/70 z-50 backdrop-blur-xs" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[92vw] max-w-3xl border-2 border-ink bg-paper p-3 sm:p-4 shadow-[6px_6px_0_0_#15101F] focus:outline-none">
+            <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ink/15">
+              <div className="flex items-center gap-2">
+                <span className="bg-lime text-ink font-mono text-[11px] font-bold uppercase px-2 py-0.5 border border-ink">
+                  1 Min Video
+                </span>
+                <Dialog.Title className="font-display font-bold text-sm sm:text-base text-ink">
+                  Purple Friday Factory Tour
+                </Dialog.Title>
+              </div>
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Close factory tour video"
+                  className="p-1.5 border border-ink bg-paper-pure hover:bg-violet hover:text-white transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </Dialog.Close>
+            </div>
+            <div className="aspect-video w-full overflow-hidden border border-ink bg-black">
+              {videoModalOpen && (
+                <iframe
+                  src="https://www.youtube.com/embed/2QmZh0iKahs?autoplay=1&rel=0"
+                  title="Purple Friday Factory Tour"
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              )}
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
 }

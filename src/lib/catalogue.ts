@@ -183,7 +183,7 @@ export const getCachedProducts = unstable_cache(
     const products = await getStorefrontProducts(categorySlug);
     return products.map(toCatalogueProduct);
   },
-  ["products-cache-key-v2"],
+  ["products-cache-key-v5"],
   { tags: ["catalogue", "products"], revalidate: 3600 }
 );
 
@@ -228,7 +228,7 @@ export async function getCategoryBySlug(rawSlug: string) {
 
   const count = ALL_PRODUCTS.filter((p) =>
     category.slug === "t-shirts"
-      ? p.categorySlug === "t-shirts" || p.categorySlug === "polo-shirts"
+      ? p.categorySlug === "t-shirts" || p.categorySlug === "polo-shirts" || p.categorySlug === "round-neck-t-shirts"
       : p.categorySlug === category.slug
   ).length;
 

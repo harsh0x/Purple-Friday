@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { Heart, Plus } from "lucide-react";
 import { ProductMockup } from "../mockup/ProductMockup";
@@ -39,18 +39,16 @@ export function ProductCard({
 }) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  useEffect(() => {
+  const selectedColorIdx = useMemo(() => {
     if (!activeColorFilter || activeColorFilter === "all" || !product.colors?.length) {
-      setSelectedColorIdx(0);
-      return;
+      return 0;
     }
     const idx = product.colors.findIndex((c) =>
       c.name.toLowerCase().includes(activeColorFilter.toLowerCase())
     );
-    if (idx !== -1) setSelectedColorIdx(idx);
+    return idx !== -1 ? idx : 0;
   }, [activeColorFilter, product.colors]);
 
   const isFavorited = isInWishlist(product.slug);
@@ -66,7 +64,7 @@ export function ProductCard({
   return (
       <>
       <div
-        className="group p-4 border border-ink/20 bg-paper-pure rounded-sm hover:border-ink hover:shadow-card hover:-translate-y-1 transition-all duration-300 relative flex flex-col justify-between"
+        className="group p-3 border border-ink/20 bg-paper-pure rounded-sm hover:border-ink hover:shadow-card hover:-translate-y-1 transition-all duration-300 relative flex flex-col justify-between"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -96,10 +94,10 @@ export function ProductCard({
             </button>
           </div>
 
-          {/* Product Image Container */}
+            {/* Product Image Container */}
             <Link href={productUrl} className="block">
               <div
-                className={`aspect-[4/5] w-full flex items-center justify-center rounded-xs mb-2.5 overflow-hidden relative ${photoMeta?.isLifestyle ? "p-0" : "p-3"} ${!photoMeta || photoMeta.isNearWhite ? "bg-paper" : ""}`}
+                className={`aspect-square w-full flex items-center justify-center rounded-xs mb-2 overflow-hidden relative ${photoMeta?.isLifestyle ? "p-0" : "p-2.5"} ${!photoMeta || photoMeta.isNearWhite ? "bg-paper" : ""}`}
                 style={photoMeta && !photoMeta.isNearWhite ? { backgroundColor: photoMeta.bgColor } : undefined}
               >
                 {hasRealPhoto && activeImage ? (
@@ -127,27 +125,6 @@ export function ProductCard({
               </div>
             </Link>
 
-            {/* Interactive Colour Swatches */}
-            {product.colors && product.colors.length > 1 && (
-              <div className="flex items-center flex-wrap gap-1.5 mb-2" aria-label="Available colours">
-                {product.colors.slice(0, 9).map((c, idx) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    onClick={() => setSelectedColorIdx(idx)}
-                    title={c.name}
-                    aria-label={`Select ${c.name}`}
-                    aria-pressed={selectedColorIdx === idx}
-                    className={`w-4 h-4 rounded-full border transition-transform ${selectedColorIdx === idx
-                      ? "border-ink ring-2 ring-violet ring-offset-1 scale-110"
-                      : "border-ink/30 hover:scale-110"
-                      }`}
-                    style={{ backgroundColor: c.hex }}
-                  />
-                ))}
-              </div>
-            )}
-
             {/* Rating */}
             <div className="mb-1.5">
               <Rating
@@ -166,7 +143,7 @@ export function ProductCard({
             </div>
 
             {/* Bottom Price Block & Quick Add Button */}
-            <div className="pt-3 mt-3 border-t border-ink/10 flex items-end justify-between">
+            <div className="pt-2.5 mt-2.5 border-t border-ink/10 flex items-end justify-between">
               <div className="font-mono">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-[10px] text-ink/50 uppercase">From</span>
@@ -186,7 +163,7 @@ export function ProductCard({
               <button
                 type="button"
                 onClick={() => setQuickViewOpen(true)}
-                className="h-10 w-10 rounded-full border border-ink bg-paper text-ink flex items-center justify-center hover:bg-violet hover:text-white hover:border-violet shadow-stamp-sm hover:shadow-stamp active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+                className="h-9 w-9 rounded-full border border-ink bg-paper text-ink flex items-center justify-center hover:bg-violet hover:text-white hover:border-violet shadow-stamp-sm hover:shadow-stamp active:scale-95 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet"
                 title="Quick Order"
                 aria-label={`Quick View ${product.name}`}
               >

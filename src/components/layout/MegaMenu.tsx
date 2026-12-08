@@ -40,8 +40,8 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     href: "/category/t-shirts",
     description: "Polo & Round Neck custom t-shirts in 180–260 GSM bio-washed cotton and piqué knit.",
     products: [
-      { name: "Round Neck T-Shirts", slug: "classic-crewneck-tshirt", href: "/product/classic-crewneck-tshirt", image: "/products/tshirts/round-neck/black-front-160.webp", price: "From ₹165", template: "tee", color: "#15101F" },
-      { name: "Polo T-Shirts", slug: "executive-pique-polo", href: "/product/executive-pique-polo", image: "/products/tshirts/polo/black-front-160.webp", price: "From ₹260", template: "polo", color: "#15101F" },
+      { name: "Round Neck T-Shirts", slug: "classic-crewneck-tshirt", href: "/category/round-neck-t-shirts", image: "/products/tshirts/round-neck/black-front-160.webp", price: "From ₹165", template: "tee", color: "#15101F" },
+      { name: "Polo T-Shirts", slug: "executive-pique-polo", href: "/category/polo-shirts", image: "/products/tshirts/polo/black-front-160.webp", price: "From ₹260", template: "polo", color: "#15101F" },
     ],
   },
   {
@@ -103,14 +103,14 @@ export function MegaMenuPanel({
             {category.slug === "t-shirts" && (
               <div className="flex flex-wrap gap-2 pt-1">
                 <Link
-                  href="/category/t-shirts?type=round-neck"
+                  href="/category/round-neck-t-shirts"
                   onClick={() => setTimeout(() => onClose(), 50)}
                   className="px-2.5 py-1 text-[11px] font-mono font-bold uppercase border border-ink/30 rounded-xs bg-paper-pure hover:border-ink hover:bg-spot-lime transition-colors"
                 >
                   Round Neck
                 </Link>
                 <Link
-                  href="/category/t-shirts?type=polo"
+                  href="/category/polo-shirts"
                   onClick={() => setTimeout(() => onClose(), 50)}
                   className="px-2.5 py-1 text-[11px] font-mono font-bold uppercase border border-ink/30 rounded-xs bg-paper-pure hover:border-ink hover:bg-spot-lime transition-colors"
                 >

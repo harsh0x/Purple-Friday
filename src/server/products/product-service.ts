@@ -395,7 +395,10 @@ export async function getStorefrontProducts(
 
     if (resolvedSlug === "t-shirts") {
       activeList = activeList.filter(
-        (p) => p.categorySlug === "t-shirts" || p.categorySlug === "polo-shirts"
+        (p) =>
+          p.categorySlug === "t-shirts" ||
+          p.categorySlug === "polo-shirts" ||
+          p.categorySlug === "round-neck-t-shirts"
       );
     } else if (resolvedSlug && resolvedSlug !== "all" && resolvedSlug !== "best-sellers") {
       activeList = activeList.filter((p) => p.categorySlug === resolvedSlug);

@@ -27,11 +27,15 @@ const META_MAP: Record<string, CollectionMeta> = {
   },
   "t-shirts": {
     title: "Custom Printed T-Shirts & Polos",
-    description: "100% combed bio-washed cotton tees (180–240 GSM) and corporate polos with direct-to-garment and Tajima embroidery.",
+    description: "Choose between 180 GSM bio-washed Round Neck T-Shirts and 230 GSM combed cotton Piqué Polos.",
+  },
+  "round-neck-t-shirts": {
+    title: "Round Neck T-Shirts",
+    description: "180 GSM super-combed bio-washed cotton crewnecks with crisp DTG, screen print, and chest embroidery.",
   },
   "polo-shirts": {
-    title: "Corporate Polo Shirts",
-    description: "230 GSM piqué knit corporate polos with precision Japanese Tajima embroidery and reinforced collars.",
+    title: "Polo T-Shirts",
+    description: "230 GSM combed cotton piqué polos with precision Japanese Tajima embroidery and reinforced collars.",
   },
   hoodies: {
     title: "Hoodies & Sweatshirts",
@@ -124,7 +128,7 @@ export default async function CategoryPage({
       return true;
     });
 
-    const initialProducts: ProductCardData[] = dedupedRaw.slice(0, 12).map((p) => ({
+    const initialProducts: ProductCardData[] = dedupedRaw.slice(0, 24).map((p) => ({
       id: p.id,
       slug: p.slug,
       name: p.name,
@@ -143,7 +147,7 @@ export default async function CategoryPage({
       colors: p.colors,
     }));
 
-    const initialCursor = dedupedRaw.length > 12 ? dedupedRaw[11].slug : null;
+    const initialCursor = dedupedRaw.length > 24 ? dedupedRaw[23].slug : null;
 
     const counts = {
       all: dedupedRaw.length,

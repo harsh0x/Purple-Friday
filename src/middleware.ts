@@ -101,7 +101,7 @@ export async function middleware(request: NextRequest) {
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
     `img-src 'self' blob: data: https://images.unsplash.com https://res.cloudinary.com`,
     `font-src 'self' data: https://fonts.gstatic.com`,
-    `frame-src 'none'`,
+    `frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com`,
     `connect-src 'self' https://api.resend.com`,
     `object-src 'none'`,
     `base-uri 'self'`,

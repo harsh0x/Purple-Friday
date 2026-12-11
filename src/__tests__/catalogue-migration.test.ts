@@ -14,8 +14,8 @@ import {
 import { listCategories } from "@/server/categories/category-service";
 
 describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
-    it("verifies all 20 seeded products match exactly on name, slug, slabs, colours, and images", async () => {
-      expect(CATALOGUE_SEED_PRODUCTS.length).toBe(20);
+    it("verifies all seeded products match exactly on name, slug, slabs, colours, and images", async () => {
+      expect(CATALOGUE_SEED_PRODUCTS.length).toBeGreaterThanOrEqual(47);
 
       for (const seed of CATALOGUE_SEED_PRODUCTS) {
         const { product } = await getProductByIdOrSlug(seed.slug);
@@ -51,7 +51,8 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
 
     it("verifies storefront only displays active, non-archived products", async () => {
       const storefrontItems = await getStorefrontProducts();
-      expect(storefrontItems.length).toBe(14);
+      const expectedActive = CATALOGUE_SEED_PRODUCTS.filter((p) => !p.archived).length;
+      expect(storefrontItems.length).toBe(expectedActive);
       for (const item of storefrontItems) {
         expect(item.active).toBe(true);
         expect(item.status).toBe("ACTIVE");
@@ -59,15 +60,17 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
       }
     });
 
-      it("verifies categories match the 4 core groups in correct order", async () => {
+      it("verifies categories match the core groups in correct order", async () => {
         const categories = await listCategories({ includeInactive: false });
-        expect(categories.length).toBe(4);
+        expect(categories.length).toBe(6);
         const slugs = categories.map((c) => c.slug);
         expect(slugs).toEqual([
           "magnetic-badges",
           "t-shirts",
           "hoodies",
           "caps",
+          "round-neck-t-shirts",
+          "polo-shirts",
         ]);
       });
 

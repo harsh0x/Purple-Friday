@@ -6,6 +6,7 @@ import { SectionSkeleton } from "@/components/ui/skeleton";
 import { getCachedProducts, getHeroOfferingProducts } from "@/lib/catalogue";
 import { ProductCardData } from "@/components/product/ProductCard";
 import { getPublishedCms } from "@/server/cms/cms-service";
+import { getAllApprovedReviews } from "@/server/reviews/review-service";
 
 export async function generateMetadata() {
   const cms = await getPublishedCms();
@@ -85,11 +86,26 @@ export default async function HomePage(props: {
     mrp: p.mrp,
     minQty: p.minQty,
     qtyStep: p.qtyStep,
-    rating: 4.9,
-    reviewCount: 42,
+    rating: p.rating || 0,
+    reviewCount: p.reviewCount || 0,
     badges: p.badges || ["Best Seller"],
     template: p.slug,
     color: "#FFFFFF",
+  }));
+
+  const approvedReviews = getAllApprovedReviews().map((r) => ({
+    id: r.id,
+    name: (() => {
+      const parts = r.authorName.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return "Verified Customer";
+      if (parts.length === 1) return parts[0];
+      return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+    })(),
+    city: r.city,
+    title: r.title,
+    body: r.body,
+    rating: r.rating,
+    product: r.productTitle || r.productId,
   }));
 
   // Sort sections by sortOrder dynamically
@@ -111,7 +127,7 @@ export default async function HomePage(props: {
     how_it_works: <HowItWorksSequence />,
     reviews: (
       <div className="py-16 md:py-20 border-b-2 border-ink bg-white">
-        <CustomerReviewMarquee />
+        <CustomerReviewMarquee reviews={approvedReviews} />
       </div>
     ),
     process: <OrderProcessTimeline />,

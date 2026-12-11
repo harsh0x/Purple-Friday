@@ -164,16 +164,16 @@ export function OrderProcessTimeline() {
               </div>
 
                   {/* Mobile / Vertical Timeline with synchronized scroll-driven progress */ }
-                  <div className="relative md:hidden my-6 px-2 pb-16">
+                  <div className="relative md:hidden my-6 mb-12 px-2">
                     {/* Background Track Line */}
-                    <div className="absolute left-[26px] top-4 bottom-8 w-[3px] bg-ink/15 rounded-full" />
+                    <div className="absolute left-[26px] -translate-x-1/2 top-[18px] bottom-6 w-[3px] bg-ink/15 rounded-full" />
 
                     {/* Animated Scroll Progress Line */}
                     <div
-                      className="absolute left-[26px] top-4 w-[3px] bg-violet rounded-full transition-all duration-150 ease-out"
+                      className="absolute left-[26px] -translate-x-1/2 top-[18px] w-[3px] bg-violet rounded-full transition-all duration-150 ease-out"
                       style={{
                         height: `${Math.min(100, Math.max(0, scrollProgress * 100))}%`,
-                        maxHeight: "calc(100% - 50px)",
+                        maxHeight: "calc(100% - 42px)",
                       }}
                     />
 
@@ -185,9 +185,9 @@ export function OrderProcessTimeline() {
 
                         return (
                               <div key={step.id} className="relative flex items-start gap-4">
-                                {/* Node icon aligned right over vertical track line (26px - 18px = 8px offset from left) */}
+                                {/* Node icon centered directly over the vertical track line (px-2 = 8px + 18px = 26px) */}
                                 <div
-                                  className={`ml-2 h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center shrink-0 transition-all duration-300 ${isPassed
+                                  className={`h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center shrink-0 transition-all duration-300 ${isPassed
                                       ? "bg-violet text-white shadow-[2px_2px_0_0_#15101F] scale-105"
                                       : "bg-white text-ink shadow-[1px_1px_0_0_#15101F]"
                                     }`}

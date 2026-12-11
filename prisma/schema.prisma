@@ -131,7 +131,7 @@ model Product {
   sortOrder    Int       @default(0)
   active       Boolean   @default(true)
   archived     Boolean   @default(false)
-  gstRate      Float     @default(0.18)
+  gstRate      Float     @default(0.05)
   seoTitle     String?
   seoDescription String?
   costPrice    Int       @default(0) // COGS: blank item + printing cost per piece, in paise
@@ -240,10 +240,21 @@ model Order {
   gst                    Int
   shipping               Int          @default(0)
   total                  Int
-  paymentMethod          String       @default("COD")
-  paymentStatus          String       @default("PAID")
+  paymentMethod          String       @default("RAZORPAY")
+  paymentStatus          String       @default("PENDING")
+  paymentTerm            String       @default("FULL") // FULL, HALF, CALL
+  amountDueNowPaise      Int          @default(0)
   razorpayOrderId        String?
   razorpayPaymentId      String?
+  paymentFailureReason   String?
+  callDate               String?
+  callWindow             String?
+  callNote               String?
+  callDoneAt             DateTime?
+  callDoneBy             String?
+  idempotencyKey         String?      @unique
+  payLinkTokenHash       String?      @unique
+  payLinkExpiresAt       DateTime?
   address                Json
   gstin                  String?
   trackingNumber         String?
@@ -280,6 +291,7 @@ model Order {
   items          OrderItem[]
   events         OrderEvent[]
   shipments      Shipment[]
+  payments       Payment[]
   refunds        Refund[]
   reviews        Review[]
   supportTickets SupportTicket[]
@@ -788,6 +800,24 @@ model Shipment {
   @@index([shipmentNumber])
   @@index([awb])
   @@index([status])
+}
+
+model Payment {
+  id                String   @id @default(uuid())
+  orderId           String
+  amountPaise       Int
+  method            String   // RAZORPAY, UPI, BANK_TRANSFER, CASH, CHEQUE
+  reference         String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?  @unique
+  status            String   @default("CAPTURED") // CAPTURED, FAILED
+  recordedBy        String?
+  createdAt         DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([razorpayOrderId])
 }
 
 model Refund {

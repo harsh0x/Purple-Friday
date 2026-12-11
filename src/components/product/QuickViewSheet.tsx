@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Plus, Minus, ArrowRight } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody, DrawerFooter } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { ProductMockup } from "@/components/mockup/ProductMockup";
+import { CartItemThumbnail, resolveProductThumbnailSrc } from "@/components/product/CartItemThumbnail";
 import { useCart } from "@/hooks/useCart";
 import { formatINR } from "@/lib/utils";
 import { toast } from "sonner";
@@ -20,7 +20,8 @@ export interface QuickViewProduct {
   minQty: number;
   qtyStep?: number;
   template: string;
-  colors?: Array<{ name: string; hex: string }>;
+  images?: string[];
+  colors?: Array<{ name: string; hex: string; images?: string[] }>;
 }
 
 interface QuickViewSheetProps {
@@ -47,10 +48,19 @@ export function QuickViewSheet({ product, isOpen, onClose }: QuickViewSheetProps
 
   if (!product) return null;
 
-  const handleAddToCart = () => {
-    const colorName =
-      product.colors?.find((c) => c.hex === selectedColor)?.name || "Standard";
+  const selectedColorObj =
+    product.colors?.find((c) => c.hex === selectedColor) || product.colors?.[0];
+  const colorName = selectedColorObj?.name || "Standard";
+  const resolvedImage =
+    selectedColorObj?.images?.[0] ||
+    product.images?.[0] ||
+    resolveProductThumbnailSrc({
+      slug: product.slug,
+      productId: product.id,
+      options: { Colour: colorName },
+    });
 
+  const handleAddToCart = () => {
     addItem({
       productId: product.slug,
       optionKey: `${product.slug}-${colorName.toLowerCase().replace(/\s+/g, "-")}`,
@@ -59,6 +69,7 @@ export function QuickViewSheet({ product, isOpen, onClose }: QuickViewSheetProps
       slug: product.slug,
       unitPrice: product.basePrice,
       template: product.template,
+      image: resolvedImage,
       options: { Colour: colorName },
     });
 
@@ -83,13 +94,17 @@ export function QuickViewSheet({ product, isOpen, onClose }: QuickViewSheetProps
 
         <DrawerBody className="p-6 space-y-6">
           <div className="flex gap-4 items-center">
-            <div className="h-28 w-28 p-2 bg-paper rounded-xs shrink-0 border border-ink/20 flex items-center justify-center">
-              <ProductMockup
-                template={product.template}
-                color={selectedColor}
-                className="max-h-full max-w-full drop-shadow-sm"
-              />
-            </div>
+            <CartItemThumbnail
+              item={{
+                image: resolvedImage,
+                slug: product.slug,
+                productId: product.id,
+                template: product.template,
+                name: product.name,
+                options: { Colour: colorName },
+              }}
+              className="h-28 w-28 p-2 bg-paper rounded-xs shrink-0 border border-ink/20 flex items-center justify-center overflow-hidden"
+            />
             <div>
               <span className="font-mono text-xs uppercase font-bold text-violet">
                 Min. {product.minQty} pcs
@@ -112,7 +127,7 @@ export function QuickViewSheet({ product, isOpen, onClose }: QuickViewSheetProps
           </div>
 
           {/* Color Swatches */}
-          {product.colors && product.colors.length > 0 && (
+          {product.colors && product.colors.length > 1 && !["tee", "polo", "hoodie", "cap"].includes(product.template) && (
             <div className="space-y-2">
               <label className="block text-xs font-mono uppercase tracking-wider text-ink/80 font-bold">
                 Select Garment / Material Tone

@@ -14,6 +14,7 @@ import {
   CATEGORY_STORE,
 } from "@/server/categories/category-service";
 import { CATALOGUE_SEED_PRODUCTS } from "@/server/products/catalogue-seed-data";
+import { getProductReviewStats } from "@/server/reviews/review-stats";
 
 export { normalizeSlug, productHref, categoryHref };
 
@@ -59,8 +60,8 @@ export const ALL_PRODUCTS: CatalogueProduct[] = CATALOGUE_SEED_PRODUCTS.filter((
   basePrice: p.basePrice,
   printMethod: p.printMethod,
   template: p.template,
-  rating: p.rating,
-  reviewCount: p.reviewCount,
+  rating: 0,
+  reviewCount: 0,
   colors: p.colors,
   priceTiers: p.priceTiers,
 }));
@@ -73,6 +74,7 @@ export const CATEGORIES_LIST = [
 ];
 
 function toCatalogueProduct(p: ProductData): CatalogueProduct {
+  const stats = getProductReviewStats(p.id, p.slug);
   return {
     id: p.id,
     slug: p.slug,
@@ -92,8 +94,8 @@ function toCatalogueProduct(p: ProductData): CatalogueProduct {
     template:
       CATALOGUE_SEED_PRODUCTS.find((s) => s.slug === p.slug)?.template ||
       (p.slug.includes("polo") ? "polo" : p.slug.split("-")[0] || "tee"),
-    rating: p.rating || 4.9,
-    reviewCount: p.reviewCount || 42,
+    rating: stats.rating,
+    reviewCount: stats.reviewCount,
     colors: p.colors.map((c) => ({ name: c.name, hex: c.hex, images: c.images })),
     priceTiers: p.priceTiers.map((t) => ({
       minQty: t.minQty,

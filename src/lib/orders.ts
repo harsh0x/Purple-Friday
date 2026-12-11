@@ -65,8 +65,13 @@ export interface StoredOrder {
   paymentReference?: string;
   paymentMethod?: string;
   paymentStatus?: string;
+  paymentTerm?: "FULL" | "HALF" | "CALL";
+  amountDueNowPaise?: number;
   advancePaidPaise?: number;
   balanceDuePaise?: number;
+  callDate?: string | null;
+  callWindow?: string | null;
+  callNote?: string | null;
   rtoRiskScore?: number;
   isPrepaidOnly?: boolean;
   couponCode?: string;

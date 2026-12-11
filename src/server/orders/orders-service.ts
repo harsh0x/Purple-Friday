@@ -47,6 +47,7 @@ export interface MaskedOrderSummary {
   totalPaise?: number; // Hidden for designers / factory
   paymentStatus?: string; // Hidden for designers / factory
   paymentMethod?: string;
+  paymentTerm?: "FULL" | "HALF" | "CALL";
   advancePaidPaise?: number;
   balanceDuePaise?: number;
   courierName?: string | null;
@@ -827,9 +828,22 @@ export async function listAdminOrders(
       }
     }
 
-    // 2. Payment status
+    // 2. Payment status & special operational filters
     if (params.paymentStatus && params.paymentStatus !== "ALL") {
-      if ((order.paymentStatus || "PAID") !== params.paymentStatus) return false;
+      if (params.paymentStatus === "CALL_REQUESTED") {
+        if (order.paymentTerm !== "CALL" || order.callDoneAt) return false;
+      } else if (params.paymentStatus === "BALANCE_DUE") {
+        if ((order.balanceDuePaise ?? 0) <= 0) return false;
+      } else if (params.paymentStatus === "PAYMENT_PENDING") {
+        if (
+          order.paymentStatus !== "PENDING" ||
+          (order.paymentTerm !== "FULL" && order.paymentTerm !== "HALF")
+        ) {
+          return false;
+        }
+      } else if ((order.paymentStatus || "PAID") !== params.paymentStatus) {
+        return false;
+      }
     }
 
     // 2b. Payment method
@@ -966,6 +980,7 @@ export async function listAdminOrders(
       totalPaise: isFinancialMasked ? undefined : order.total,
       paymentStatus: isFinancialMasked ? undefined : order.paymentStatus || "PAID",
       paymentMethod: order.paymentMethod,
+      paymentTerm: order.paymentTerm,
       advancePaidPaise: order.advancePaidPaise,
       balanceDuePaise: order.balanceDuePaise,
       courierName: order.courierName || null,

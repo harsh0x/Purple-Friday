@@ -3,17 +3,16 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Star, ShieldCheck, ShoppingCart, Sparkles, Heart, Share2, AlertCircle } from "lucide-react";
+import { Star, ShieldCheck, ShoppingCart, Heart, Share2, AlertCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { ProductGallery } from "./ProductGallery";
-import { OptionSelectors, ColorOption, ShapeOption, FabricOption } from "./OptionSelectors";
+import { OptionSelectors, ColorOption, ShapeOption } from "./OptionSelectors";
 import { QuantityPriceTiers, PriceTier } from "./QuantityPriceTiers";
 import { ApparelSizePicker } from "./ApparelSizePicker";
 import { DeliveryEstimator } from "./DeliveryEstimator";
 import { ProductAccordionTabs } from "./ProductAccordionTabs";
 import { ProductReviewsSection } from "./ProductReviewsSection";
 import { StickyMobileBar } from "./StickyMobileBar";
-import { LetOurTeamDesignModal } from "./LetOurTeamDesignModal";
 import { ProductCard, ProductCardData } from "./ProductCard";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -93,12 +92,15 @@ export interface ProductDetailProps {
     const isBadge =
       product.template.includes("badge") ||
       product.categorySlug === "magnetic-badges";
-    const isApparel =
+    const isTshirt =
       product.template.includes("tee") ||
       product.template.includes("polo") ||
-      product.template.includes("hoodie") ||
       product.categorySlug === "t-shirts" ||
-      product.categorySlug === "polo-shirts" ||
+      product.categorySlug === "round-neck-t-shirts" ||
+      product.categorySlug === "polo-shirts";
+    const isApparel =
+      isTshirt ||
+      product.template.includes("hoodie") ||
       product.categorySlug === "hoodies";
     const isCap =
       product.template.includes("cap") || product.categorySlug === "caps";
@@ -162,7 +164,6 @@ export interface ProductDetailProps {
       if (product.slug === "clear-acrylic-conference-badge") return "square";
       return "circle";
     });
-    const [selectedFabric, setSelectedFabric] = useState<string>("cotton-100");
     const [selectedSize, setSelectedSize] = useState<string>("L");
     const [selectedFinish, setSelectedFinish] = useState<string>("gloss");
     const [selectedEngraving, setSelectedEngraving] = useState<string>("laser-mirror");
@@ -216,54 +217,20 @@ export interface ProductDetailProps {
       else effectivePhotoSlug = "round-gloss-badge-58mm";
     }
 
-    const fabrics: FabricOption[] = isApparel
-      ? [
-        {
-          id: "cotton-100",
-          name: "100% Super-Combed Cotton",
-          weightGsm: product.template.includes("hoodie") ? 320 : 180,
-          badge: "Popular",
-          description: "Bio-washed, pre-shrunk silky jersey",
-        },
-        {
-          id: "french-terry",
-          name: "Heavyweight French Terry",
-          weightGsm: product.template.includes("hoodie") ? 360 : 240,
-          badge: "Premium",
-          description: "Structured streetwear drape",
-        },
-      ]
-      : isCap
-        ? [
-          {
-            id: "cotton-twill",
-            name: "100% Brushed Cotton Twill",
-            weightGsm: 280,
-            badge: "Popular",
-            description: "Heavyweight structured 6-panel",
-          },
-          {
-            id: "breathable-mesh",
-            name: "Breathable Nylon Trucker Mesh",
-            weightGsm: 180,
-            badge: "Eco-Choice",
-            description: "Airflow cooling back panels",
-          },
-        ]
-        : [];
-
     const nonApparelSizes = isBadge ? ["44mm", "58mm", "70x25mm"] : [];
 
-    // Direct Add to Cart
-    const handleAddToCart = () => {
+    // Direct Add to Cart / Buy Now helper
+    const addConfiguredItemToCart = (): boolean => {
       if (isApparel && !sizeSplitMatches) {
         toast.error(`Please allocate sizes to match your quantity of ${quantity} pcs!`);
-        return;
+        return false;
       }
 
-      const selectedColorName =
-        effectiveColors.find((c) => c.hex.toLowerCase() === selectedColor.toLowerCase())?.name ||
-        "Standard";
+      const activeColorObj = effectiveColors.find(
+        (c) => c.hex.toLowerCase() === selectedColor.toLowerCase()
+      );
+      const selectedColorName = activeColorObj?.name || "Standard";
+      const resolvedImage = activeColorObj?.images?.[0] || effectiveColors[0]?.images?.[0];
 
       const sizeSummary = isApparel
         ? Object.entries(sizeSplit)
@@ -272,7 +239,7 @@ export interface ProductDetailProps {
           .join(", ")
         : selectedSize;
 
-      const optionKey = `${product.slug}-${selectedColorName}-${sizeSummary}-${selectedShape}-${selectedFabric}-${selectedFinish}-${selectedEngraving}`;
+      const optionKey = `${product.slug}-${selectedColorName}-${sizeSummary}-${selectedShape}-${selectedFinish}-${selectedEngraving}`;
 
       addItem({
         productId: product.id,
@@ -282,31 +249,26 @@ export interface ProductDetailProps {
         slug: product.slug,
         unitPrice,
         template: product.template,
+        image: resolvedImage,
         options: {
           Colour: selectedColorName,
-          ...(isApparel ? { "Size Distribution": sizeSummary, Fabric: selectedFabric } : {}),
+          ...(isApparel ? { "Size Distribution": sizeSummary } : {}),
           ...(isBadge ? { Shape: selectedShape, Finish: selectedFinish, Size: selectedSize } : {}),
           ...(isCorporateGift ? { Engraving: selectedEngraving } : {}),
         },
       });
+      return true;
+    };
 
+    const handleAddToCart = () => {
+      if (!addConfiguredItemToCart()) return;
       toast.success(`Added ${quantity}x ${product.shortName} to your cart!`);
       openCart();
     };
 
-    // Nav to customizer studio
-    const handleDesignNow = () => {
-      const query = new URLSearchParams();
-      query.set("qty", String(quantity));
-      query.set("color", selectedColor);
-      if (isApparel) {
-        query.set("size", selectedSize);
-        query.set("fabric", selectedFabric);
-      }
-      if (isBadge) {
-        query.set("shape", selectedShape);
-      }
-      router.push(`/design/${product.slug}?${query.toString()}`);
+    const handleBuyNow = () => {
+      if (!addConfiguredItemToCart()) return;
+      router.push("/checkout");
     };
 
     // Web Share API
@@ -386,37 +348,6 @@ export interface ProductDetailProps {
 
             {/* Right Column: Product Info & Purchase Controls (6 cols) */}
             <div className="lg:col-span-6 space-y-6">
-              {/* T-Shirt Style Switch (Polo | Round neck) */}
-              {(product.slug === "classic-crewneck-tshirt" || product.slug === "executive-pique-polo") && (() => {
-                const activeName =
-                  effectiveColors.find((c) => c.hex.toLowerCase() === selectedColor.toLowerCase())?.name || "";
-                const qs = activeName ? `?colour=${encodeURIComponent(activeName)}` : "";
-                return (
-                  <div className="inline-flex items-center border-2 border-ink bg-paper p-1 rounded-xs shadow-stamp-sm" role="group" aria-label="T-Shirt Style Switch">
-                    <Link
-                      href={`/product/executive-pique-polo${qs}`}
-                      className={`px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
-                        product.slug === "executive-pique-polo"
-                          ? "bg-violet text-white"
-                          : "text-ink/70 hover:text-ink"
-                      }`}
-                    >
-                      Polo
-                    </Link>
-                    <Link
-                      href={`/product/classic-crewneck-tshirt${qs}`}
-                      className={`px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
-                        product.slug === "classic-crewneck-tshirt"
-                          ? "bg-violet text-white"
-                          : "text-ink/70 hover:text-ink"
-                      }`}
-                    >
-                      Round neck
-                    </Link>
-                  </div>
-                );
-              })()}
-
               {/* Header info */}
               <div>
                 {/* Badges & Trust Chips */}
@@ -439,26 +370,32 @@ export interface ProductDetailProps {
                   {product.name}
                 </h1>
 
-                {/* Rating & Orders Count */}
-                < div className="mt-2.5 flex items-center gap-3" >
-                  <div className="flex items-center gap-1 text-violet">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-violet text-violet" />
-                    ))}
-                    <span className="font-mono text-xs font-bold text-ink ml-1.5">
-                      {product.rating}
-                    </span>
-                  </div>
-                  <span className="text-ink/30">•</span>
-                  <span className="font-mono text-xs text-ink/70">
-                    {product.reviewCount} Verified Reviews
-                  </span>
-                  <span className="text-ink/30">•</span>
+                {/* Rating & Orders Count (Rating shown only when real reviews exist) */}
+                {(product.reviewCount > 0 || true) && (
+                <div className="mt-2.5 flex items-center gap-3">
+                  {product.reviewCount > 0 && product.rating > 0 && (
+                    <>
+                      <div className="flex items-center gap-1 text-violet">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(product.rating) ? "fill-violet text-violet" : "text-ink/20"}`} />
+                        ))}
+                        <span className="font-mono text-xs font-bold text-ink ml-1.5">
+                          {product.rating.toFixed(1)}
+                        </span>
+                      </div>
+                      <span className="text-ink/30">•</span>
+                      <span className="font-mono text-xs text-ink/70">
+                        {product.reviewCount} Verified {product.reviewCount === 1 ? "Review" : "Reviews"}
+                      </span>
+                      <span className="text-ink/30">•</span>
+                    </>
+                  )}
                   <span className="font-mono text-xs text-emerald-700 font-bold flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     1,200+ runs delivered
                   </span>
                 </div>
+                )}
               </div>
 
               {/* Price Block */}
@@ -483,18 +420,16 @@ export interface ProductDetailProps {
                 </div>
               </div>
 
-              {/* Option Selectors: Shapes, Colours, Fabrics */}
+              {/* Option Selectors: Shapes, Colours */}
+              {(shapes.length > 0 || nonApparelSizes.length > 0 || isBadge || isCorporateGift || (!isApparel && !isCap && effectiveColors.length > 0)) && (
               <div className="border-2 border-ink bg-white p-5 shadow-stamp space-y-6">
                 <OptionSelectors
                   shapes={shapes}
                   selectedShape={selectedShape}
                   onSelectShape={setSelectedShape}
-                  colors={effectiveColors}
+                  colors={isApparel || isCap ? [] : effectiveColors}
                   selectedColor={selectedColor}
                   onSelectColor={setSelectedColor}
-                  fabrics={fabrics}
-                  selectedFabric={selectedFabric}
-                  onSelectFabric={setSelectedFabric}
                   sizes={nonApparelSizes}
                   selectedSize={selectedSize}
                   onSelectSize={setSelectedSize}
@@ -556,6 +491,7 @@ export interface ProductDetailProps {
                   </div>
                 )}
               </div>
+              )}
 
               {/* Quantity Price Tier Selector with Stepper */}
               <div className="border-2 border-ink bg-white p-5 shadow-[4px_4px_0_0_#15101F]">
@@ -579,56 +515,66 @@ export interface ProductDetailProps {
                 />
               )}
 
-              {/* CTAs Block */}
+              {/* CTAs Block: Add to Cart & Buy Now */}
               <div className="space-y-3 pt-2">
-                {/* Primary Stamp CTA: Customizer */}
-                <button
-                  type="button"
-                  onClick={handleDesignNow}
-                  className="w-full flex items-center justify-center gap-3 border-2 border-ink bg-violet text-white font-mono text-base font-extrabold uppercase tracking-wider py-4 shadow-stamp hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-stamp-hover active:translate-x-[4px] active:translate-y-[4px] active:shadow-stamp-active transition-all"
-                >
-                  <Sparkles className="h-5 w-5 text-spot-lime" />
-                  <span>Design Your {product.shortName}</span>
-                </button>
-
-                {/* Secondary Direct Add to Cart, Wishlist & Share */}
-                <div className="flex items-center gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={handleAddToCart}
                     disabled={isApparel && !sizeSplitMatches}
-                    className={`flex-1 flex items-center justify-center gap-2 border-2 border-ink font-mono text-xs font-bold uppercase tracking-wider py-3 shadow-stamp-sm transition-all ${isApparel && !sizeSplitMatches
-                      ? "bg-paper text-ink/40 border-ink/40 cursor-not-allowed shadow-none"
-                      : "bg-white text-ink hover:bg-paper hover:translate-x-[1px] hover:translate-y-[1px]"
-                      }`}
+                    className={`w-full flex items-center justify-center gap-2 border-2 border-ink font-mono text-sm font-bold uppercase tracking-wider py-3.5 shadow-stamp-sm transition-all ${
+                      isApparel && !sizeSplitMatches
+                        ? "bg-paper text-ink/40 border-ink/40 cursor-not-allowed shadow-none"
+                        : "bg-white text-ink hover:bg-paper hover:translate-x-[1px] hover:translate-y-[1px]"
+                    }`}
                   >
                     <ShoppingCart className="h-4 w-4" />
                     <span>
                       {isApparel && !sizeSplitMatches
                         ? `Select Sizes (${totalSizeSelected}/${quantity})`
-                        : `Add Plain / Blank Order (${quantity} pcs)`}
+                        : `Add to Cart (${quantity})`}
                     </span>
                   </button>
 
                   <button
                     type="button"
+                    onClick={handleBuyNow}
+                    disabled={isApparel && !sizeSplitMatches}
+                    className={`w-full flex items-center justify-center gap-2 border-2 border-ink font-mono text-sm font-extrabold uppercase tracking-wider py-3.5 shadow-stamp transition-all ${
+                      isApparel && !sizeSplitMatches
+                        ? "bg-violet/40 text-white/70 border-ink/40 cursor-not-allowed shadow-none"
+                        : "bg-violet text-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-stamp-hover active:translate-x-[4px] active:translate-y-[4px] active:shadow-stamp-active"
+                    }`}
+                  >
+                    <Zap className="h-4 w-4 text-spot-lime" />
+                    <span>Buy Now</span>
+                  </button>
+                </div>
+
+                {/* Wishlist & Share */}
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
                     onClick={() => toggleWishlist(product.slug)}
                     aria-label={isFavorited ? "Remove from wishlist" : "Add to wishlist"}
-                    className={`h-11 w-11 shrink-0 rounded-sm border-2 border-ink flex items-center justify-center shadow-stamp-sm hover:bg-paper transition-all ${isFavorited
-                      ? "bg-rose-50 text-rose-600 border-rose-600"
-                      : "bg-white text-ink"
-                      }`}
+                    className={`h-10 px-3 rounded-sm border-2 border-ink flex items-center gap-1.5 font-mono text-xs font-bold shadow-stamp-sm hover:bg-paper transition-all ${
+                      isFavorited
+                        ? "bg-rose-50 text-rose-600 border-rose-600"
+                        : "bg-white text-ink"
+                    }`}
                   >
                     <Heart className={`h-4 w-4 ${isFavorited ? "fill-rose-600" : ""}`} />
+                    <span>{isFavorited ? "Saved" : "Save"}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleShare}
                     aria-label="Share product"
-                    className="h-11 w-11 shrink-0 rounded-sm border-2 border-ink bg-white text-ink hover:bg-paper flex items-center justify-center shadow-stamp-sm transition-all"
+                    className="h-10 px-3 rounded-sm border-2 border-ink bg-white text-ink hover:bg-paper flex items-center gap-1.5 font-mono text-xs font-bold shadow-stamp-sm transition-all"
                   >
                     <Share2 className="h-4 w-4" />
+                    <span>Share</span>
                   </button>
                 </div>
 
@@ -639,14 +585,6 @@ export interface ProductDetailProps {
                     <span>Please allocate all {quantity} pieces across sizes above before ordering</span>
                   </div>
                 )}
-
-                {/* Let Our Team Design It Modal Trigger */}
-                <div className="text-center pt-1">
-                  <LetOurTeamDesignModal
-                    productName={product.name}
-                    productSlug={product.slug}
-                  />
-                </div>
               </div>
 
               {/* Delivery Estimator */}
@@ -665,9 +603,8 @@ export interface ProductDetailProps {
         {/* Reviews Section */}
         <div className="mt-20">
           <ProductReviewsSection
+            productId={product.id}
             productName={product.name}
-            overallRating={product.rating}
-            totalReviews={product.reviewCount}
           />
         </div>
 
@@ -697,9 +634,9 @@ export interface ProductDetailProps {
         <StickyMobileBar
           productName={product.shortName}
           unitPrice={unitPrice}
-          productSlug={product.slug}
-          selectedColor={selectedColor}
           quantity={quantity}
+          onAddToCart={handleAddToCart}
+          onBuyNow={handleBuyNow}
         />
       </div >
     );

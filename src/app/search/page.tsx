@@ -58,8 +58,8 @@ function SearchContent() {
           mrp: r.mrp,
           minQty: 5,
           qtyStep: 1,
-          rating: 4.9,
-          reviewCount: 38,
+          rating: 0,
+          reviewCount: 0,
           template: r.template || r.slug,
           badges: ["Verified Proof"],
         }));

@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   Gift,
   Copy,
-  Star,
   Package,
   Play,
   PenTool,
@@ -180,20 +179,8 @@ export function HeroSection({ cmsHero, offeringProducts }: HeroSectionProps = {}
                 "Made in our own factory in Raipur CG. Dispatched in 24–48 hours across India."}
             </p>
 
-            {/* 4. Dual Social Proof Metric Card */}
-            <div className="inline-flex items-center divide-x divide-ink/15 rounded-2xl bg-paper-pure border border-ink shadow-[3px_3px_0px_#15101F] p-2 sm:p-2.5">
-              <div className="flex items-center gap-2.5 px-3">
-                <div className="w-8 h-8 rounded-xl bg-lime/40 border border-ink/20 flex items-center justify-center text-ink shrink-0">
-                  <Star className="w-4 h-4 fill-ink stroke-ink" />
-                </div>
-                <div className="text-left">
-                  <div className="flex items-center gap-1 font-display font-bold text-ink text-sm leading-none">
-                    <span>4.4</span>
-                    <span className="text-amber-500 text-xs">★★★★★</span>
-                  </div>
-                  <span className="text-[11px] text-ink/60 font-sans">3,400+ Reviews</span>
-                </div>
-              </div>
+            {/* 4. Order Delivery Metric Card */}
+            <div className="inline-flex items-center rounded-2xl bg-paper-pure border border-ink shadow-[3px_3px_0px_#15101F] p-2 sm:p-2.5">
               <div className="flex items-center gap-2.5 px-3">
                 <div className="w-8 h-8 rounded-xl bg-violet/15 border border-ink/20 flex items-center justify-center text-violet shrink-0">
                   <Package className="w-4 h-4" />

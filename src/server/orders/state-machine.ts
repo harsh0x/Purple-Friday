@@ -192,6 +192,37 @@ export function canTransition(
 }
 
 export type Order = StoredOrderRecord;
+export interface StoredPaymentRecord {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  amountPaise: number;
+  method: string; // RAZORPAY, UPI, BANK_TRANSFER, CASH, CHEQUE
+  reference?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
+  status: string; // CAPTURED, FAILED
+  recordedBy?: string | null;
+  createdAt: string;
+}
+
+export interface StoredRefundRecord {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  refundNumber: string;
+  amountPaise: number;
+  reason: string;
+  type: "RAZORPAY" | "MANUAL" | "COD";
+  reference?: string | null;
+  razorpayPaymentId?: string | null;
+  status: string; // PROCESSED, PENDING, FAILED
+  processedBy: string;
+  processedRole: string;
+  idempotencyKey: string;
+  createdAt: string;
+}
+
 export interface StoredOrderRecord {
   id: string;
   orderNumber: string;
@@ -204,6 +235,17 @@ export interface StoredOrderRecord {
   total: number; // in integer paise
   paymentMethod: string;
   paymentStatus: string;
+  paymentTerm?: "FULL" | "HALF" | "CALL";
+  amountDueNowPaise?: number;
+  paymentFailureReason?: string | null;
+  callDate?: string | null;
+  callWindow?: string | null;
+  callNote?: string | null;
+  callDoneAt?: string | null;
+  callDoneBy?: string | null;
+  idempotencyKey?: string | null;
+  payLinkTokenHash?: string | null;
+  payLinkExpiresAt?: string | null;
   address: Record<string, unknown>;
   customerEmail?: string;
   customerName?: string;
@@ -245,6 +287,8 @@ export interface StoredOrderRecord {
   rtoRiskOverrideReason?: string | null;
   rtoRiskOverriddenBy?: string | null;
   isPrepaidOnly?: boolean;
+  payments?: StoredPaymentRecord[];
+  refunds?: StoredRefundRecord[];
   createdAt: string;
   updatedAt: string;
   items: Array<{
@@ -273,12 +317,31 @@ export interface StoredOrderRecord {
 
 const globalForOrders = globalThis as unknown as {
   __pfOrderStore?: Map<string, StoredOrderRecord>;
+  __pfPaymentStore?: Map<string, StoredPaymentRecord>;
+  __pfRefundStore?: Map<string, StoredRefundRecord>;
+  __pfWebhookEventStore?: Map<string, { eventId: string; eventType: string; createdAt: string }>;
+  __pfLastWebhookAt?: string | null;
 };
 
-// Global in-memory registry fallback for dev / tests (shared across route bundles)
+// Global in-memory registries fallback for dev / tests (shared across route bundles)
 export const ORDER_STORE =
   globalForOrders.__pfOrderStore ??
   (globalForOrders.__pfOrderStore = new Map<string, StoredOrderRecord>());
+export const PAYMENT_STORE =
+  globalForOrders.__pfPaymentStore ??
+  (globalForOrders.__pfPaymentStore = new Map<string, StoredPaymentRecord>());
+export const REFUND_STORE =
+  globalForOrders.__pfRefundStore ??
+  (globalForOrders.__pfRefundStore = new Map<string, StoredRefundRecord>());
+export const WEBHOOK_EVENT_STORE =
+  globalForOrders.__pfWebhookEventStore ??
+  (globalForOrders.__pfWebhookEventStore = new Map<string, { eventId: string; eventType: string; createdAt: string }>());
+export function getLastWebhookReceivedAt(): string | null {
+  return globalForOrders.__pfLastWebhookAt ?? null;
+}
+export function setLastWebhookReceivedAt(iso: string): void {
+  globalForOrders.__pfLastWebhookAt = iso;
+}
 
 export async function getOrderByIdOrNumber(identifier: string): Promise<StoredOrderRecord | null> {
   try {

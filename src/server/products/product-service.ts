@@ -185,7 +185,7 @@ export function initializeDefaultProducts(): void {
       specChips: p.specChips,
       minQty: p.minQty,
       qtyStep: p.qtyStep,
-      gstRate: 0.18,
+      gstRate: 0.05,
       active: !p.archived,
       status: p.archived ? "ARCHIVED" : "ACTIVE",
       isBestSeller: p.isBestSeller,

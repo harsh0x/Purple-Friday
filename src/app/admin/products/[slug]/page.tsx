@@ -37,7 +37,7 @@ export default function AdminProductEditPage({ params }: PageProps) {
   const [audience, setAudience] = useState<"TEAM" | "GIFTING" | "BOTH">("BOTH");
   const [minQty, setMinQty] = useState(5);
   const [qtyStep, setQtyStep] = useState(1);
-  const [gstRate, setGstRate] = useState(0.18);
+  const [gstRate, setGstRate] = useState(0.05);
   const [active, setActive] = useState(true);
   const [isBestSeller, setIsBestSeller] = useState(false);
   const [seoTitle, setSeoTitle] = useState("");
@@ -441,9 +441,9 @@ export default function AdminProductEditPage({ params }: PageProps) {
                   onChange={(e) => setGstRate(parseFloat(e.target.value))}
                   className="w-full px-3 py-2 text-xs font-mono border border-ink/10 rounded-xl focus:outline-none focus:border-violet bg-white"
                 >
-                  <option value={0.18}>18% (Standard Apparel & Custom Merchandise)</option>
+                  <option value={0.05}>5% (Standard Apparel & Custom Merchandise)</option>
                   <option value={0.12}>12% (Concessional Goods)</option>
-                  <option value={0.05}>5% (Special Items)</option>
+                  <option value={0.18}>18% (Other Items)</option>
                 </select>
               </div>
             </div>

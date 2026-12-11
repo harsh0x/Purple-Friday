@@ -97,12 +97,12 @@ export async function middleware(request: NextRequest) {
   // Content-Security-Policy in ENFORCING mode for production security
   const cspHeader = [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${process.env.NODE_ENV !== "production" ? "'unsafe-eval'" : ""}`.trim(),
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://checkout.razorpay.com ${process.env.NODE_ENV !== "production" ? "'unsafe-eval'" : ""}`.trim(),
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
     `img-src 'self' blob: data: https://images.unsplash.com https://res.cloudinary.com`,
     `font-src 'self' data: https://fonts.gstatic.com`,
-    `frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com`,
-    `connect-src 'self' https://api.resend.com`,
+    `frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com`,
+    `connect-src 'self' https://api.resend.com https://api.razorpay.com https://lumberjack.razorpay.com`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

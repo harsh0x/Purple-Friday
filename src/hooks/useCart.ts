@@ -9,6 +9,7 @@ export interface CartItem extends CartItemInput {
   slug?: string;
   unitPrice?: number;
   template?: string;
+  image?: string;
 }
 
 interface CartStore {

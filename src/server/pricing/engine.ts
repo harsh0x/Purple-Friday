@@ -9,7 +9,7 @@
  * - Computes: slab unit price, MOQ/step checks, bundle pricing, coupon caps, shipping, and state GST breakdown
  */
 
-export const DEFAULT_GST_RATE = 0.18; // 18% standard GST for merchandise in India
+export const DEFAULT_GST_RATE = 0.05; // 5% standard GST for apparel & merchandise in India
 export const FREE_SHIPPING_THRESHOLD_PAISE = 250000; // ₹2,500 in paise
 export const STANDARD_SHIPPING_FEE_PAISE = 15000; // ₹150 in paise
 export const DEFAULT_SELLER_STATE = "Karnataka";

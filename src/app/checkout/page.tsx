@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
-  ShieldCheck,
   Truck,
   CreditCard,
   User,
@@ -13,9 +12,20 @@ import {
   CheckCircle2,
   Sparkles,
   Loader2,
+  PhoneCall,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
+import { CartItemThumbnail } from "@/components/product/CartItemThumbnail";
+import {
+  PAYMENT_TERM_OPTIONS,
+  CALL_TIME_WINDOWS,
+  PaymentTerm,
+  CallTimeWindow,
+  computePaymentTermAmounts,
+  getNext7CallDates,
+  normalizeIndianPhone10,
+} from "@/lib/payment-terms";
 
 declare global {
   interface Window {
@@ -84,7 +94,12 @@ export default function CheckoutPage() {
   const [gstin, setGstin] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"RAZORPAY" | "COD">("RAZORPAY");
+  const [confirmingPayment, setConfirmingPayment] = useState(false);
+  const [paymentTerm, setPaymentTerm] = useState<PaymentTerm>("FULL");
+  const [callDate, setCallDate] = useState<string>(() => getNext7CallDates()[0]?.value || "");
+  const [callWindow, setCallWindow] = useState<CallTimeWindow>(CALL_TIME_WINDOWS[0]);
+  const [callNote, setCallNote] = useState("");
+  const [isTestMode, setIsTestMode] = useState(false);
   const [gstCreditEligible, setGstCreditEligible] = useState(false);
 
   // PIN code auto-fill
@@ -104,7 +119,7 @@ export default function CheckoutPage() {
     setGstCreditEligible(gstinRegex.test(gstin.toUpperCase()));
   }, [gstin]);
 
-  // Calculate cart subtotal & GST
+  // Calculate cart subtotal & 5% GST (GST-inclusive display)
   const subtotal = cart.items.reduce(
     (acc, item) => acc + (item.unitPrice || 100) * item.qty,
     0
@@ -112,8 +127,11 @@ export default function CheckoutPage() {
   const discount = cart.couponCode === "FIRSTORDER" ? Math.round(subtotal * 0.1) : 0;
   const shipping = subtotal - discount >= 2500 ? 0 : 150;
   const taxable = subtotal - discount;
-  const gst = Math.round(taxable * 0.18);
-  const total = taxable + gst + shipping;
+  const gst = Math.max(0, taxable - Math.round(taxable / 1.05));
+  const total = taxable + shipping;
+  const totalPaise = Math.round(total * 100);
+  const termAmounts = computePaymentTermAmounts(totalPaise, paymentTerm);
+  const callDates = getNext7CallDates();
 
   const handleProceedToDelivery = (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,12 +163,20 @@ export default function CheckoutPage() {
       return;
     }
 
+    if ((paymentTerm === "HALF" || paymentTerm === "CALL") && !normalizeIndianPhone10(phone)) {
+      toast.error("Please enter a valid 10-digit Indian mobile number.");
+      setStage(1);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/orders", {
+      const res = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          idempotencyKey,
+          paymentTerm,
           customerName: name,
           customerEmail: email,
           customerPhone: phone,
@@ -171,16 +197,27 @@ export default function CheckoutPage() {
             designId: i.designId,
           })),
           couponCode: cart.couponCode || undefined,
-          idempotencyKey,
+          callDate: paymentTerm === "CALL" ? callDate : undefined,
+          callWindow: paymentTerm === "CALL" ? callWindow : undefined,
+          callNote: paymentTerm === "CALL" && callNote.trim() ? callNote.trim() : undefined,
         }),
       });
 
       const orderData = await res.json();
-      if (!res.ok || !orderData.success) {
+      if (!res.ok || !orderData.orderNumber) {
         throw new Error(orderData.error || "Order creation failed.");
       }
 
-      const saveSnapshotAndRedirect = (method: "RAZORPAY" | "COD", payStatus: "PAID" | "PENDING") => {
+      if (typeof orderData.keyId === "string" && orderData.keyId.startsWith("rzp_test_")) {
+        setIsTestMode(true);
+      }
+
+      const saveSnapshotAndRedirect = (
+        method: string,
+        payStatus: "PAID" | "PARTIALLY_PAID" | "PENDING",
+        paidPaise: number,
+        balancePaise: number
+      ) => {
         const orderSnapshot = {
           orderNumber: orderData.orderNumber,
           customerName: name,
@@ -213,6 +250,11 @@ export default function CheckoutPage() {
           status: "ORDER_PLACED",
           paymentMethod: method,
           paymentStatus: payStatus,
+          paymentTerm,
+          advancePaidPaise: paidPaise,
+          balanceDuePaise: balancePaise,
+          callDate: paymentTerm === "CALL" ? callDate : undefined,
+          callWindow: paymentTerm === "CALL" ? callWindow : undefined,
           createdAt: new Date().toISOString(),
         };
 
@@ -224,46 +266,28 @@ export default function CheckoutPage() {
         }
 
         cart.clearCart();
-        const targetUrl = orderData.token
-          ? `/order/${orderData.orderNumber}/confirmation?token=${encodeURIComponent(orderData.token)}`
-          : `/order/${orderData.orderNumber}/confirmation`;
-        router.push(targetUrl);
+        router.push(`/order/${orderData.orderNumber}/confirmation`);
       };
 
-      if (paymentMethod === "COD") {
-        toast.success("Order placed successfully!");
-        saveSnapshotAndRedirect("COD", "PENDING");
+      if (paymentTerm === "CALL") {
+        toast.success("Call booked and order placed!");
+        saveSnapshotAndRedirect("CALL_BOOKING", "PENDING", 0, totalPaise);
         return;
-      }
-
-      // Razorpay Online Payment Flow
-      const rzpOrderRes = await fetch("/api/razorpay/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderNumber: orderData.orderNumber,
-          amountPaise: Math.round((orderData.total ?? total) * 100),
-          paymentToken: orderData.paymentToken,
-        }),
-      });
-      const rzpOrderData = await rzpOrderRes.json();
-      if (!rzpOrderRes.ok || !rzpOrderData.success) {
-        throw new Error(rzpOrderData.error || "Unable to initialize Razorpay checkout.");
       }
 
       const scriptLoaded = await loadRazorpayScript();
       if (!scriptLoaded || !window.Razorpay) {
-        throw new Error("Failed to load Razorpay checkout SDK. Please check your connection.");
+        throw new Error("Could not load Razorpay checkout. Please check your connection and try again.");
       }
 
       const rzp = new window.Razorpay({
-        key: rzpOrderData.keyId,
-        amount: rzpOrderData.amount,
-        currency: rzpOrderData.currency || "INR",
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
         name: "Purple Friday",
         description: `Order #${orderData.orderNumber}`,
-        order_id: rzpOrderData.razorpayOrderId,
-        prefill: {
+        order_id: orderData.razorpayOrderId,
+        prefill: orderData.prefill || {
           name,
           email,
           contact: phone,
@@ -274,37 +298,71 @@ export default function CheckoutPage() {
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          setConfirmingPayment(true);
           try {
-            const verifyRes = await fetch("/api/razorpay/verify", {
+            const verifyRes = await fetch("/api/payments/verify", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 orderNumber: orderData.orderNumber,
-                ...response,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
               }),
             });
             const verifyData = await verifyRes.json();
             if (!verifyRes.ok || !verifyData.success) {
-              throw new Error(verifyData.error || "Payment verification failed.");
+              // Poll order status every 2s for up to 20s in case webhook settles first
+              let settledStatus: "PAID" | "PARTIALLY_PAID" | null = null;
+              for (let attempt = 0; attempt < 10; attempt++) {
+                await new Promise((r) => setTimeout(r, 2000));
+                const checkRes = await fetch(`/api/orders/${encodeURIComponent(orderData.orderNumber)}`);
+                if (checkRes.ok) {
+                  const checkData = await checkRes.json();
+                  const ps = checkData?.order?.paymentStatus;
+                  if (ps === "PAID" || ps === "PARTIALLY_PAID") {
+                    settledStatus = ps;
+                    break;
+                  }
+                }
+              }
+              if (!settledStatus) {
+                throw new Error(verifyData.error || "Payment verification failed.");
+              }
+              toast.success("Payment received! Order confirmed.");
+              saveSnapshotAndRedirect(
+                "RAZORPAY",
+                settledStatus,
+                orderData.amount,
+                Math.max(0, totalPaise - orderData.amount)
+              );
+              return;
             }
-            toast.success("Payment verified! Order confirmed.");
-            saveSnapshotAndRedirect("RAZORPAY", "PAID");
+            const nextStatus = verifyData.paymentStatus === "PARTIALLY_PAID" ? "PARTIALLY_PAID" : "PAID";
+            toast.success("Payment received! Order confirmed.");
+            saveSnapshotAndRedirect(
+              "RAZORPAY",
+              nextStatus,
+              orderData.amount,
+              verifyData.balanceDuePaise ?? Math.max(0, totalPaise - orderData.amount)
+            );
           } catch (verifyErr: unknown) {
             const msg = verifyErr instanceof Error ? verifyErr.message : "Payment verification failed.";
             toast.error(msg);
+            setConfirmingPayment(false);
             setIsSubmitting(false);
           }
         },
         modal: {
           ondismiss: () => {
-            toast.info("Payment cancelled. You can retry or switch to Cash on Delivery.");
+            toast.info("Payment window closed. Your order is saved as pending so you can retry.");
             setIsSubmitting(false);
           },
         },
       });
 
-      rzp.on("payment.failed", (resp) => {
-        toast.error(resp?.error?.description || "Payment failed. Please try again.");
+      rzp.on("payment.failed", () => {
+        toast.error("Payment could not be completed. Please try again.");
         setIsSubmitting(false);
       });
 
@@ -528,7 +586,7 @@ export default function CheckoutPage() {
                 <div className="pt-2 border-t border-pf-ink/10">
                   <label className="block text-xs font-mono uppercase tracking-wider text-pf-ink/80 mb-1 flex items-center justify-between">
                     <span>Company GSTIN (Optional)</span>
-                    <span className="text-pf-violet font-bold text-[11px]">18% ITC Credit</span>
+                    <span className="text-pf-violet font-bold text-[11px]">5% ITC Credit</span>
                   </label>
                   <input
                     type="text"
@@ -582,77 +640,152 @@ export default function CheckoutPage() {
                   {gstin && <div className="text-pf-violet font-semibold">GSTIN: {gstin}</div>}
                 </div>
 
-                {/* Payment Options */}
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("RAZORPAY")}
-                    className={`w-full text-left border-2 rounded-xl p-5 flex items-start justify-between transition-all ${paymentMethod === "RAZORPAY"
-                      ? "border-pf-violet bg-pf-lilac/10"
-                      : "border-pf-ink/15 bg-white hover:border-pf-ink/40"
-                      }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-pf-violet/10 flex items-center justify-center text-pf-violet shrink-0 mt-0.5">
-                        <CreditCard className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-sm text-pf-ink">
-                          Pay Online via Razorpay (UPI, Cards, NetBanking)
-                        </div>
-                        <p className="text-xs text-pf-ink/70 mt-1 leading-relaxed">
-                          Instant secure checkout with 256-bit HMAC verification.
-                        </p>
-                      </div>
-                    </div>
-                    {paymentMethod === "RAZORPAY" && (
-                      <CheckCircle2 className="w-5 h-5 text-pf-violet shrink-0 mt-0.5" />
-                    )}
-                  </button>
+                {/* Test Mode Banner */}
+                {isTestMode && (
+                  <div className="px-3.5 py-2 rounded-lg border border-amber-400 bg-amber-50 text-amber-900 font-mono text-xs font-bold">
+                    TEST MODE — Razorpay sandbox payments only
+                  </div>
+                )}
 
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("COD")}
-                    className={`w-full text-left border-2 rounded-xl p-5 flex items-start justify-between transition-all ${paymentMethod === "COD"
-                      ? "border-pf-violet bg-pf-lilac/10"
-                      : "border-pf-ink/15 bg-white hover:border-pf-ink/40"
-                      }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-pf-violet/10 flex items-center justify-center text-pf-violet shrink-0 mt-0.5">
-                        <ShieldCheck className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-sm text-pf-ink">Cash on Delivery / Pay later</div>
-                        <p className="text-xs text-pf-ink/70 mt-1 leading-relaxed">
-                          Pay when your order arrives. We will confirm your order and send your design proof for approval.
-                        </p>
-                      </div>
-                    </div>
-                    {paymentMethod === "COD" && (
-                      <CheckCircle2 className="w-5 h-5 text-pf-violet shrink-0 mt-0.5" />
-                    )}
-                  </button>
+                {/* Confirming Payment Overlay */}
+                {confirmingPayment && (
+                  <div className="p-4 rounded-xl border-2 border-pf-violet bg-pf-lilac/20 flex items-center gap-3 font-mono text-xs font-bold text-pf-ink">
+                    <Loader2 className="w-4 h-4 animate-spin text-pf-violet shrink-0" />
+                    <span>Confirming your payment...</span>
+                  </div>
+                )}
+
+                {/* 3 Payment Terms Radio Cards */}
+                <div className="space-y-3" role="radiogroup" aria-label="Payment terms">
+                  {PAYMENT_TERM_OPTIONS.map((opt) => {
+                    const amounts = computePaymentTermAmounts(totalPaise, opt.value);
+                    const payNowRupees = Math.round(amounts.amountDueNowPaise / 100);
+                    const balanceRupees = Math.round(amounts.balanceDuePaise / 100);
+                    const selected = paymentTerm === opt.value;
+                    return (
+                      <label
+                        key={opt.value}
+                        className={`block w-full text-left border-2 rounded-xl p-4 sm:p-5 cursor-pointer transition-all ${
+                          selected
+                            ? "border-pf-violet bg-pf-lilac/10"
+                            : "border-pf-ink/15 bg-white hover:border-pf-ink/40"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3">
+                            <input
+                              type="radio"
+                              name="paymentTerm"
+                              value={opt.value}
+                              checked={selected}
+                              onChange={() => setPaymentTerm(opt.value)}
+                              className="mt-1 accent-pf-violet"
+                            />
+                            <div>
+                              <div className="font-bold text-sm text-pf-ink flex items-center gap-2">
+                                {opt.value === "CALL" ? (
+                                  <PhoneCall className="w-4 h-4 text-pf-violet" />
+                                ) : (
+                                  <CreditCard className="w-4 h-4 text-pf-violet" />
+                                )}
+                                <span>{opt.label}</span>
+                              </div>
+                              <p className="text-xs text-pf-ink/70 mt-1 leading-relaxed">
+                                {opt.description}
+                              </p>
+                              <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-xs">
+                                <span className="font-bold text-pf-violet">
+                                  Pay now: ₹{payNowRupees.toLocaleString("en-IN")}
+                                </span>
+                                <span className="text-pf-ink/60">
+                                  Balance: ₹{balanceRupees.toLocaleString("en-IN")}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          {selected && (
+                            <CheckCircle2 className="w-5 h-5 text-pf-violet shrink-0 mt-0.5" />
+                          )}
+                        </div>
+
+                        {opt.value === "CALL" && selected && (
+                          <div className="mt-4 pt-4 border-t border-pf-ink/15 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block font-mono text-[11px] font-bold uppercase text-pf-ink/75 mb-1">
+                                Preferred Date (Next 7 Days)
+                              </label>
+                              <select
+                                value={callDate}
+                                onChange={(e) => setCallDate(e.target.value)}
+                                className="w-full px-3 py-2 bg-white border border-pf-ink/20 rounded-lg text-xs font-mono text-pf-ink"
+                              >
+                                {callDates.map((d) => (
+                                  <option key={d.value} value={d.value}>
+                                    {d.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block font-mono text-[11px] font-bold uppercase text-pf-ink/75 mb-1">
+                                Time Window (IST)
+                              </label>
+                              <select
+                                value={callWindow}
+                                onChange={(e) => setCallWindow(e.target.value as CallTimeWindow)}
+                                className="w-full px-3 py-2 bg-white border border-pf-ink/20 rounded-lg text-xs font-mono text-pf-ink"
+                              >
+                                {CALL_TIME_WINDOWS.map((w) => (
+                                  <option key={w} value={w}>
+                                    {w} IST
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="block font-mono text-[11px] font-bold uppercase text-pf-ink/75 mb-1">
+                                Optional Note
+                              </label>
+                              <input
+                                type="text"
+                                maxLength={300}
+                                value={callNote}
+                                onChange={(e) => setCallNote(e.target.value)}
+                                placeholder="Any custom sizing or delivery timing notes..."
+                                className="w-full px-3 py-2 bg-white border border-pf-ink/20 rounded-lg text-xs font-sans text-pf-ink"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </label>
+                    );
+                  })}
                 </div>
 
                 <button
                   type="button"
                   onClick={handlePlaceOrder}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || confirmingPayment}
                   className="w-full py-4 bg-pf-violet text-white font-mono text-sm uppercase tracking-wider font-bold rounded-xl hover:bg-pf-violet/90 transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
                 >
-                  {isSubmitting ? (
+                  {isSubmitting || confirmingPayment ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>{paymentMethod === "RAZORPAY" ? "Opening Razorpay..." : "Placing Your Order..."}</span>
+                      <span>
+                        {confirmingPayment
+                          ? "Confirming your payment..."
+                          : paymentTerm === "CALL"
+                            ? "Booking Call..."
+                            : "Processing Payment..."}
+                      </span>
                     </>
                   ) : (
                     <>
                       <CheckCircle2 className="w-5 h-5" />
                       <span>
-                        {paymentMethod === "RAZORPAY"
-                          ? `Pay ₹${total.toLocaleString("en-IN")} with Razorpay`
-                          : `Place Order • ₹${total.toLocaleString("en-IN")}`}
+                        {paymentTerm === "CALL"
+                          ? "Book a call & place order"
+                          : `Place order and pay • ₹${Math.round(termAmounts.amountDueNowPaise / 100).toLocaleString("en-IN")}`}
                       </span>
                     </>
                   )}
@@ -669,14 +802,20 @@ export default function CheckoutPage() {
 
             <div className="space-y-3 max-h-60 overflow-y-auto">
               {cart.items.map((item) => (
-                <div key={item.optionKey} className="flex items-center justify-between text-xs">
-                  <div>
-                    <div className="font-semibold text-pf-ink">{item.name}</div>
-                    <div className="text-pf-ink/60 font-mono">
-                      Qty: {item.qty} × ₹{item.unitPrice}
+                <div key={item.optionKey} className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <CartItemThumbnail
+                      item={item}
+                      className="h-12 w-12 p-1 bg-pf-paper rounded border border-pf-ink/15 shrink-0 flex items-center justify-center overflow-hidden"
+                    />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-pf-ink truncate">{item.name}</div>
+                      <div className="text-pf-ink/60 font-mono">
+                        Qty: {item.qty} × ₹{item.unitPrice}
+                      </div>
                     </div>
                   </div>
-                  <div className="font-mono font-bold text-pf-ink">
+                  <div className="font-mono font-bold text-pf-ink shrink-0">
                     ₹{((item.unitPrice || 100) * item.qty).toLocaleString("en-IN")}
                   </div>
                 </div>
@@ -701,10 +840,23 @@ export default function CheckoutPage() {
                 <span>{shipping === 0 ? "FREE" : `₹${shipping}`}</span>
               </div>
 
-              <div className="flex justify-between text-pf-ink/70">
-                <span>GST (18% Input Credit):</span>
-                <span>₹{gst.toLocaleString("en-IN")}</span>
-              </div>
+              {stateName.trim().toLowerCase() === "karnataka" ? (
+                <>
+                  <div className="flex justify-between text-pf-ink/70">
+                    <span>CGST (2.5%):</span>
+                    <span>₹{Math.round(gst / 2).toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="flex justify-between text-pf-ink/70">
+                    <span>SGST (2.5%):</span>
+                    <span>₹{(gst - Math.round(gst / 2)).toLocaleString("en-IN")}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex justify-between text-pf-ink/70">
+                  <span>IGST (5%):</span>
+                  <span>₹{gst.toLocaleString("en-IN")}</span>
+                </div>
+              )}
 
               <div className="pt-2 border-t border-pf-ink/20 flex justify-between font-bold text-base text-pf-ink">
                 <span>Grand Total:</span>

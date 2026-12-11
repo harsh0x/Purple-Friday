@@ -88,8 +88,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       mrp: p.mrp,
       minQty: p.minQty,
       qtyStep: p.qtyStep,
-      rating: p.rating || 4.9,
-      reviewCount: p.reviewCount || 38,
+      rating: p.rating || 0,
+      reviewCount: p.reviewCount || 0,
       badges: p.badges,
       template: p.template || p.slug,
       color: p.colors?.[0]?.hex || "#FFFFFF",
@@ -139,13 +139,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           },
         })),
       },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: product.rating,
-        reviewCount: product.reviewCount,
-        bestRating: "5",
-        worstRating: "1",
-      },
+      ...(product.reviewCount > 0 && product.rating > 0
+        ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: product.rating,
+              reviewCount: product.reviewCount,
+              bestRating: "5",
+              worstRating: "1",
+            },
+          }
+        : {}),
     };
 
     const breadcrumbJsonLd = {

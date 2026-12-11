@@ -16,6 +16,7 @@ import {
   toPaise,
   toRupees,
   roundHalfUp,
+  DEFAULT_GST_RATE,
   calculateGstBreakdown,
 } from "@/server/pricing/engine";
 import { getProductByIdOrSlug } from "@/server/products/product-service";
@@ -111,7 +112,7 @@ function initializeDefaultQuotes() {
 
   const subtotalPaise = 5400000; // ₹54,000
   const shippingPaise = 0; // Free corporate freight
-  const tax = calculateGstBreakdown(subtotalPaise, 0.18, "Karnataka", "Karnataka");
+  const tax = calculateGstBreakdown(subtotalPaise, DEFAULT_GST_RATE, "Karnataka", "Karnataka");
 
   const q: QuoteData = {
     id: "quote_corp_1001",
@@ -244,7 +245,7 @@ export async function buildQuote(
     const lineTotalPaise = roundHalfUp(negotiatedPaise * it.qty);
     subtotalPaise += lineTotalPaise;
 
-    const taxableBasePaise = roundHalfUp(lineTotalPaise / 1.18);
+    const taxableBasePaise = roundHalfUp(lineTotalPaise / (1 + DEFAULT_GST_RATE));
     const gstAmountPaise = lineTotalPaise - taxableBasePaise;
 
     processedItems.push({
@@ -268,7 +269,7 @@ export async function buildQuote(
   const advancePaise = roundHalfUp((totalPaise * advancePercent) / 100);
 
   const placeOfSupply = data.placeOfSupply || "Karnataka";
-  const tax = calculateGstBreakdown(subtotalPaise, 0.18, placeOfSupply, "Karnataka");
+  const tax = calculateGstBreakdown(subtotalPaise, DEFAULT_GST_RATE, placeOfSupply, "Karnataka");
 
   const validDays = data.validDays || 15;
   const validUntil = new Date(Date.now() + validDays * 86400000).toISOString();

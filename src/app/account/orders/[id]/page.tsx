@@ -12,6 +12,7 @@ import {
   RotateCcw,
   AlertCircle,
   MapPin,
+  CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
 import { StoredOrder } from "@/lib/orders";
@@ -30,6 +31,72 @@ export default function OrderDetailPage({ params }: PageProps) {
   const [order, setOrder] = useState<StoredOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [zoomProof, setZoomProof] = useState(false);
+  const [payingOnline, setPayingOnline] = useState(false);
+
+  const handleOnlinePayment = async () => {
+    if (!order) return;
+    setPayingOnline(true);
+    try {
+      const res = await fetch("/api/payments/balance-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber: order.orderNumber }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.razorpayOrderId) {
+        throw new Error(json.error || "Unable to start Razorpay checkout.");
+      }
+      if (!window.Razorpay) {
+        await new Promise<void>((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://checkout.razorpay.com/v1/checkout.js";
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error("Failed to load Razorpay SDK."));
+          document.body.appendChild(s);
+        });
+      }
+      if (!window.Razorpay) throw new Error("Razorpay SDK unavailable.");
+      const rzp = new window.Razorpay({
+        key: json.keyId,
+        amount: json.amount,
+        currency: json.currency || "INR",
+        name: "Purple Friday",
+        description: `Order #${order.orderNumber}`,
+        order_id: json.razorpayOrderId,
+        prefill: json.prefill,
+        theme: { color: "#6A2CFF" },
+        handler: async (resp: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          const verifyRes = await fetch("/api/payments/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderNumber: order.orderNumber, ...resp }),
+          });
+          const verifyData = await verifyRes.json();
+          if (!verifyRes.ok || !verifyData.success) {
+            toast.error(verifyData.error || "Payment verification failed.");
+          } else {
+            toast.success("Payment received!");
+            await loadOrder();
+          }
+          setPayingOnline(false);
+        },
+        modal: { ondismiss: () => setPayingOnline(false) },
+      });
+      rzp.on("payment.failed", () => {
+        toast.error("Payment failed. Please try again.");
+        setPayingOnline(false);
+      });
+      rzp.open();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Payment failed.");
+      setPayingOnline(false);
+    }
+  };
 
   // Proof action states
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
@@ -851,14 +918,84 @@ export default function OrderDetailPage({ params }: PageProps) {
                   <span>Shipping Fee:</span>
                   <span>{order.shipping === 0 ? "FREE" : `₹${order.shipping}`}</span>
                 </div>
-                <div className="flex justify-between text-pf-ink/70">
-                  <span>GST 18% (Input Credit):</span>
-                  <span>₹{order.gst.toLocaleString("en-IN")}</span>
-                </div>
+                {order.shippingAddress?.state?.trim().toLowerCase() === "karnataka" ? (
+                  <>
+                    <div className="flex justify-between text-pf-ink/70">
+                      <span>CGST (2.5%):</span>
+                      <span>₹{Math.round(order.gst / 2).toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="flex justify-between text-pf-ink/70">
+                      <span>SGST (2.5%):</span>
+                      <span>₹{(order.gst - Math.round(order.gst / 2)).toLocaleString("en-IN")}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-pf-ink/70">
+                    <span>IGST (5%):</span>
+                    <span>₹{order.gst.toLocaleString("en-IN")}</span>
+                  </div>
+                )}
                 <div className="pt-2 border-t border-pf-ink/20 flex justify-between font-bold text-sm text-pf-ink">
                   <span>Grand Total:</span>
                   <span className="text-pf-violet">₹{order.total.toLocaleString("en-IN")}</span>
                 </div>
+                <div className="flex justify-between text-pf-ink/70 pt-1">
+                  <span>Payment Term:</span>
+                  <span>
+                    {order.paymentTerm === "HALF"
+                      ? "Pay 50%"
+                      : order.paymentTerm === "CALL"
+                        ? "Book a call with us"
+                        : "Pay 100%"}
+                  </span>
+                </div>
+                {order.paymentTerm === "CALL" && order.callDate && (
+                  <div className="flex justify-between text-pf-violet font-semibold">
+                    <span>Call Time:</span>
+                    <span>{order.callDate} ({order.callWindow} IST)</span>
+                  </div>
+                )}
+                {typeof order.advancePaidPaise === "number" && (
+                  <div className="flex justify-between text-emerald-700 font-bold">
+                    <span>Paid:</span>
+                    <span>₹{Math.round(order.advancePaidPaise / 100).toLocaleString("en-IN")}</span>
+                  </div>
+                )}
+                {typeof order.balanceDuePaise === "number" && order.balanceDuePaise > 0 && (
+                  <div className="flex justify-between text-amber-700 font-bold">
+                    <span>Balance Due:</span>
+                    <span>₹{Math.round(order.balanceDuePaise / 100).toLocaleString("en-IN")}</span>
+                  </div>
+                )}
+
+                {order.paymentStatus === "PARTIALLY_PAID" && (order.balanceDuePaise ?? 0) > 0 && (
+                  <button
+                    type="button"
+                    disabled={payingOnline}
+                    onClick={handleOnlinePayment}
+                    className="mt-3 w-full py-2.5 bg-pf-violet text-white font-mono text-xs font-bold uppercase rounded-xl flex items-center justify-center gap-2 hover:bg-pf-violet/90 disabled:opacity-50"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>
+                      {payingOnline
+                        ? "Processing..."
+                        : `Pay remaining ₹${Math.round((order.balanceDuePaise ?? 0) / 100).toLocaleString("en-IN")}`}
+                    </span>
+                  </button>
+                )}
+
+                {order.paymentStatus === "PENDING" &&
+                  (order.paymentTerm === "FULL" || order.paymentTerm === "HALF") && (
+                    <button
+                      type="button"
+                      disabled={payingOnline}
+                      onClick={handleOnlinePayment}
+                      className="mt-3 w-full py-2.5 bg-pf-ink text-white font-mono text-xs font-bold uppercase rounded-xl flex items-center justify-center gap-2 hover:bg-pf-violet disabled:opacity-50"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      <span>{payingOnline ? "Opening Razorpay..." : "Retry payment"}</span>
+                    </button>
+                  )}
               </div>
             </div>
           </div>

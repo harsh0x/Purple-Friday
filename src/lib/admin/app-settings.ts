@@ -10,6 +10,8 @@ export interface StoreDetails {
   whatsappNumber: string;
   timeZone: string;
   currency: string;
+  defaultGstRate: number;
+  sellerState: string;
 }
 
 export const DEFAULT_STORE_DETAILS: StoreDetails = {
@@ -20,6 +22,8 @@ export const DEFAULT_STORE_DETAILS: StoreDetails = {
   whatsappNumber: "+91 98765 43210",
   timeZone: "Asia/Kolkata (IST, UTC+05:30)",
   currency: "INR (₹, paise)",
+  defaultGstRate: 5,
+  sellerState: "Karnataka",
 };
 
 export interface CodSettings {

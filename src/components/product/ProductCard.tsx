@@ -125,14 +125,16 @@ export function ProductCard({
               </div>
             </Link>
 
-            {/* Rating */}
-            <div className="mb-1.5">
-              <Rating
-                score={product.rating || 4.9}
-                totalReviews={product.reviewCount || 48}
-                size="sm"
-              />
-            </div>
+            {/* Rating (shown only when product has verified approved reviews) */}
+            {(product.reviewCount ?? 0) > 0 && (product.rating ?? 0) > 0 && (
+              <div className="mb-1.5">
+                <Rating
+                  score={product.rating!}
+                  totalReviews={product.reviewCount!}
+                  size="sm"
+                />
+              </div>
+            )}
 
             {/* Product Name */}
               <Link href={productUrl}>

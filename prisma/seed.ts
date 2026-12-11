@@ -1,4 +1,4 @@
-import { PrismaClient, UserRole, Audience, ReviewStatus, CouponType } from "@prisma/client";
+import { PrismaClient, UserRole, Audience, CouponType } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -923,74 +923,7 @@ async function main() {
   }
   console.log(`[seed] ${products.length} Products seeded with tier pricing and options.`);
 
-  // 5. Seed 50+ Approved Customer Reviews
-  const reviewAuthors = [
-    { name: "Rohit Deshmukh", role: "VP Engineering", company: "Fintech Scaleup" },
-    { name: "Ananya Sen", role: "HR Lead", company: "Zomato Partner Office" },
-    { name: "Karthik Raja", role: "Co-Founder", company: "Bengaluru Tech Lab" },
-    { name: "Meera Nair", role: "Events Convenor", company: "IIT Madras Alumni" },
-    { name: "Arjun Mehta", role: "Marketing Director", company: "D2C Brand House" },
-    { name: "Pooja Hegde", role: "Procurement Manager", company: "Kolkata IT Park" },
-    { name: "Vikram Singhania", role: "Operations Lead", company: "Gurugram Logistics" },
-    { name: "Siddharth Jain", role: "Campus Ambassador", company: "BITS Pilani" },
-    { name: "Divya Krishnan", role: "Design Lead", company: "Creative Studio BLR" },
-    { name: "Tanmay Bhasin", role: "Founder", company: "DevAgency Delhi" },
-  ];
-
-  const reviewTitles = [
-    "Flawless print alignment and crisp offset detail",
-    "Exceeded expectations for our 200-person summit",
-    "Neodymium magnets are remarkably strong",
-    "Proof approval before print saved us from a costly logo error",
-    "Piqué polo fabric feels on par with Lacoste or Ralph Lauren",
-    "Delivery arrived 2 days ahead of schedule in Mumbai",
-    "Colors matched our official brand hex codes 1:1",
-    "Laser engraving on the brass pens looks exceptionally crisp",
-    "Seamless GST invoice with 18% input credit received instantly",
-    "Our team loved the 240 GSM oversized tees, ordering 100 more",
-  ];
-
-  const reviewBodies = [
-    "We ordered 150 magnetic badges for our annual engineering conclave. The offset print quality was razor-sharp and the magnetic clasp held firmly through suits and shirts without piercing any fabric.",
-    "The digital proof system was a game changer. The studio showed us a 3D preview, we adjusted our vector positioning by 4mm, and the final production polo shirts came out exactly as rendered.",
-    "Ordered 75 vacuum-insulated bottles with laser-etched startup logos. Powder coating is smooth and water stays iced cold throughout our entire 10-hour hackathon.",
-    "Best tier pricing we found across India. We saved nearly 35% by ordering in bulk for our college orientation batches. Zero defectives in a 300-piece drop.",
-    "Heavyweight 320 GSM hoodies are plush, warm, and the Tajima embroidery on the chest is dense with zero loose threads. Absolute five-star service.",
-  ];
-
-  // Demo reviews are strictly forbidden in production
-  if (process.env.NODE_ENV === "production") {
-    console.log("[seed] Production environment detected: skipping demo reviews.");
-    return;
-  }
-
-  // Fetch all created products to distribute reviews
-  const allProducts = await prisma.product.findMany();
-  await prisma.review.deleteMany(); // Reset reviews
-
-  let reviewCount = 0;
-  for (let i = 0; i < 54; i++) {
-    const product = allProducts[i % allProducts.length];
-    const author = reviewAuthors[i % reviewAuthors.length];
-    const title = reviewTitles[i % reviewTitles.length];
-    const body = reviewBodies[i % reviewBodies.length];
-    const rating = i % 7 === 0 ? 4 : 5; // Mostly 5 stars, occasional 4 stars
-
-    await prisma.review.create({
-      data: {
-        productId: product.id,
-        rating,
-        title,
-        body,
-        verified: true,
-        status: ReviewStatus.APPROVED,
-        authorName: `${author.name} (${author.role}, ${author.company})`,
-        photoUrls: [],
-      },
-    });
-    reviewCount++;
-  }
-  console.log(`[seed] ${reviewCount} Approved reviews seeded across all products.`);
+  // 5. Reviews: never seeded (genuine verified-purchase reviews only)
 
   // 6. Seed 8 FAQs
   const faqs = [

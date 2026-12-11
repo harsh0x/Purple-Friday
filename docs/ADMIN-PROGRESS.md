@@ -233,3 +233,9 @@
 - Processed 18 T-shirt photos (9 Polo, 9 Round Neck, all 1254x1254 front) via `scripts/prepare-photos.mjs` into `-front-{800,160}.webp` and `src/lib/merch-photos-meta.json`.
 - Archived 6 extra T-shirt products (`heavyweight-oversized-tee`, `sports-performance-tee`, `premium-organic-cotton-tee`, `contrast-tipped-polo`, `drifit-team-polo`, `heavyweight-uniform-polo`) in `catalogue-seed-data.ts` (`ALL_PRODUCTS` & `product-service.ts`), leaving `classic-crewneck-tshirt` & `executive-pique-polo`.
 - Added 2-option `/category/t-shirts` layout, `MegaMenu` 2-option links, `Polo | Round neck` style switch with `?colour=`/`?view=` restore, single-view toggle hiding, and badge-indexed colour search; verified `typecheck`, `lint`, `vitest` (305/305), `build`, and Playwright.
+
+## Client Changes: 5% GST, Genuine Reviews & Razorpay Payment Terms (Complete)
+- Set default GST rate to 5% (`DEFAULT_GST_RATE = 0.05`, Settings, products, quotes, checkout, invoices) with CGST 2.5% + SGST 2.5% (same state) / IGST 5% (interstate).
+- Removed all seeded/hardcoded reviews, testimonials, ratings, and JSON-LD `aggregateRating`; cards/product/home/reviews show genuine approved verified-purchase reviews only.
+- Implemented checkout payment terms (`FULL`, `HALF` rounded up to rupee, `CALL` with date/window/note), Razorpay Orders/Verify/Webhooks/Refunds, `/pay/[token]`, 24h unpaid cleanup, and `npm run test:razorpay`.
+- Verified `typecheck`, `lint`, `vitest` (39 suites / 325 tests), `next build`, and Playwright checkout/webhook checks.

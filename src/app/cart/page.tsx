@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/hooks/useCart";
-import { ProductMockup } from "@/components/mockup/ProductMockup";
+import { CartItemThumbnail } from "@/components/product/CartItemThumbnail";
 import { formatINR } from "@/lib/utils";
 import type { PricingCalculationResult } from "@/lib/pricing";
 import { calculateClientCartPricing, evaluateCoupon } from "@/lib/pricing-client";
@@ -216,12 +216,10 @@ return (
                 >
                   {/* Thumbnail & Product Details */}
                   <div className="flex items-start gap-4 flex-1">
-                    <div className="h-20 w-20 shrink-0 border-2 border-pf-ink bg-pf-paper p-1 flex items-center justify-center">
-                      <ProductMockup
-                        template={item.template || "badge"}
-                        className="w-full h-full"
-                      />
-                    </div>
+                    <CartItemThumbnail
+                      item={item}
+                      className="h-20 w-20 shrink-0 border-2 border-pf-ink bg-pf-paper p-1 flex items-center justify-center overflow-hidden"
+                    />
 
                     <div className="space-y-1">
                       <h2 className="font-display text-base font-bold text-pf-ink leading-snug">

@@ -8,7 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SearchDrawer } from "@/components/drawers/SearchDrawer";
 import { CartDrawer } from "@/components/drawers/CartDrawer";
 import { WishlistDrawer } from "@/components/drawers/WishlistDrawer";
-import { PurpleAssistant } from "@/components/chat/PurpleAssistant";
+import { FloatingWhatsApp } from "@/components/chat/FloatingWhatsApp";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { StorefrontCmsDocument } from "@/server/cms/schema";
 
@@ -42,7 +42,7 @@ import { StorefrontCmsDocument } from "@/server/cms/schema";
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer cmsFooter={cms?.footer} />
-        <PurpleAssistant />
+        <FloatingWhatsApp whatsappNumber={cms?.footer?.whatsappNumber} />
       </>
     );
   }

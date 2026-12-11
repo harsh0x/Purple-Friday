@@ -85,13 +85,24 @@ export async function POST(req: NextRequest) {
 
     const { productId, rating, title, body: reviewBody, photoUrls, authorName, orderNumber } = parsed.data;
 
-    // Check if user has an order containing this product that has been completed/delivered
+    // Check if user has a DELIVERED order containing this product (verified purchase)
     const allOrders = getAllOrders();
-    const isVerifiedBuyer = Boolean(orderNumber) || allOrders.some(
-      (o) =>
-        (o.userId === userId || o.customerEmail.toLowerCase() === session?.user?.email?.toLowerCase()) &&
-        o.items.some((i) => i.productId === productId)
-    );
+    const matchingOrder = orderNumber
+      ? allOrders.find(
+          (o) =>
+            o.orderNumber === orderNumber &&
+            o.status === "DELIVERED" &&
+            o.items.some((i) => i.productId === productId)
+        )
+      : allOrders.find(
+          (o) =>
+            o.status === "DELIVERED" &&
+            (o.userId === userId ||
+              (session?.user?.email &&
+                o.customerEmail.toLowerCase() === session.user.email.toLowerCase())) &&
+            o.items.some((i) => i.productId === productId)
+        );
+    const isVerifiedBuyer = Boolean(matchingOrder);
 
     // Smart Triage: 4-5 stars approved/queued, 1-3 stars quarantined & creates SupportTicket
     const result = await submitCustomerReview({

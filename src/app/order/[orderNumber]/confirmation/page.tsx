@@ -47,6 +47,11 @@ interface ConfirmationOrder {
   status?: string;
   paymentMethod?: string;
   paymentStatus?: string;
+  paymentTerm?: "FULL" | "HALF" | "CALL";
+  advancePaidPaise?: number;
+  balanceDuePaise?: number;
+  callDate?: string;
+  callWindow?: string;
   createdAt?: string;
   userId?: string;
 }
@@ -158,7 +163,11 @@ return (
             <span>Pre-Press Proof & Production Timeline</span>
           </h2>
           <span className="text-xs font-mono text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-            Order Confirmed
+            {order?.paymentTerm === "CALL"
+              ? `Call Booked: ${order.callDate || ""} ${order.callWindow ? `(${order.callWindow} IST)` : ""}`.trim()
+              : order?.paymentStatus === "PAID" || order?.paymentStatus === "PARTIALLY_PAID"
+                ? "Payment received"
+                : "Order Confirmed"}
           </span>
         </div>
 
@@ -279,13 +288,41 @@ return (
               <span>{order.shipping === 0 ? "FREE" : `₹${order.shipping || 0}`}</span>
             </div>
             <div className="flex justify-between text-pf-ink/70">
-              <span>GST 18% (Tax Breakdown):</span>
+              <span>GST (5% Included):</span>
               <span>₹{(order.gst || 0).toLocaleString("en-IN")}</span>
             </div>
+            <div className="flex justify-between text-pf-ink/70">
+              <span>Payment Term:</span>
+              <span>
+                {order.paymentTerm === "HALF"
+                  ? "Pay 50%"
+                  : order.paymentTerm === "CALL"
+                    ? "Book a call with us"
+                    : "Pay 100%"}
+              </span>
+            </div>
+            {order.paymentTerm === "CALL" && order.callDate && (
+              <div className="flex justify-between text-pf-violet font-bold">
+                <span>Call Scheduled:</span>
+                <span>{order.callDate} ({order.callWindow} IST)</span>
+              </div>
+            )}
             <div className="pt-2 border-t border-pf-ink/20 flex justify-between font-bold text-base text-pf-ink">
-              <span>Total Payable on Delivery:</span>
+              <span>Total Order Value:</span>
               <span className="text-pf-violet">₹{(order.total || 0).toLocaleString("en-IN")}</span>
             </div>
+            {typeof order.advancePaidPaise === "number" && (
+              <div className="flex justify-between text-emerald-700 font-bold">
+                <span>Paid:</span>
+                <span>₹{Math.round(order.advancePaidPaise / 100).toLocaleString("en-IN")}</span>
+              </div>
+            )}
+            {typeof order.balanceDuePaise === "number" && order.balanceDuePaise > 0 && (
+              <div className="flex justify-between text-amber-700 font-bold">
+                <span>Balance Due:</span>
+                <span>₹{Math.round(order.balanceDuePaise / 100).toLocaleString("en-IN")}</span>
+              </div>
+            )}
           </div>
         </div>
       )}

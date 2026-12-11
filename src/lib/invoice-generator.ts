@@ -33,6 +33,9 @@ export interface InvoiceOrderData {
   shipping: number;
   gst: number;
   total: number;
+  paymentTerm?: string;
+  paidRupees?: number;
+  balanceDueRupees?: number;
 }
 
 const HSN_CODE_MAP: Record<string, string> = {
@@ -336,7 +339,7 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
   cursorY -= 12;
   if (isIntraState) {
     const halfGst = Math.round(data.gst / 2);
-    page.drawText(`CGST @ 9%: Rs. ${halfGst.toLocaleString("en-IN")}`, {
+    page.drawText(`CGST @ 2.5%: Rs. ${halfGst.toLocaleString("en-IN")}`, {
       x: 340,
       y: cursorY,
       size: 8,
@@ -344,7 +347,7 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
       color: ink,
     });
     cursorY -= 12;
-    page.drawText(`SGST @ 9%: Rs. ${halfGst.toLocaleString("en-IN")}`, {
+    page.drawText(`SGST @ 2.5%: Rs. ${(data.gst - halfGst).toLocaleString("en-IN")}`, {
       x: 340,
       y: cursorY,
       size: 8,
@@ -352,7 +355,7 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
       color: ink,
     });
   } else {
-    page.drawText(`IGST @ 18%: Rs. ${data.gst.toLocaleString("en-IN")}`, {
+    page.drawText(`IGST @ 5%: Rs. ${data.gst.toLocaleString("en-IN")}`, {
       x: 340,
       y: cursorY,
       size: 8,
@@ -378,6 +381,20 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
     font: fontBold,
     color: rgb(1, 1, 1),
   });
+
+  if (data.paymentTerm || data.paidRupees !== undefined || data.balanceDueRupees !== undefined) {
+    cursorY -= 16;
+    const termStr = data.paymentTerm === "HALF" ? "Pay 50%" : data.paymentTerm === "CALL" ? "Book a call" : "Pay 100%";
+    const paidStr = (data.paidRupees ?? 0).toLocaleString("en-IN");
+    const balStr = (data.balanceDueRupees ?? 0).toLocaleString("en-IN");
+    page.drawText(`Term: ${termStr}  |  Paid: Rs. ${paidStr}  |  Balance: Rs. ${balStr}`, {
+      x: 330,
+      y: cursorY,
+      size: 7.5,
+      font: fontRegular,
+      color: ink,
+    });
+  }
 
   // 6. Signatory & Footer
   cursorY = 80;

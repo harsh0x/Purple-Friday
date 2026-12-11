@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { ORDER_STORE } from "@/server/orders/state-machine";
 import { getReviewSettings } from "@/lib/admin/app-settings";
 import { createNotification } from "@/lib/admin/notifications";
 import { writeAudit } from "@/lib/admin/audit";
@@ -12,90 +11,24 @@ async function safeRevalidateTag(tag: string) {
   } catch { }
 }
 
-export interface StoredReview {
-  id: string;
-  productId: string;
-  productTitle?: string;
-  orderNumber?: string;
-  orderId?: string;
-  authorName: string;
-  rating: number; // 1 to 5
-  title: string;
-  body: string;
-  photoUrls: string[];
-  status: "PENDING" | "APPROVED" | "REJECTED";
-  verified: boolean;
-  adminReply?: string;
-  repliedAt?: string;
-  adminRepliedBy?: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import {
+  REVIEW_STORE,
+  StoredReview,
+  getApprovedReviewsForProduct,
+  getAllApprovedReviews,
+  getProductReviewStats,
+} from "./review-stats";
 
-// In-memory registries
-export const REVIEW_STORE = new Map<string, StoredReview>();
+export type { StoredReview };
+export {
+  REVIEW_STORE,
+  getApprovedReviewsForProduct,
+  getAllApprovedReviews,
+  getProductReviewStats,
+};
+
+// In-memory token registry
 export const REVIEW_TOKEN_MAP = new Map<string, { orderNumber: string; productId: string; expiresAt: number }>();
-
-/**
- * Seed initial review samples so admin list has data immediately.
- */
-function seedInitialReviews() {
-  if (REVIEW_STORE.size > 0) return;
-
-  const r1: StoredReview = {
-    id: "rev_001",
-    productId: "prod-polo",
-    productTitle: "Classic Pique Polo Shirt",
-    orderNumber: "PF-2611-40891",
-    authorName: "Ananya Deshmukh",
-    rating: 5,
-    title: "Exceptional embroidery and fabric quality for our team",
-    body: "We ordered 120 polos for our tech summit. The embroidery was crisp, thread color matched our hex code exactly, and delivery was 1 day early.",
-    photoUrls: ["/assets/products/polo-navy.jpg"],
-    status: "APPROVED",
-    verified: true,
-    createdAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  const r2: StoredReview = {
-    id: "rev_002",
-    productId: "prod-hoodie",
-    productTitle: "Apex Heavyweight Pullover Hoodie",
-    orderNumber: "PF-2611-40892",
-    authorName: "Kunal Shah",
-    rating: 5,
-    title: "Premium fleece, executive team loved the feel",
-    body: "Substantial 380 GSM fleece. Very durable ribbed cuffs. Definitely our permanent vendor for winter swag.",
-    photoUrls: ["/assets/products/hoodie-black.jpg"],
-    status: "APPROVED",
-    verified: true,
-    createdAt: new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  const r3: StoredReview = {
-    id: "rev_003",
-    productId: "prod-tumbler",
-    productTitle: "Insulated Hydra Flask 750ml",
-    orderNumber: "PF-2611-40893",
-    authorName: "Vikramaditya Rao",
-    rating: 2,
-    title: "Engraving alignment slightly off on 3 units",
-    body: "Overall flask is great, but 3 units in the batch had laser etching that wasn't centered with the cap seam.",
-    photoUrls: [],
-    status: "PENDING",
-    verified: true,
-    createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-
-  REVIEW_STORE.set(r1.id, r1);
-  REVIEW_STORE.set(r2.id, r2);
-  REVIEW_STORE.set(r3.id, r3);
-}
-
-seedInitialReviews();
 
 /**
  * Generates a secure single-use review invitation token for an order.
@@ -121,6 +54,7 @@ export function validateReviewInviteToken(token: string): { orderNumber: string;
  * Checks all DELIVERED orders that reached delivery >= 3 days ago and queues review invitations.
  */
 export async function triggerScheduledReviewRequests(): Promise<{ requestsSent: number }> {
+  const { ORDER_STORE } = await import("@/server/orders/state-machine");
   const settings = await getReviewSettings();
   const delayMs = (settings.reviewRequestDelayDays || 3) * 24 * 3600 * 1000;
   const now = Date.now();

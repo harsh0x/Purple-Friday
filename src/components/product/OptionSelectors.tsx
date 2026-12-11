@@ -54,9 +54,6 @@ export function OptionSelectors({
   colors,
   selectedColor,
   onSelectColor,
-  fabrics,
-  selectedFabric,
-  onSelectFabric,
   sizes,
   selectedSize,
   onSelectSize,
@@ -199,46 +196,7 @@ export function OptionSelectors({
         </div>
       )}
 
-      {/* 3. Fabric Specification Cards */}
-      {fabrics && fabrics.length > 0 && (
-        <div className="space-y-2.5">
-          <label className="block font-mono text-xs font-bold text-ink uppercase tracking-wider">
-            Fabric Weight & Weave
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {fabrics.map((f) => {
-              const isSelected = selectedFabric === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => onSelectFabric && onSelectFabric(f.id)}
-                  className={`p-3.5 border-2 rounded-sm text-left transition-all ${
-                    isSelected
-                      ? "border-violet bg-violet/5 shadow-stamp-sm"
-                      : "border-ink/20 bg-paper-pure hover:border-ink hover:bg-paper"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono text-xs font-bold text-ink">{f.name}</span>
-                    {f.badge && (
-                      <span className="font-mono text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full border border-ink/30 bg-spot-lime text-ink">
-                        {f.badge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="font-mono text-xs text-violet font-bold">
-                    {f.weightGsm} GSM
-                  </div>
-                  <p className="font-sans text-xs text-ink/70 mt-1">{f.description}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 4. Size letter chips for non-apparel products */}
+      {/* 3. Size letter chips for non-apparel products */}
       {sizes && sizes.length > 0 && (
         <div className="space-y-2">
           <label className="block font-mono text-xs font-bold text-ink uppercase tracking-wider">

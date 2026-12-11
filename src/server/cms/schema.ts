@@ -652,26 +652,7 @@ export const DEFAULT_CMS_DOCUMENT: StorefrontCmsDocument = {
     { id: "st-3", label: "Pan-India PIN Codes", value: "28,000+", subtext: "Covered via air express" },
     { id: "st-4", label: "Average Proof SLA", value: "< 2 hrs", subtext: "Turnaround time" },
   ],
-  wallOfLove: [
-    {
-      id: "wol-1",
-      clientName: "Vikram Sethi",
-      company: "Zomato",
-      quote:
-        "The 3D digital proof was pixel-accurate. When the 800 hoodies arrived for our hackathon, the embroidery tension was immaculate.",
-      rating: 5,
-      role: "VP Engineering",
-    },
-    {
-      id: "wol-2",
-      clientName: "Pooja Hegde",
-      company: "Fintech Atelier",
-      quote:
-        "We order welcome hampers for all remote joiners. The magnetic badges feel executive grade and arrived in 48 hours.",
-      rating: 5,
-      role: "People Operations",
-    },
-  ],
+  wallOfLove: [],
   stories: [
     {
       id: "st-1",

@@ -155,3 +155,11 @@ npm run build
 - **41 Vitest Suites / 326+ Unit Tests**: 100% passing across state machine, pricing engine, risk scoring, forecasting, and CMS.
 - **Zero Storefront Bundle Leakage**: Admin libraries are strictly code-split. Storefront First Load JS remains invariant at ~28 kB / 216 kB total.
 - **WCAG AA Accessibility**: 100% contrast compliance across Ink, Paper, Violet, and Spot-Lime tokens.
+
+---
+
+## Razorpay
+- **Keys**: Set `RAZORPAY_KEY_ID` (`rzp_test_...` or `rzp_live_...`), `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in `.env.local` (production rejects `rzp_test_` unless `ALLOW_TEST_PAYMENTS=true`). Run `npm run test:razorpay` in Test Mode to verify keys.
+- **Test Payment**: Use UPI ID `success@razorpay` (or Razorpay test cards in Test Mode) when testing checkout.
+- **Webhook (Test Mode)**: In Razorpay Dashboard -> Webhooks -> Add New Webhook with public URL `https://<your-domain>/api/webhooks/razorpay`, enter `RAZORPAY_WEBHOOK_SECRET`, and subscribe to `payment.captured`, `order.paid`, `payment.failed`, `refund.created`, and `refund.processed`.
+- **Going Live**: Switch `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` to `rzp_live_...`, remove `ALLOW_TEST_PAYMENTS=true`, and configure the live webhook secret.

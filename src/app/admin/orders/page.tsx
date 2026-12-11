@@ -46,7 +46,10 @@ const STATUS_OPTIONS = [
 const PAYMENT_STATUS_OPTIONS = [
   { value: "ALL", label: "All Payment Statuses" },
   { value: "PAID", label: "Paid" },
-  { value: "ADVANCE_PAID", label: "Advance Paid (COD)" },
+  { value: "PARTIALLY_PAID", label: "Partially Paid (50%)" },
+  { value: "PAYMENT_PENDING", label: "Payment pending" },
+  { value: "BALANCE_DUE", label: "Balance due" },
+  { value: "CALL_REQUESTED", label: "Call requested" },
   { value: "PENDING", label: "Pending" },
   { value: "PARTIALLY_REFUNDED", label: "Partially Refunded" },
   { value: "REFUNDED", label: "Refunded" },
@@ -770,10 +773,24 @@ export default function AdminOrdersListPage() {
                         <OrderStatusBadge status={o.status} size="sm" />
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">
-                          {o.paymentStatus || "PENDING"}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">
+                            {o.paymentStatus || "PENDING"}
+                          </span>
+                          {o.paymentStatus === "PENDING" &&
+                            (o.paymentTerm === "FULL" || o.paymentTerm === "HALF") && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono text-[10px] font-bold">
+                                Payment pending
+                              </span>
+                            )}
                         </div>
-                        <span className="text-[10px] text-zinc-500 font-mono">{o.paymentMethod || "COD"}</span>
+                        <span className="text-[10px] text-zinc-500 font-mono">
+                          {o.paymentTerm === "HALF"
+                            ? "Pay 50%"
+                            : o.paymentTerm === "CALL"
+                              ? "Call requested"
+                              : o.paymentMethod || "RAZORPAY"}
+                        </span>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs">
                         {o.trackingNumber ? (

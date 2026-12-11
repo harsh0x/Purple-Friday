@@ -307,7 +307,7 @@ export default function AdminQuotesPage() {
                         <div className="flex flex-col">
                           <span className="text-ink">{q.placeOfSupply}</span>
                           <span className="text-ink/50 text-[10px]">
-                            {isInterstate ? "IGST (18%)" : "CGST+SGST (9%+9%)"}
+                            {isInterstate ? "IGST (5%)" : "CGST+SGST (2.5%+2.5%)"}
                           </span>
                         </div>
                       </td>
@@ -529,11 +529,11 @@ export default function AdminQuotesPage() {
                     onChange={(e) => setPlaceOfSupply(e.target.value)}
                     className="w-full px-3 py-2 border border-ink/10 rounded-xl focus:outline-none focus:border-violet bg-white"
                   >
-                    <option value="Karnataka">Karnataka (Intrastate 9%+9%)</option>
-                    <option value="Maharashtra">Maharashtra (Interstate IGST 18%)</option>
-                    <option value="Delhi">Delhi (Interstate IGST 18%)</option>
-                    <option value="Tamil Nadu">Tamil Nadu (Interstate IGST 18%)</option>
-                    <option value="Telangana">Telangana (Interstate IGST 18%)</option>
+                    <option value="Karnataka">Karnataka (Intrastate CGST 2.5% + SGST 2.5%)</option>
+                    <option value="Maharashtra">Maharashtra (Interstate IGST 5%)</option>
+                    <option value="Delhi">Delhi (Interstate IGST 5%)</option>
+                    <option value="Tamil Nadu">Tamil Nadu (Interstate IGST 5%)</option>
+                    <option value="Telangana">Telangana (Interstate IGST 5%)</option>
                   </select>
                 </div>
 

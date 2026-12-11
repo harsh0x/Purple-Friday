@@ -164,8 +164,8 @@ export async function GET(req: NextRequest) {
 
     // Commercial Summary (Right-aligned)
     const subtotal = kit.totalTeamInvestment;
-    const gst18 = Math.round(subtotal * 0.18);
-    const grandTotal = subtotal + gst18;
+    const gst5 = Math.round(subtotal * 0.05);
+    const grandTotal = subtotal + gst5;
 
     const summaryX = 350;
     const valueX = 495;
@@ -182,8 +182,8 @@ export async function GET(req: NextRequest) {
     page.drawText(`Rs. ${subtotal.toLocaleString("en-IN")}`, { x: valueX, y, size: 9, font: fontBold });
 
     y -= 14;
-    page.drawText("Goods & Services Tax (GST 18%):", { x: summaryX, y, size: 8, font: fontRegular });
-    page.drawText(`Rs. ${gst18.toLocaleString("en-IN")}`, { x: valueX, y, size: 8, font: fontRegular });
+    page.drawText("Goods & Services Tax (GST 5%):", { x: summaryX, y, size: 8, font: fontRegular });
+    page.drawText(`Rs. ${gst5.toLocaleString("en-IN")}`, { x: valueX, y, size: 8, font: fontRegular });
 
     y -= 18;
     page.drawRectangle({
@@ -204,7 +204,7 @@ export async function GET(req: NextRequest) {
     y -= 14;
     page.drawText("1. Turnaround: 24-48 hours pre-press digital proof rendering; dispatch in 4-5 working days upon proof approval.", { x: 40, y, size: 7.5, font: fontRegular });
     y -= 11;
-    page.drawText("2. GST Compliance: B2B Tax invoice eligible for 18% Input Tax Credit (ITC) with valid corporate GSTIN.", { x: 40, y, size: 7.5, font: fontRegular });
+    page.drawText("2. GST Compliance: B2B Tax invoice eligible for 5% Input Tax Credit (ITC) with valid corporate GSTIN.", { x: 40, y, size: 7.5, font: fontRegular });
     y -= 11;
     page.drawText("3. Logistics: Free pan-India air express delivery via Delhivery / BlueDart Apex on all orders above Rs. 2,500.", { x: 40, y, size: 7.5, font: fontRegular });
     y -= 11;

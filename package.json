@@ -9,6 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:razorpay": "tsx scripts/test-razorpay.ts",
     "contrast-check": "tsx scripts/contrast-check.ts",
     "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/db-migrate.ts",

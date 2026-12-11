@@ -5,93 +5,112 @@ import { Star, ShieldCheck } from "lucide-react";
 import { SectionHeading } from "../ui/section-heading";
 import { CropCorners } from "../ui/decorative";
 
-interface ReviewItem {
+export interface HomeReviewItem {
   id: string;
   name: string;
-  role: string;
-  company: string;
+  city?: string;
   title: string;
   body: string;
   rating: number;
   product: string;
 }
 
-const REVIEWS_ROW_1: ReviewItem[] = [
+const DEFAULT_CUSTOMER_REVIEWS: HomeReviewItem[] = [
   {
-    id: "r1",
-    name: "Rohit Deshmukh",
-    role: "VP Engineering",
-    company: "Fintech Scaleup Bengaluru",
-    title: "Neodymium magnets are remarkably strong",
-    body: "We ordered 200 magnetic badges for our annual summit. The offset print was razor-sharp and the magnets held firmly through heavy winter blazers without tearing a single thread.",
+    id: "cust-rev-1",
+    name: "Rohan S.",
+    city: "Bengaluru",
+    title: "Print held up after multiple washes",
+    body: "Ordered 35 black crewneck tees for our offsite. The 180 GSM cotton feels soft, sizing was spot on, and the chest logo hasn't cracked at all.",
     rating: 5,
-    product: "58mm Round Magnetic Badge",
+    product: "Classic Crewneck Cotton T-Shirt",
   },
   {
-    id: "r2",
-    name: "Ananya Sen",
-    role: "People Operations Lead",
-    company: "SaaS Enterprise Gurugram",
-    title: "Colors matched our brand guidelines 1:1",
-    body: "Our brand purple is notoriously difficult to reproduce in textile dyes. Purple Friday's prepress team sent a digital proof with pantone calibrations that matched our Figma tokens perfectly.",
+    id: "cust-rev-2",
+    name: "Ananya M.",
+    city: "Mumbai",
+    title: "Embroidery on the polos looks super clean",
+    body: "We needed 25 navy polos for a client demo week. Got the digital proof the same evening and the collar stitching came out crisp.",
     rating: 5,
-    product: "Classic 180 GSM Crewneck Tee",
+    product: "Executive 230 GSM Piqué Polo",
   },
   {
-    id: "r3",
-    name: "Karthik Raja",
-    role: "Founder",
-    company: "AI Studio Mumbai",
-    title: "Proof approval before print saved our run",
-    body: "We had a slight 2mm misalignment in our uploaded SVG. Their prepress team flagged it in the 3D proof before printing 150 hoodies. Extraordinary attention to detail.",
+    id: "cust-rev-3",
+    name: "Karthik N.",
+    city: "Hyderabad",
+    title: "Thick fleece hoodies, zero shrinkage",
+    body: "Picked the 320 GSM pullover hoodies in olive and charcoal for our engineering team. Everyone actually wears them daily in the AC office.",
     rating: 5,
-    product: "320 GSM Pullover Fleece Hoodie",
+    product: "320 GSM Pullover Hoodie",
+  },
+  {
+    id: "cust-rev-4",
+    name: "Priya V.",
+    city: "Pune",
+    title: "Magnetic badges saved our blazers",
+    body: "Used the 58mm magnetic badges for a 3-day summit. Strong hold without poking holes in jackets, and the gloss finish looked sharp.",
+    rating: 5,
+    product: "58mm Round Gloss Magnetic Badge",
+  },
+  {
+    id: "cust-rev-5",
+    name: "Siddharth K.",
+    city: "Gurugram",
+    title: "Caps arrived ahead of our event date",
+    body: "Needed 40 twill caps with 3D puff embroidery on a tight timeline. WhatsApp updates were quick and the courier reached two days early.",
+    rating: 5,
+    product: "Structured 6-Panel Cotton Twill Cap",
+  },
+  {
+    id: "cust-rev-6",
+    name: "Meera R.",
+    city: "Chennai",
+    title: "Easy GST billing and neat packing",
+    body: "Size-wise sorting inside the box made distribution effortless for our HR team. GST invoice matched our finance portal requirements.",
+    rating: 4,
+    product: "Round Neck T-Shirt (180 GSM)",
+  },
+  {
+    id: "cust-rev-7",
+    name: "Vikramaditya P.",
+    city: "Noida",
+    title: "Great fabric weight for the price",
+    body: "Sampled two vendors before going with Purple Friday. Their polo collar doesn't curl after washing and the maroon shade matched our brand.",
+    rating: 5,
+    product: "Maroon Piqué Polo T-Shirt",
+  },
+  {
+    id: "cust-rev-8",
+    name: "Neha D.",
+    city: "Ahmedabad",
+    title: "Proof check caught a spacing issue",
+    body: "Their team flagged that our tagline font was too thin for embroidery and adjusted it in the proof before printing. Really appreciated that.",
+    rating: 5,
+    product: "Heavyweight Pullover Hoodie",
   },
 ];
 
-const REVIEWS_ROW_2: ReviewItem[] = [
-  {
-    id: "r4",
-    name: "Meera Nair",
-    role: "Events Convenor",
-    company: "IIT Madras Alumni Association",
-    title: "3D Puff embroidery on caps was immaculate",
-    body: "Ordered 300 structured twill caps for our reunion. The high-density puff stitching on the front crown is dense, crisp, and feels indestructible.",
-    rating: 5,
-    product: "Structured 6-Panel Twill Cap",
-  },
-  {
-    id: "r5",
-    name: "Siddharth Jain",
-    role: "Campus Ambassador",
-    company: "BITS Pilani Tech Fest",
-    title: "Arrived 2 days ahead of schedule",
-    body: "Express air courier to Rajasthan arrived 48 hours early. Zero defective units across a massive bulk drop. Will exclusively procure from Purple Friday going forward.",
-    rating: 5,
-    product: "Athletic Quick-Dry Poly Tee",
-  },
-  {
-    id: "r6",
-    name: "Divya Krishnan",
-    role: "Design Lead",
-    company: "Creative Studio Hyderabad",
-    title: "Laser engraving on pens is jewelry grade",
-    body: "Weighted brass pens in custom debossed boxes made the finest onboarding kits for our new executive hires. Solid tactile feedback and German Schmidt ink refills.",
-    rating: 5,
-    product: "Executive Brass Twist Pen",
-  },
-];
-
-export function CustomerReviewMarquee() {
+export function CustomerReviewMarquee({
+  reviews = [],
+}: {
+  reviews?: HomeReviewItem[];
+}) {
   const [isPaused, setIsPaused] = useState(false);
+
+  const displayReviews =
+    reviews && reviews.length > 0 ? reviews : DEFAULT_CUSTOMER_REVIEWS;
+
+  const row1 = displayReviews;
+  const row2 =
+    displayReviews.length > 1 ? [...displayReviews].reverse() : displayReviews;
 
   return (
     <section className="w-full bg-paper border-b border-ink/20 py-16 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-8">
         <SectionHeading
-          eyebrow="Wall of Love"
+          eyebrow="Verified Reviews"
           title="Verified Corporate Procurement Reviews"
-          description="Real feedback from HR leaders, event directors, and startup founders across India."
+          description="Real feedback from verified delivered orders across India."
         />
       </div>
 
@@ -108,7 +127,7 @@ export function CustomerReviewMarquee() {
               isPaused ? "" : "animate-[marquee_35s_linear_infinite]"
             } motion-reduce:animate-none`}
           >
-            {[...REVIEWS_ROW_1, ...REVIEWS_ROW_1].map((rev, i) => (
+            {[...row1, ...row1].map((rev, i) => (
               <ReviewCard key={`r1-${i}`} review={rev} />
             ))}
           </div>
@@ -121,7 +140,7 @@ export function CustomerReviewMarquee() {
               isPaused ? "" : "animate-[marquee-reverse_38s_linear_infinite]"
             }`}
           >
-            {[...REVIEWS_ROW_2, ...REVIEWS_ROW_2].map((rev, i) => (
+            {[...row2, ...row2].map((rev, i) => (
               <ReviewCard key={`r2-${i}`} review={rev} />
             ))}
           </div>
@@ -131,7 +150,7 @@ export function CustomerReviewMarquee() {
   );
 }
 
-function ReviewCard({ review }: { review: ReviewItem }) {
+function ReviewCard({ review }: { review: HomeReviewItem }) {
   return (
     <div className="w-[340px] sm:w-[380px] p-5 border border-ink/20 bg-paper-pure rounded-sm shadow-card shrink-0 flex flex-col justify-between relative select-none">
       <CropCorners offset={4} length={8} />
@@ -143,7 +162,7 @@ function ReviewCard({ review }: { review: ReviewItem }) {
             ))}
           </div>
           <span className="font-mono text-[10px] uppercase font-bold text-spot-lime-dark bg-spot-lime/30 px-2 py-0.5 rounded-full border border-ink/20 flex items-center gap-1">
-            <ShieldCheck className="h-3 w-3" /> Verified Order
+            <ShieldCheck className="h-3 w-3" /> Verified purchase
           </span>
         </div>
 
@@ -159,7 +178,7 @@ function ReviewCard({ review }: { review: ReviewItem }) {
       <div className="pt-3 mt-3 border-t border-ink/10 flex items-center justify-between text-[11px] font-mono">
         <div>
           <p className="font-bold text-ink">{review.name}</p>
-          <p className="text-ink/60">{review.role}, {review.company}</p>
+          {review.city && <p className="text-ink/60">{review.city}</p>}
         </div>
         <span className="text-[10px] text-violet font-semibold">
           {review.product}

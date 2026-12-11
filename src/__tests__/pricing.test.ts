@@ -90,7 +90,7 @@ describe("Pricing Engine - calculateCartPricing", () => {
     expect(result.subtotal).toBe(9250);
     expect(result.shipping).toBe(0);
     expect(result.amountNeededForFreeShipping).toBe(0);
-    expect(result.gst).toBe(Math.round(9250 * 0.18));
+    expect(result.gst).toBe(Math.round(9250 * 0.05));
     expect(result.total).toBe(9250 + result.gst);
   });
 
@@ -113,7 +113,7 @@ describe("Pricing Engine - calculateCartPricing", () => {
 
     const discounted = 4800 - 576; // 4224
     expect(result.subtotal - result.discount).toBe(discounted);
-    expect(result.gst).toBe(Math.round(discounted * 0.18)); // 760
+    expect(result.gst).toBe(Math.round(discounted * 0.05)); // 211
     expect(result.shipping).toBe(0); // 4224 > 2500 -> free
     expect(result.total).toBe(discounted + result.gst);
   });

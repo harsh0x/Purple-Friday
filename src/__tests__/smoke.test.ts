@@ -32,7 +32,7 @@ describe("Step 3J - End-to-End Core Workflow Smoke Tests", () => {
     expect(sanitizedSvg).toContain("#6A2CFF");
   });
 
-  it("Journey 3: Cart Pricing Engine - calculates server-side tier discounts with 18% GST", async () => {
+  it("Journey 3: Cart Pricing Engine - calculates server-side tier discounts with 5% GST", async () => {
     const cartItems = [
       {
         productId: "round-gloss-badge-58mm",
@@ -45,7 +45,7 @@ describe("Step 3J - End-to-End Core Workflow Smoke Tests", () => {
 
     expect(result.items.length).toBe(1);
     expect(result.subtotal).toBeGreaterThan(0);
-    expect(result.gst).toBe(Math.round(result.subtotal * 0.18));
+    expect(result.gst).toBe(Math.round(result.subtotal * 0.05));
     expect(result.total).toBe(result.subtotal + result.gst + result.shipping);
   });
 

@@ -107,9 +107,29 @@ async function handleCronTick(req: NextRequest) {
     // Non-blocking stock check
   }
 
+  let cancelledUnpaid = 0;
+  for (const order of orders) {
+    if (
+      order.status === "ORDER_PLACED" &&
+      order.paymentStatus === "PENDING" &&
+      (order.paymentTerm === "FULL" || order.paymentTerm === "HALF") &&
+      now - new Date(order.createdAt).getTime() >= 24 * hour
+    ) {
+      order.status = "CANCELLED";
+      order.cancellationReason = "Unpaid online order expired after 24 hours";
+      order.cancelledBy = "SYSTEM";
+      order.cancelledAt = new Date().toISOString();
+      order.updatedAt = order.cancelledAt;
+      ORDER_STORE.set(order.orderNumber, order);
+      ORDER_STORE.set(order.id, order);
+      cancelledUnpaid++;
+    }
+  }
+
   return NextResponse.json({
     success: true,
     nudgesSent,
+    cancelledUnpaid,
     reviewsTriggered: reviewResult.requestsSent,
     retriesProcessed: retryResult.retried,
     retriesSucceeded: retryResult.succeeded,

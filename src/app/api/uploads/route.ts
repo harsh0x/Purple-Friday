@@ -23,46 +23,46 @@ function isValidOrigin(req: NextRequest): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  // 1. Origin validation
-  if (!isValidOrigin(req)) {
-    return NextResponse.json(
-      { success: false, error: "Cross-origin upload request rejected." },
-      { status: 403 }
-    );
-  }
-
-  // 2. Resolve uploader identity
-  const { uploaderId, isNew, signedCookieValue } = resolveUploaderIdentity(req);
-
-  // 3. Rate limiting (20 uploads / minute per uploader)
-  const rateLimitResult = await checkRateLimit(`upload_${uploaderId}`, 20, 60000);
-  if (!rateLimitResult.success) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Upload rate limit exceeded. Please wait a moment before trying again.",
-      },
-      { status: 429 }
-    );
-  }
-
-  // 4. Optional Turnstile verification
-  const turnstileToken = req.headers.get("x-turnstile-token");
-  if (
-    process.env.TURNSTILE_SECRET_KEY &&
-    !process.env.TURNSTILE_SECRET_KEY.includes("sample") &&
-    !process.env.TURNSTILE_SECRET_KEY.includes("1x0000000000000000000000000000000AA")
-  ) {
-    if (!turnstileToken) {
+  try {
+    // 1. Origin validation
+    if (!isValidOrigin(req)) {
       return NextResponse.json(
-        { success: false, error: "Human verification token required." },
-        { status: 400 }
+        { success: false, error: "Cross-origin upload request rejected." },
+        { status: 403 }
       );
     }
-  }
 
-  // 5. Parse multipart form data
-  try {
+    // 2. Resolve uploader identity
+    const { uploaderId, isNew, signedCookieValue } = resolveUploaderIdentity(req);
+
+    // 3. Rate limiting (20 uploads / minute per uploader)
+    const rateLimitResult = await checkRateLimit(`upload_${uploaderId}`, 20, 60000);
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Upload rate limit exceeded. Please wait a moment before trying again.",
+        },
+        { status: 429 }
+      );
+    }
+
+    // 4. Optional Turnstile verification
+    const turnstileToken = req.headers.get("x-turnstile-token");
+    if (
+      process.env.TURNSTILE_SECRET_KEY &&
+      !process.env.TURNSTILE_SECRET_KEY.includes("sample") &&
+      !process.env.TURNSTILE_SECRET_KEY.includes("1x0000000000000000000000000000000AA")
+    ) {
+      if (!turnstileToken) {
+        return NextResponse.json(
+          { success: false, error: "Human verification token required." },
+          { status: 400 }
+        );
+      }
+    }
+
+    // 5. Parse multipart form data
     const formData = await req.formData();
     const file = formData.get("file");
     const rawPurpose = formData.get("purpose");

@@ -211,14 +211,25 @@ export async function processAndStoreUpload({
 
     url = uploadResult.secure_url;
   } else {
-    // Local storage fallback (never guessable path, served via opaque route)
+    // Local storage fallback in development; inline data URI in serverless production without Cloudinary
     if (process.env.NODE_ENV === "production") {
-      throw new Error("Local disk storage is disabled in production. Cloudinary must be configured.");
+      if (finalMimeType.startsWith("image/") && finalBuffer.length > 750 * 1024 && !finalMimeType.includes("svg")) {
+        finalBuffer = await sharp(finalBuffer)
+          .resize(1400, 1400, { fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 85 })
+          .toBuffer();
+        finalMimeType = "image/webp";
+      }
+      if (finalBuffer.length > 2 * 1024 * 1024) {
+        throw new Error("File is too large for serverless storage without Cloudinary (max 2 MB after optimization).");
+      }
+      url = `data:${finalMimeType};base64,${finalBuffer.toString("base64")}`;
+    } else {
+      ensureStorageDir();
+      storagePath = path.join(STORAGE_DIR, storedFilename);
+      fs.writeFileSync(storagePath, finalBuffer);
+      url = `/api/uploads/${uploadId}`;
     }
-    ensureStorageDir();
-    storagePath = path.join(STORAGE_DIR, storedFilename);
-    fs.writeFileSync(storagePath, finalBuffer);
-    url = `/api/uploads/${uploadId}`;
   }
 
   const record: StoredUpload = {

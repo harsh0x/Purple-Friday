@@ -26,11 +26,52 @@ export function LogoUploadBox({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const compressImageIfNeeded = async (file: File): Promise<File> => {
+    const isRaster = /^image\/(png|jpeg|jpg|webp)$/i.test(file.type);
+    if (!isRaster || file.size <= 3.5 * 1024 * 1024) return file;
 
-    if (file.size > 20 * 1024 * 1024) {
+    return new Promise((resolve) => {
+      const img = new window.Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const maxDim = 2000;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const name = file.name.replace(/\.[^.]+$/, ".png");
+            resolve(new File([blob], name, { type: "image/png" }));
+          },
+          "image/png",
+          0.92
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+      };
+      img.src = objUrl;
+    });
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
+
+    if (rawFile.size > 20 * 1024 * 1024) {
       toast.error("File is too large. Maximum size is 20 MB.");
       e.target.value = "";
       return;
@@ -38,6 +79,7 @@ export function LogoUploadBox({
 
     setIsUploading(true);
     try {
+      const file = await compressImageIfNeeded(rawFile);
       const formData = new FormData();
       formData.append("file", file);
       formData.append("purpose", "logo");
@@ -46,9 +88,25 @@ export function LogoUploadBox({
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
 
-      if (!res.ok || !data.success) {
+      const rawText = await res.text();
+      let data: {
+        success?: boolean;
+        error?: string;
+        uploadId?: string;
+        url?: string;
+        filename?: string;
+      } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        if (res.status === 413) {
+          throw new Error("File is too large for upload (max 4 MB). Please use a smaller image or PNG/SVG.");
+        }
+        throw new Error(`Upload failed (${res.status}). Please try a PNG, JPG, SVG, or PDF file.`);
+      }
+
+      if (!res.ok || !data.success || !data.uploadId || !data.url) {
         throw new Error(data.error || "Upload failed");
       }
 
@@ -68,7 +126,8 @@ export function LogoUploadBox({
 
   const isPreviewableImage =
     uploadedLogo?.url &&
-    /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(uploadedLogo.filename || uploadedLogo.url);
+    (uploadedLogo.url.startsWith("data:image/") ||
+      /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(uploadedLogo.filename || uploadedLogo.url));
 
   return (
     <div className="p-4 bg-paper-pure border-2 border-ink rounded-sm shadow-stamp-sm space-y-3">

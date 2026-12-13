@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Logo } from "@/components/layout/Logo";
-import { ArrowRight, Lock, Mail, AlertCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Lock, Mail, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 function LoginForm() {
@@ -140,7 +140,6 @@ function LoginForm() {
             </button>
           </form>
 
-          {/* Seed Admin Credentials Hint in development */}
           <div className="mt-6 pt-5 border-t border-pf-ink/10 text-center">
             <p className="text-xs text-pf-ink/60">
               Don’t have an account yet?{" "}
@@ -148,15 +147,6 @@ function LoginForm() {
                 Register company account
               </Link>
             </p>
-
-            <div className="mt-4 p-3 rounded-lg bg-pf-paper/70 border border-pf-ink/10 text-left text-[11px] font-mono text-pf-ink/70">
-              <div className="flex items-center gap-1 font-bold text-pf-ink mb-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-pf-violet" />
-                <span>Demo Admin Access:</span>
-              </div>
-              <div>Email: admin@purplefriday.com</div>
-              <div>Password: Admin@PF2026!</div>
-            </div>
           </div>
         </div>
       </div>

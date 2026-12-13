@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Star, ShieldCheck, ShoppingCart, Heart, Share2, AlertCircle, Zap } from "lucide-react";
+import { CATALOGUE_SEED_PRODUCTS } from "@/server/products/catalogue-seed-data";
 import { toast } from "sonner";
 import { ProductGallery } from "./ProductGallery";
 import { OptionSelectors, ColorOption, ShapeOption } from "./OptionSelectors";
@@ -112,12 +113,43 @@ export interface ProductDetailProps {
       product.template.includes("pen") ||
       product.template.includes("keychain");
 
-    // Color options: use product's real color photos if present, else 15-color apparel palette
+    // Color options: use product's real color photos if present; for single-color apparel/cap variants,
+    // expose the full category colour palette so users can switch colours right on the product page.
     const hasRealColorPhotos = isRealMerchPhoto(
       product.colors?.[0]?.images?.[0]
     );
-    const effectiveColors: ColorOption[] =
-      hasRealColorPhotos || !isApparel ? product.colors : STORE_PALETTE;
+    const effectiveColors: ColorOption[] = useMemo(() => {
+      const baseColors =
+        hasRealColorPhotos || !isApparel ? product.colors : STORE_PALETTE;
+      if ((isApparel || isCap) && baseColors.length <= 1) {
+        const masterSlug =
+          product.categorySlug === "polo-shirts" || product.template.includes("polo")
+            ? "executive-pique-polo"
+            : product.categorySlug === "hoodies" || product.template.includes("hoodie")
+            ? "classic-pullover-hoodie"
+            : product.categorySlug === "caps" || product.template.includes("cap")
+            ? "structured-cotton-twill-cap"
+            : "classic-crewneck-tshirt";
+        const master = CATALOGUE_SEED_PRODUCTS.find((p) => p.slug === masterSlug);
+        if (master?.colors?.length) {
+          const first = baseColors[0];
+          const masterMatch = first
+            ? master.colors.find(
+                (c) =>
+                  c.name.toLowerCase() === first.name.toLowerCase() ||
+                  c.hex.toLowerCase() === first.hex.toLowerCase()
+              )
+            : undefined;
+          const ordered = masterMatch
+            ? [masterMatch, ...master.colors.filter((c) => c !== masterMatch)]
+            : first
+            ? [first, ...master.colors.filter((c) => c.hex.toLowerCase() !== first.hex.toLowerCase())]
+            : master.colors;
+          return ordered;
+        }
+      }
+      return baseColors;
+    }, [hasRealColorPhotos, isApparel, isCap, product.colors, product.categorySlug, product.template]);
 
     // State
     const [quantity, setQuantity] = useState<number>(product.minQty);
@@ -440,13 +472,13 @@ export interface ProductDetailProps {
               </div>
 
               {/* Option Selectors: Shapes, Colours */}
-              {(shapes.length > 0 || nonApparelSizes.length > 0 || isBadge || isCorporateGift || (!isApparel && !isCap && effectiveColors.length > 0)) && (
+              {(shapes.length > 0 || nonApparelSizes.length > 0 || isBadge || isCorporateGift || effectiveColors.length > 0) && (
               <div className="border-2 border-ink bg-white p-5 shadow-stamp space-y-6">
                 <OptionSelectors
                   shapes={shapes}
                   selectedShape={selectedShape}
                   onSelectShape={setSelectedShape}
-                  colors={isApparel || isCap ? [] : effectiveColors}
+                  colors={effectiveColors}
                   selectedColor={selectedColor}
                   onSelectColor={setSelectedColor}
                   sizes={nonApparelSizes}

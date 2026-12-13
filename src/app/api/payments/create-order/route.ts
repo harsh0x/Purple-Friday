@@ -99,7 +99,10 @@ export async function POST(req: NextRequest) {
 
     // Idempotency check: prevent duplicate orders on double-click
     for (const existing of ORDER_STORE.values()) {
-      if (existing.idempotencyKey === input.idempotencyKey) {
+      if (
+        existing.idempotencyKey === input.idempotencyKey &&
+        existing.status !== "CANCELLED"
+      ) {
         if (existing.paymentTerm === "CALL") {
           return NextResponse.json({
             orderNumber: existing.orderNumber,
@@ -108,19 +111,21 @@ export async function POST(req: NextRequest) {
             balanceDue: existing.balanceDuePaise ?? existing.total,
           });
         }
-        const { keyId } = getRazorpayConfig();
-        return NextResponse.json({
-          orderNumber: existing.orderNumber,
-          razorpayOrderId: existing.razorpayOrderId,
-          amount: existing.amountDueNowPaise ?? existing.total,
-          currency: "INR",
-          keyId,
-          prefill: {
-            name: existing.customerName || input.customerName,
-            email: existing.customerEmail || input.customerEmail,
-            contact: existing.customerPhone || input.customerPhone,
-          },
-        });
+        if (existing.razorpayOrderId) {
+          const { keyId } = getRazorpayConfig();
+          return NextResponse.json({
+            orderNumber: existing.orderNumber,
+            razorpayOrderId: existing.razorpayOrderId,
+            amount: existing.amountDueNowPaise ?? existing.total,
+            currency: "INR",
+            keyId,
+            prefill: {
+              name: existing.customerName || input.customerName,
+              email: existing.customerEmail || input.customerEmail,
+              contact: existing.customerPhone || input.customerPhone,
+            },
+          });
+        }
       }
     }
 
@@ -301,7 +306,8 @@ export async function POST(req: NextRequest) {
         maxAge: 7 * 24 * 60 * 60,
       });
       return res;
-    } catch {
+    } catch (rzpErr) {
+      console.error("[create-order] Razorpay init failed:", rzpErr);
       // Cancel order if Razorpay order creation fails
       orderRecord.status = "CANCELLED";
       orderRecord.cancellationReason = "Payment gateway initialization failed";
@@ -310,14 +316,26 @@ export async function POST(req: NextRequest) {
       ORDER_STORE.set(orderNumber, orderRecord);
       ORDER_STORE.set(orderRecord.id, orderRecord);
 
+      const rzpMessage =
+        rzpErr instanceof Error &&
+        (rzpErr.message.includes("Razorpay") || rzpErr.message.includes("RAZORPAY"))
+          ? rzpErr.message
+          : "Unable to initialize online payment. Please try again.";
+
       return NextResponse.json(
-        { success: false, error: "Unable to initialize online payment. Please try again." },
+        { success: false, error: rzpMessage },
         { status: 502 }
       );
     }
-  } catch {
+  } catch (err) {
+    console.error("[create-order] Unexpected error:", err);
+    const message =
+      err instanceof Error &&
+      (err.message.includes("Razorpay") || err.message.includes("RAZORPAY"))
+        ? err.message
+        : "Failed to process checkout request.";
     return NextResponse.json(
-      { success: false, error: "Failed to process checkout request." },
+      { success: false, error: message },
       { status: 500 }
     );
   }

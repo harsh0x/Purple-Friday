@@ -99,7 +99,6 @@ export default function CheckoutPage() {
   const [callDate, setCallDate] = useState<string>(() => getNext7CallDates()[0]?.value || "");
   const [callWindow, setCallWindow] = useState<CallTimeWindow>(CALL_TIME_WINDOWS[0]);
   const [callNote, setCallNote] = useState("");
-  const [isTestMode, setIsTestMode] = useState(false);
   const [gstCreditEligible, setGstCreditEligible] = useState(false);
 
   // PIN code auto-fill
@@ -206,10 +205,6 @@ export default function CheckoutPage() {
       const orderData = await res.json();
       if (!res.ok || !orderData.orderNumber) {
         throw new Error(orderData.error || "Order creation failed.");
-      }
-
-      if (typeof orderData.keyId === "string" && orderData.keyId.startsWith("rzp_test_")) {
-        setIsTestMode(true);
       }
 
       const saveSnapshotAndRedirect = (
@@ -639,13 +634,6 @@ export default function CheckoutPage() {
                   <div className="text-pf-ink/70">{line1}, {city}, {stateName} - {pin}</div>
                   {gstin && <div className="text-pf-violet font-semibold">GSTIN: {gstin}</div>}
                 </div>
-
-                {/* Test Mode Banner */}
-                {isTestMode && (
-                  <div className="px-3.5 py-2 rounded-lg border border-amber-400 bg-amber-50 text-amber-900 font-mono text-xs font-bold">
-                    TEST MODE — Razorpay sandbox payments only
-                  </div>
-                )}
 
                 {/* Confirming Payment Overlay */}
                 {confirmingPayment && (

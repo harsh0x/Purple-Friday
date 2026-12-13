@@ -57,7 +57,7 @@ export default function AdminSettingsPage() {
     timeZone: "Asia/Kolkata (IST, UTC+05:30)",
     currency: "INR (₹, paise)",
     defaultGstRate: 5,
-    sellerState: "Karnataka",
+    sellerState: "Rajasthan",
   });
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
   const [razorpayMode, setRazorpayMode] = useState<"TEST" | "LIVE" | "UNCONFIGURED">("UNCONFIGURED");
@@ -643,9 +643,9 @@ export default function AdminSettingsPage() {
           <input
             type="text"
             required
-            value={store.sellerState ?? "Karnataka"}
+            value={store.sellerState ?? "Rajasthan"}
             onChange={(e) => setStore({ ...store, sellerState: e.target.value })}
-            placeholder="Karnataka"
+            placeholder="Rajasthan"
             className="w-full bg-[#FAF7F2] border border-[#15101F]/15 rounded-xl px-3.5 py-2.5 text-xs text-[#15101F] focus:outline-none focus:border-[#6A2CFF] font-sans"
           />
         </div>

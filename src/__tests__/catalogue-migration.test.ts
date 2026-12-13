@@ -111,7 +111,7 @@ describe("Catalogue Single Source of Truth - Migration & Data Fidelity", () => {
         expect(res.product?.status).toBe("DRAFT");
         expect(res.product?.active).toBe(false);
         expect(res.product?.slug).toBe("classic-crewneck-tshirt-copy");
-        expect(res.product?.name).toBe("Classic Crewneck Cotton T-Shirt (180 GSM) (Copy)");
+        expect(res.product?.name).toBe("Classic Crewneck Cotton T-Shirt (200 GSM) (Copy)");
 
         // Draft product should NOT show on storefront
         const storefrontCheck = await getStorefrontProductBySlug("classic-crewneck-tshirt-copy");

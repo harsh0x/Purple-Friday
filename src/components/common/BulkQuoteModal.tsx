@@ -198,9 +198,9 @@ export function BulkQuoteModal({ trigger, defaultProduct = "Magnetic Badges" }: 
                     className="w-full h-10 px-2 border-2 border-pf-ink bg-pf-paper font-mono text-xs font-bold text-pf-ink focus:outline-none"
                   >
                     <option value="Magnetic Badges">Magnetic Badges</option>
-                    <option value="T-Shirts">T-Shirts (180/240 GSM)</option>
-                    <option value="Polo Shirts">Corporate Polos (230 GSM)</option>
-                    <option value="Hoodies">Fleece Hoodies (320 GSM)</option>
+                    <option value="T-Shirts">T-Shirts (200 GSM)</option>
+                    <option value="Polo Shirts">Corporate Polos (200 GSM)</option>
+                    <option value="Hoodies">Fleece Hoodies (300 GSM)</option>
                     <option value="Caps">Twill & Mesh Caps</option>
                     <option value="Steel Flasks">Matte Steel Flasks</option>
                     <option value="Hardbound Journals">Linen Journals</option>

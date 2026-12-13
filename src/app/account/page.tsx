@@ -1141,8 +1141,8 @@ export default function AccountPage() {
                 <h2 className="font-display font-bold text-xl text-pf-ink">In-App Notifications</h2>
                 <p className="text-xs text-pf-ink/60 mt-0.5">
                   Order status updates, messages from Purple Friday, and security alerts. You can reply to any message by emailing{" "}
-                  <a href="mailto:orders@purplefriday.in" className="text-pf-violet underline font-mono">
-                    orders@purplefriday.in
+                  <a href="mailto:hello.purplefriday@gmail.com" className="text-pf-violet underline font-mono">
+                    hello.purplefriday@gmail.com
                   </a>{" "}
                   or messaging us on WhatsApp.
                 </p>

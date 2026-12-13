@@ -27,19 +27,19 @@ const META_MAP: Record<string, CollectionMeta> = {
   },
   "t-shirts": {
     title: "Custom Printed T-Shirts & Polos",
-    description: "Choose between 180 GSM bio-washed Round Neck T-Shirts and 230 GSM combed cotton Piqué Polos.",
+    description: "Choose between 200 GSM bio-washed Round Neck T-Shirts and 200 GSM combed cotton Piqué Polos.",
   },
   "round-neck-t-shirts": {
     title: "Round Neck T-Shirts",
-    description: "180 GSM super-combed bio-washed cotton crewnecks with crisp DTG, screen print, and chest embroidery.",
+    description: "200 GSM super-combed bio-washed cotton crewnecks with crisp DTG, screen print, and chest embroidery.",
   },
   "polo-shirts": {
     title: "Polo T-Shirts",
-    description: "230 GSM combed cotton piqué polos with precision Japanese Tajima embroidery and reinforced collars.",
+    description: "200 GSM combed cotton piqué polos with precision Japanese Tajima embroidery and reinforced collars.",
   },
   hoodies: {
     title: "Hoodies & Sweatshirts",
-    description: "320 GSM brushed heavy fleece winterwear with double-lined hoods and durable ribbed cuffs.",
+    description: "300 GSM brushed heavy fleece winterwear with double-lined hoods and durable ribbed cuffs.",
   },
   caps: {
     title: "Caps & Headwear",

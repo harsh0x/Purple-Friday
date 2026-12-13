@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { Minus, Plus, CheckCircle2, AlertCircle } from "lucide-react";
+import React, { useState } from "react";
+import { Minus, Plus, CheckCircle2, AlertCircle, Ruler } from "lucide-react";
+import { SizeChartModal, SizeChartType } from "./SizeChartModal";
 
 export interface SizeConfig {
   id: string;
@@ -23,13 +24,16 @@ interface ApparelSizePickerProps {
   targetQuantity: number;
   sizeSplit: Record<string, number>;
   onChange: (newSplit: Record<string, number>) => void;
+  sizeChartType?: SizeChartType;
 }
 
 export function ApparelSizePicker({
   targetQuantity,
   sizeSplit,
   onChange,
+  sizeChartType = "round-neck",
 }: ApparelSizePickerProps) {
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const totalSelected = Object.values(sizeSplit).reduce((sum, n) => sum + (n || 0), 0);
   const remaining = targetQuantity - totalSelected;
   const isMatch = totalSelected === targetQuantity;
@@ -47,14 +51,19 @@ export function ApparelSizePicker({
   return (
     <div className="space-y-3 p-4 bg-paper-pure border-2 border-ink rounded-sm shadow-stamp-sm">
       {/* Header with Title & Selected Count */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="font-mono text-xs font-black uppercase text-ink">
             Size-Wise Distribution
           </span>
-          <span className="font-mono text-[10px] text-ink/60 bg-paper px-2 py-0.5 rounded-full border border-ink/20">
-            Chest In.
-          </span>
+          <button
+            type="button"
+            onClick={() => setSizeChartOpen(true)}
+            className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-ink bg-paper hover:bg-spot-lime px-2 py-0.5 rounded-xs border border-ink shadow-[1px_1px_0_0_#15101F] transition-colors"
+          >
+            <Ruler className="h-3 w-3 text-violet" />
+            Size Chart
+          </button>
         </div>
         <div
           className={`font-mono text-xs font-bold px-2 py-0.5 rounded-xs border ${
@@ -145,6 +154,12 @@ export function ApparelSizePicker({
           )}
         </div>
       </div>
+
+      <SizeChartModal
+        isOpen={sizeChartOpen}
+        onClose={() => setSizeChartOpen(false)}
+        type={sizeChartType}
+      />
     </div>
   );
 }

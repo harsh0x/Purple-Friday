@@ -9,6 +9,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/pf-favicon.png?v=2", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.ico?v=2", type: "image/x-icon" },
+    ],
+    shortcut: "/pf-favicon.png?v=2",
+    apple: "/pf-apple-icon.png?v=2",
+  },
   title: {
     default: "Purple Friday | Custom Printed Products & Corporate Merch India",
     template: "%s | Purple Friday",

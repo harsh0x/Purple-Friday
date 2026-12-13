@@ -170,6 +170,7 @@ export function CartDrawer() {
                         {item.options && (
                           <p className="text-xs font-mono text-ink/60 truncate mt-0.5">
                             {Object.entries(item.options)
+                              .filter(([k]) => k !== "artworkUrl")
                               .map(([k, v]) => `${k}: ${v}`)
                               .join(" • ")}
                           </p>

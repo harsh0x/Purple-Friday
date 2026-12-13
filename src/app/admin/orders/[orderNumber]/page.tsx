@@ -644,9 +644,16 @@ export default function AdminOrderDetailPage({
             <div className="space-y-4">
               {order.items.map((item, idx) => {
                 const productName = (item.options?.productName as string) || item.productId;
-                const colorVariant = (item.options?.colorVariant as string) || (item.options?.color as string) || "Standard";
+                const colorVariant =
+                  (item.options?.colorVariant as string) ||
+                  (item.options?.color as string) ||
+                  (item.options?.Colour as string) ||
+                  "Standard";
                 const lineTotal = item.qty * item.unitPrice;
                 const sizeBreakdown = (item.options?.sizeBreakdown || item.options?.sizes) as Record<string, number> | undefined;
+                const sizeDistributionText = item.options?.["Size Distribution"] as string | undefined;
+                const specialInstructions = item.options?.["Special Instructions"] as string | undefined;
+                const artworkUrl = item.artworkUrl || (item.options?.artworkUrl as string | undefined);
 
                 return (
                   <div
@@ -673,22 +680,38 @@ export default function AdminOrderDetailPage({
                     </div>
 
                     {/* Size Split Breakdown */}
-                    {sizeBreakdown && Object.keys(sizeBreakdown).length > 0 && (
-                      <div className="p-3 rounded-xl bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10">
-                        <span className="text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-wider block mb-1.5">
-                          Size Distribution Breakdown
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {Object.entries(sizeBreakdown).map(([size, count]) => (
-                            <div
-                              key={size}
-                              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-zinc-200 dark:border-white/10 text-xs font-mono"
-                            >
-                              <span className="font-bold text-[#6A2CFF]">{size}:</span>
-                              <span className="text-[#15101F] dark:text-[#F5F0E8]">{String(count)}</span>
-                            </div>
-                          ))}
+                      { sizeBreakdown && Object.keys(sizeBreakdown).length > 0 ? (
+                        <div className="p-3 rounded-xl bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10">
+                          <span className="text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-wider block mb-1.5">
+                            Size Distribution Breakdown
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {Object.entries(sizeBreakdown).map(([size, count]) => (
+                              <div
+                                key={size}
+                                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-zinc-200 dark:border-white/10 text-xs font-mono"
+                              >
+                                <span className="font-bold text-[#6A2CFF]">{size}:</span>
+                                <span className="text-[#15101F] dark:text-[#F5F0E8]">{String(count)}</span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
+                      ) : sizeDistributionText ? (
+                        <div className="p-3 rounded-xl bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-xs font-mono">
+                          <span className="font-bold text-zinc-500 uppercase mr-2">Sizes:</span>
+                          <span className="text-[#15101F] dark:text-[#F5F0E8]">{sizeDistributionText}</span>
+                        </div>
+                      ) : null}
+
+                    {specialInstructions && (
+                      <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs">
+                        <span className="font-mono font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider block mb-1">
+                          Special Instructions
+                        </span>
+                        <p className="text-[#15101F] dark:text-[#F5F0E8] whitespace-pre-wrap">
+                          {specialInstructions}
+                        </p>
                       </div>
                     )}
 
@@ -700,30 +723,30 @@ export default function AdminOrderDetailPage({
                           <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-400">
                             Original Artwork
                           </span>
-                          {item.artworkUrl && (
-                            <a
-                              href={item.artworkUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              download
-                              className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6A2CFF] hover:underline"
-                            >
-                              <Download className="w-3 h-3" />
-                              <span>Download File</span>
-                            </a>
-                          )}
+                            { artworkUrl && (
+                              <a
+                                href={artworkUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                download
+                                className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6A2CFF] hover:underline"
+                              >
+                                <Download className="w-3 h-3" />
+                                <span>Download File</span>
+                              </a>
+                            )}
                         </div>
                         <div className="relative aspect-video rounded-lg bg-zinc-100 dark:bg-white/5 overflow-hidden flex items-center justify-center border border-dashed border-zinc-200 dark:border-white/10">
-                          {item.artworkUrl ? (
-                            <Image
-                              src={item.artworkUrl}
-                              alt="Customer Artwork"
-                              fill
-                              className="object-contain p-2"
-                            />
-                          ) : (
-                            <span className="text-xs font-mono text-zinc-400">No artwork attached</span>
-                          )}
+                              {artworkUrl ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={artworkUrl}
+                                  alt="Customer Artwork"
+                                  className="max-h-full max-w-full object-contain p-2"
+                                />
+                              ) : (
+                                <span className="text-xs font-mono text-zinc-400">No artwork attached</span>
+                              )}
                         </div>
                       </div>
 
@@ -1051,8 +1074,8 @@ export default function AdminOrderDetailPage({
               </div>
               <span
                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${order.paymentStatus === "PAID"
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                   }`}
               >
                 {order.paymentStatus === "PAID" ? "Paid" : "Cash on Delivery, Pending"}
@@ -1086,24 +1109,26 @@ export default function AdminOrderDetailPage({
                   <span>-{formatINR(order.discount)}</span>
                 </div>
               )}
-              {order.shippingAddress?.state?.trim().toLowerCase() === "karnataka" ? (
-                <>
+              {
+                order.shippingAddress?.state?.trim().toLowerCase() === "rajasthan" ? (
+                  <>
+                    <div className="flex justify-between text-zinc-500">
+                      <span>CGST (2.5%)</span>
+                      <span>{formatINR(Math.round(order.gst / 2))}</span>
+                    </div>
+                    <div className="flex justify-between text-zinc-500">
+                      <span>SGST (2.5%)</span>
+                      <span>{formatINR(order.gst - Math.round(order.gst / 2))}</span>
+                    </div>
+                  </>
+                ) : (
                   <div className="flex justify-between text-zinc-500">
-                    <span>CGST (2.5%)</span>
-                    <span>{formatINR(Math.round(order.gst / 2))}</span>
+                    <span>IGST (5%)</span>
+                    <span>{formatINR(order.gst)}</span>
                   </div>
-                  <div className="flex justify-between text-zinc-500">
-                    <span>SGST (2.5%)</span>
-                    <span>{formatINR(order.gst - Math.round(order.gst / 2))}</span>
-                  </div>
-                </>
-              ) : (
-                <div className="flex justify-between text-zinc-500">
-                  <span>IGST (5%)</span>
-                  <span>{formatINR(order.gst)}</span>
-                </div>
-              )}
-              <div className="flex justify-between font-bold text-sm text-[#15101F] dark:text-[#F5F0E8] border-t border-zinc-100 dark:border-white/5 pt-2">
+                )
+              }
+              < div className="flex justify-between font-bold text-sm text-[#15101F] dark:text-[#F5F0E8] border-t border-zinc-100 dark:border-white/5 pt-2">
                 <span>Total Amount</span>
                 <span>{formatINR(order.total)}</span>
               </div>
@@ -1268,402 +1293,412 @@ export default function AdminOrderDetailPage({
       </div>
 
       {/* MODAL 1: STATE TRANSITION & CANCELLATION REASON */}
-      {transitionModalOpen && selectedTargetStatus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
-              <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
-                {selectedTargetStatus === "CANCELLED" ? "Cancel Order" : "Change Order Status"}
-              </h3>
-              <button onClick={() => setTransitionModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-zinc-600 dark:text-zinc-300">
-              Moving order to status: <strong className="text-[#6A2CFF]">{selectedTargetStatus}</strong>
-            </p>
-
-            {selectedTargetStatus === "CANCELLED" ? (
-              <div className="space-y-1">
-                <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
-                  Cancellation Justification (Required) *
-                </label>
-                <textarea
-                  value={transitionReason}
-                  onChange={(e) => setTransitionReason(e.target.value)}
-                  placeholder="Explain why this order is being cancelled (audited log entry)..."
-                  rows={3}
-                  className="w-full p-2.5 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none focus:ring-2 focus:ring-rose-500/40"
-                />
+      {
+        transitionModalOpen && selectedTargetStatus && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <div className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
+                <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
+                  {selectedTargetStatus === "CANCELLED" ? "Cancel Order" : "Change Order Status"}
+                </h3>
+                <button onClick={() => setTransitionModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-            ) : selectedTargetStatus === "DISPATCHED" ? (
-              <div className="space-y-3">
+
+              <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                Moving order to status: <strong className="text-[#6A2CFF]">{selectedTargetStatus}</strong>
+              </p>
+
+              {selectedTargetStatus === "CANCELLED" ? (
                 <div className="space-y-1">
                   <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
-                    Courier Name *
+                    Cancellation Justification (Required) *
                   </label>
-                  <input
-                    type="text"
-                    value={shipCourier}
-                    onChange={(e) => setShipCourier(e.target.value)}
-                    placeholder="e.g. Delhivery, BlueDart"
-                    className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                  <textarea
+                    value={transitionReason}
+                    onChange={(e) => setTransitionReason(e.target.value)}
+                    placeholder="Explain why this order is being cancelled (audited log entry)..."
+                    rows={3}
+                    className="w-full p-2.5 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none focus:ring-2 focus:ring-rose-500/40"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
-                    Tracking Number / AWB *
-                  </label>
-                  <input
-                    type="text"
-                    value={shipTrackingNumber}
-                    onChange={(e) => setShipTrackingNumber(e.target.value)}
-                    placeholder="e.g. DEL99887766IN"
-                    className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
-                  />
+              ) : selectedTargetStatus === "DISPATCHED" ? (
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
+                      Courier Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={shipCourier}
+                      onChange={(e) => setShipCourier(e.target.value)}
+                      placeholder="e.g. Delhivery, BlueDart"
+                      className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 block">
+                      Tracking Number / AWB *
+                    </label>
+                    <input
+                      type="text"
+                      value={shipTrackingNumber}
+                      onChange={(e) => setShipTrackingNumber(e.target.value)}
+                      placeholder="e.g. DEL99887766IN"
+                      className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-zinc-500 block">
+                      Tracking Link (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      value={shipTrackingUrl}
+                      onChange={(e) => setShipTrackingUrl(e.target.value)}
+                      placeholder="https://track.delhivery.com/p/..."
+                      className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-zinc-500 block">
+                      Expected Delivery Date (Optional)
+                    </label>
+                    <input
+                      type="date"
+                      value={shipExpectedDelivery}
+                      onChange={(e) => setShipExpectedDelivery(e.target.value)}
+                      className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-zinc-500 block">Note (Optional)</label>
+                    <input
+                      type="text"
+                      value={transitionReason}
+                      onChange={(e) => setTransitionReason(e.target.value)}
+                      placeholder="Dispatch note..."
+                      className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+                    />
+                  </div>
                 </div>
+              ) : (
                 <div className="space-y-1">
-                  <label className="text-xs font-mono text-zinc-500 block">
-                    Tracking Link (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    value={shipTrackingUrl}
-                    onChange={(e) => setShipTrackingUrl(e.target.value)}
-                    placeholder="https://track.delhivery.com/p/..."
-                    className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-mono text-zinc-500 block">
-                    Expected Delivery Date (Optional)
-                  </label>
-                  <input
-                    type="date"
-                    value={shipExpectedDelivery}
-                    onChange={(e) => setShipExpectedDelivery(e.target.value)}
-                    className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-mono text-zinc-500 block">Note (Optional)</label>
+                  <label className="text-xs font-mono text-zinc-500 block">Audit Note / Comment (Optional)</label>
                   <input
                     type="text"
                     value={transitionReason}
                     onChange={(e) => setTransitionReason(e.target.value)}
-                    placeholder="Dispatch note..."
+                    placeholder="Optional transition note..."
                     className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
                   />
                 </div>
-              </div>
-            ) : (
-              <div className="space-y-1">
-                <label className="text-xs font-mono text-zinc-500 block">Audit Note / Comment (Optional)</label>
-                <input
-                  type="text"
-                  value={transitionReason}
-                  onChange={(e) => setTransitionReason(e.target.value)}
-                  placeholder="Optional transition note..."
-                  className="w-full p-2 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
-                />
-              </div>
-            )}
+              )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setTransitionModalOpen(false)}
-                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-600 dark:text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleExecuteTransition}
-                disabled={transitioning}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm ${selectedTargetStatus === "CANCELLED" ? "bg-rose-600 hover:bg-rose-700" : "bg-[#6A2CFF] hover:bg-[#5822db]"
-                  }`}
-              >
-                {transitioning ? "Updating..." : "Confirm Transition"}
-              </button>
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setTransitionModalOpen(false)}
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExecuteTransition}
+                  disabled={transitioning}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm ${selectedTargetStatus === "CANCELLED" ? "bg-rose-600 hover:bg-rose-700" : "bg-[#6A2CFF] hover:bg-[#5822db]"
+                    }`}
+                >
+                  {transitioning ? "Updating..." : "Confirm Transition"}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* MODAL: ADD TRACKING UPDATE */}
-      {trackingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
-              <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
-                Add Tracking Update
-              </h3>
-              <button onClick={() => setTrackingModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-300">
-              This note will appear on the customer&apos;s order timeline and send a notification without changing the order status.
-            </p>
-            <textarea
-              value={trackingUpdateText}
-              onChange={(e) => setTrackingUpdateText(e.target.value)}
-              placeholder="e.g. Dispatched from Bengaluru hub; arriving tomorrow."
-              rows={3}
-              maxLength={500}
-              className="w-full p-2.5 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
-            />
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setTrackingModalOpen(false)}
-                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-600 dark:text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleAddTrackingUpdate}
-                disabled={addingTrackingUpdate}
-                className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#6A2CFF] hover:bg-[#5822db]"
-              >
-                {addingTrackingUpdate ? "Sending..." : "Save & Notify Customer"}
-              </button>
+      {
+        trackingModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <div className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
+                <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
+                  Add Tracking Update
+                </h3>
+                <button onClick={() => setTrackingModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                This note will appear on the customer&apos;s order timeline and send a notification without changing the order status.
+              </p>
+              <textarea
+                value={trackingUpdateText}
+                onChange={(e) => setTrackingUpdateText(e.target.value)}
+                placeholder="e.g. Dispatched from Bengaluru hub; arriving tomorrow."
+                rows={3}
+                maxLength={500}
+                className="w-full p-2.5 text-xs rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8] focus:outline-none"
+              />
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setTrackingModalOpen(false)}
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs font-medium text-zinc-600 dark:text-zinc-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddTrackingUpdate}
+                  disabled={addingTrackingUpdate}
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-[#6A2CFF] hover:bg-[#5822db]"
+                >
+                  {addingTrackingUpdate ? "Sending..." : "Save & Notify Customer"}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* MODAL 2: EDIT DELIVERY ADDRESS */}
-      {addressModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <form onSubmit={handleSaveAddress} className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
-              <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
-                Edit Delivery Address
-              </h3>
-              <button type="button" onClick={() => setAddressModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {
+        addressModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <form onSubmit={handleSaveAddress} className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
+                <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
+                  Edit Delivery Address
+                </h3>
+                <button type="button" onClick={() => setAddressModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-            <div className="space-y-3 text-xs font-mono">
-              <div>
-                <label className="block text-zinc-500 mb-1">Address Line 1 *</label>
-                <input
-                  type="text"
-                  value={addrLine1}
-                  onChange={(e) => setAddrLine1(e.target.value)}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-zinc-500 mb-1">Address Line 2 (Optional)</label>
-                <input
-                  type="text"
-                  value={addrLine2}
-                  onChange={(e) => setAddrLine2(e.target.value)}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-3 text-xs font-mono">
                 <div>
-                  <label className="block text-zinc-500 mb-1">City *</label>
+                  <label className="block text-zinc-500 mb-1">Address Line 1 *</label>
                   <input
                     type="text"
-                    value={addrCity}
-                    onChange={(e) => setAddrCity(e.target.value)}
+                    value={addrLine1}
+                    onChange={(e) => setAddrLine1(e.target.value)}
                     className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-500 mb-1">State *</label>
+                  <label className="block text-zinc-500 mb-1">Address Line 2 (Optional)</label>
                   <input
                     type="text"
-                    value={addrState}
-                    onChange={(e) => setAddrState(e.target.value)}
+                    value={addrLine2}
+                    onChange={(e) => setAddrLine2(e.target.value)}
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-zinc-500 mb-1">City *</label>
+                    <input
+                      type="text"
+                      value={addrCity}
+                      onChange={(e) => setAddrCity(e.target.value)}
+                      className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-zinc-500 mb-1">State *</label>
+                    <input
+                      type="text"
+                      value={addrState}
+                      onChange={(e) => setAddrState(e.target.value)}
+                      className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                      required
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-zinc-500 mb-1">PIN Code (6 digits) *</label>
+                  <input
+                    type="text"
+                    value={addrPin}
+                    onChange={(e) => setAddrPin(e.target.value)}
+                    maxLength={6}
                     className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
                     required
                   />
                 </div>
               </div>
-              <div>
-                <label className="block text-zinc-500 mb-1">PIN Code (6 digits) *</label>
-                <input
-                  type="text"
-                  value={addrPin}
-                  onChange={(e) => setAddrPin(e.target.value)}
-                  maxLength={6}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                  required
-                />
-              </div>
-            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setAddressModalOpen(false)}
-                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={savingAddress}
-                className="px-4 py-1.5 rounded-xl bg-[#6A2CFF] hover:bg-[#5822db] text-white text-xs font-bold"
-              >
-                {savingAddress ? "Saving..." : "Save Address"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setAddressModalOpen(false)}
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingAddress}
+                  className="px-4 py-1.5 rounded-xl bg-[#6A2CFF] hover:bg-[#5822db] text-white text-xs font-bold"
+                >
+                  {savingAddress ? "Saving..." : "Save Address"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )
+      }
 
       {/* MODAL 3: RECORD REFUND */}
-      {refundModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <form onSubmit={handleRecordRefund} className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
-              <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
-                Record Refund
-              </h3>
-              <button type="button" onClick={() => setRefundModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs font-mono">
-              <div>
-                <label className="block text-zinc-500 mb-1">Refund Amount (₹) *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={refundAmountRs}
-                  onChange={(e) => setRefundAmountRs(e.target.value)}
-                  placeholder={`Max ₹${(order.total / 100).toFixed(0)}`}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                  required
-                />
+      {
+        refundModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <form onSubmit={handleRecordRefund} className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
+                <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
+                  Record Refund
+                </h3>
+                <button type="button" onClick={() => setRefundModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <div>
-                <label className="block text-zinc-500 mb-1">Reason for Refund (min 5 chars) *</label>
-                <textarea
-                  value={refundReason}
-                  onChange={(e) => setRefundReason(e.target.value)}
-                  placeholder="Explain refund reason (e.g., Client cancelled prior to printing)..."
-                  rows={3}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                  required
-                />
+
+              <div className="space-y-3 text-xs font-mono">
+                <div>
+                  <label className="block text-zinc-500 mb-1">Refund Amount (₹) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={refundAmountRs}
+                    onChange={(e) => setRefundAmountRs(e.target.value)}
+                    placeholder={`Max ₹${(order.total / 100).toFixed(0)}`}
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-zinc-500 mb-1">Reason for Refund (min 5 chars) *</label>
+                  <textarea
+                    value={refundReason}
+                    onChange={(e) => setRefundReason(e.target.value)}
+                    placeholder="Explain refund reason (e.g., Client cancelled prior to printing)..."
+                    rows={3}
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                    required
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setRefundModalOpen(false)}
-                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submittingRefund}
-                className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
-              >
-                {submittingRefund ? "Recording..." : "Record Refund"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-      {/* MODAL 4: MARK ORDER AS PAID */}
-      {markPaidModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <form onSubmit={handleMarkPaidSubmit} className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
-              <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
-                Mark Order as Paid
-              </h3>
-              <button type="button" onClick={() => setMarkPaidModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs font-mono">
-              <div>
-                <label className="block text-zinc-500 mb-1">Payment Method *</label>
-                <select
-                  value={markPaidMethod}
-                  onChange={(e) => setMarkPaidMethod(e.target.value as "COD" | "UPI" | "BANK_TRANSFER")}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setRefundModalOpen(false)}
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-300"
                 >
-                  <option value="COD">COD Collected (Cash)</option>
-                  <option value="UPI">UPI Payment</option>
-                  <option value="BANK_TRANSFER">Bank Transfer (NEFT / IMPS)</option>
-                </select>
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingRefund}
+                  className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                >
+                  {submittingRefund ? "Recording..." : "Record Refund"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )
+      }
+      {/* MODAL 4: MARK ORDER AS PAID */}
+      {
+        markPaidModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <form onSubmit={handleMarkPaidSubmit} className="bg-white dark:bg-[#15101F] rounded-2xl max-w-md w-full p-6 border border-zinc-200 dark:border-white/10 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-white/10 pb-3">
+                <h3 className="font-bold text-base text-[#15101F] dark:text-[#F5F0E8]">
+                  Mark Order as Paid
+                </h3>
+                <button type="button" onClick={() => setMarkPaidModalOpen(false)} className="text-zinc-400 hover:text-black dark:hover:text-white">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div>
-                <label className="block text-zinc-500 mb-1">Amount Collected (₹) *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={markPaidAmountRs}
-                  onChange={(e) => setMarkPaidAmountRs(e.target.value)}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                  required
-                />
+              <div className="space-y-3 text-xs font-mono">
+                <div>
+                  <label className="block text-zinc-500 mb-1">Payment Method *</label>
+                  <select
+                    value={markPaidMethod}
+                    onChange={(e) => setMarkPaidMethod(e.target.value as "COD" | "UPI" | "BANK_TRANSFER")}
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                  >
+                    <option value="COD">COD Collected (Cash)</option>
+                    <option value="UPI">UPI Payment</option>
+                    <option value="BANK_TRANSFER">Bank Transfer (NEFT / IMPS)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-zinc-500 mb-1">Amount Collected (₹) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={markPaidAmountRs}
+                    onChange={(e) => setMarkPaidAmountRs(e.target.value)}
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-zinc-500 mb-1">Reference / Transaction ID (Optional)</label>
+                  <input
+                    type="text"
+                    value={markPaidReference}
+                    onChange={(e) => setMarkPaidReference(e.target.value)}
+                    placeholder="e.g. UPI-123456789 or Receipt #42"
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-zinc-500 mb-1">Reason / Note (Audited) *</label>
+                  <textarea
+                    value={markPaidNote}
+                    onChange={(e) => setMarkPaidNote(e.target.value)}
+                    placeholder="e.g. Cash collected by delivery associate upon parcel delivery."
+                    rows={2}
+                    className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
+                    required
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-zinc-500 mb-1">Reference / Transaction ID (Optional)</label>
-                <input
-                  type="text"
-                  value={markPaidReference}
-                  onChange={(e) => setMarkPaidReference(e.target.value)}
-                  placeholder="e.g. UPI-123456789 or Receipt #42"
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                />
+              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setMarkPaidModalOpen(false)}
+                  className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingMarkPaid}
+                  className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                >
+                  {submittingMarkPaid ? "Recording..." : "Confirm Payment"}
+                </button>
               </div>
-
-              <div>
-                <label className="block text-zinc-500 mb-1">Reason / Note (Audited) *</label>
-                <textarea
-                  value={markPaidNote}
-                  onChange={(e) => setMarkPaidNote(e.target.value)}
-                  placeholder="e.g. Cash collected by delivery associate upon parcel delivery."
-                  rows={2}
-                  className="w-full p-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-white/5 text-[#15101F] dark:text-[#F5F0E8]"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setMarkPaidModalOpen(false)}
-                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-white/10 text-xs text-zinc-600 dark:text-zinc-300"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submittingMarkPaid}
-                className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
-              >
-                {submittingMarkPaid ? "Recording..." : "Confirm Payment"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-    </div>
+            </form>
+          </div>
+        )
+      }
+    </div >
   );
 }

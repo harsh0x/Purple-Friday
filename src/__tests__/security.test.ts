@@ -178,9 +178,9 @@ describe("Step 3I - Enterprise Security Suite (10 Automated Threat Countermeasur
 
     const calculation = await calculateCartPricing(tamperedCart as unknown as CartItemInput[]);
 
-    // Server must recalculate from authoritative catalogue: 10 badges @ ₹85 = ₹850 subtotal
-    expect(calculation.items[0].unitPrice).toBe(85);
-    expect(calculation.subtotal).toBe(850);
+    // Server must recalculate from authoritative catalogue: 10 badges @ ₹140 = ₹1400 subtotal
+    expect(calculation.items[0].unitPrice).toBe(140);
+    expect(calculation.subtotal).toBe(1400);
     expect(calculation.items[0].unitPrice).not.toBe(1);
   });
 

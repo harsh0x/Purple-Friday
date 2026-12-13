@@ -35,7 +35,7 @@ export function FloatingWhatsApp({
     return null;
   }
 
-  const digits = (whatsappNumber || "919876543210").replace(/[^0-9]/g, "");
+  const digits = (whatsappNumber || "918824295138").replace(/[^0-9]/g, "");
   const href = `https://wa.me/${digits}?text=${encodeURIComponent(
     "Hi Purple Friday Team, I would like help with custom merchandise."
   )}`;

@@ -918,7 +918,7 @@ export default function OrderDetailPage({ params }: PageProps) {
                   <span>Shipping Fee:</span>
                   <span>{order.shipping === 0 ? "FREE" : `₹${order.shipping}`}</span>
                 </div>
-                {order.shippingAddress?.state?.trim().toLowerCase() === "karnataka" ? (
+                {order.shippingAddress?.state?.trim().toLowerCase() === "rajasthan" ? (
                   <>
                     <div className="flex justify-between text-pf-ink/70">
                       <span>CGST (2.5%):</span>

@@ -91,15 +91,15 @@ export default function ContactPage() {
                 Production Ateliers
               </h2>
 
-              {/* Bengaluru Atelier */}
+              {/* Jaipur Atelier */}
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-pf-violet shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-mono text-xs font-bold text-pf-ink uppercase">
-                    Bengaluru Hardware & Pre-Press Lab
+                    Jaipur Atelier &amp; Pre-Press Studio
                   </h3>
                   <p className="font-sans text-xs text-pf-ink/75 mt-0.5">
-                    42/1, 1st Cross, HSR Layout Sector 3, Bengaluru, Karnataka 560102
+                    Balanand ji Mandir Road, Chandpol Bazar, Purani Basti, Jaipur, Rajasthan 302001
                   </p>
                 </div>
               </div>
@@ -122,20 +122,20 @@ export default function ContactPage() {
                 <div className="flex items-center gap-3">
                   <MessageCircle className="h-4 w-4 text-emerald-600 shrink-0" />
                   <a
-                    href="https://wa.me/919876543210"
+                    href="https://wa.me/918824295138"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold text-emerald-700 hover:underline"
                   >
-                    +91 98765 43210 (Direct WhatsApp Proofs)
+                    +91 88242 95138 (Direct WhatsApp Proofs)
                   </a>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <Mail className="h-4 w-4 text-pf-violet shrink-0" />
-                  <a href="mailto:orders@purplefriday.in" className="hover:underline text-pf-ink">
-                    orders@purplefriday.in
-                  </a>
+                    <a href="mailto:hello.purplefriday@gmail.com" className="hover:underline text-pf-ink">
+                      hello.purplefriday@gmail.com
+                    </a>
                 </div>
 
                 <div className="flex items-center gap-3">

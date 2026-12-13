@@ -195,6 +195,7 @@ export async function POST(req: NextRequest) {
       items: pricing.items.map((item) => ({
         id: `oi_${crypto.randomUUID()}`,
         productId: item.productId,
+        artworkUrl: item.options?.artworkUrl || undefined,
         options: {
           ...(item.options || {}),
           productName: item.productName,

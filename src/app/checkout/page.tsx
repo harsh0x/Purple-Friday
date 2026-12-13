@@ -840,7 +840,7 @@ export default function CheckoutPage() {
                 <span>{shipping === 0 ? "FREE" : `₹${shipping}`}</span>
               </div>
 
-              {stateName.trim().toLowerCase() === "karnataka" ? (
+              {stateName.trim().toLowerCase() === "rajasthan" ? (
                 <>
                   <div className="flex justify-between text-pf-ink/70">
                     <span>CGST (2.5%):</span>

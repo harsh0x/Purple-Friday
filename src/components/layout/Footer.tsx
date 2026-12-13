@@ -169,22 +169,17 @@ export function Footer({ cmsFooter }: { cmsFooter?: FooterConfig } = {}) {
                 </li>
                 <li>
                   <Link href="/product/classic-crewneck-tshirt" className="hover:text-paper transition-colors">
-                    180 GSM Bio-Washed Tees
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/product/heavyweight-oversized-tee" className="hover:text-paper transition-colors">
-                    240 GSM Oversized Tees
+                    200 GSM Bio-Washed Tees
                   </Link>
                 </li>
                 <li>
                   <Link href="/product/executive-pique-polo" className="hover:text-paper transition-colors">
-                    230 GSM Piqué Polos
+                    200 GSM Piqué Polos
                   </Link>
                 </li>
                 <li>
                   <Link href="/product/classic-pullover-hoodie" className="hover:text-paper transition-colors">
-                    320 GSM Fleece Hoodies
+                    300 GSM Fleece Hoodies
                   </Link>
                 </li>
                 <li>
@@ -235,23 +230,36 @@ export function Footer({ cmsFooter }: { cmsFooter?: FooterConfig } = {}) {
                 Print Atelier India
               </h4>
               <div className="text-paper/70 text-xs font-mono space-y-1.5">
-                <p className="font-bold text-paper">Purple Friday Private Limited</p>
-                <p>{cmsFooter?.officeAddress || "144/B, 4th Cross, Koramangala 4th Block, Bengaluru, Karnataka 560034"}</p>
-                <p className="pt-1">GSTIN: 29AAACP9876P1ZV</p>
-                <p>Phone: {cmsFooter?.contactPhone || "+91 80 4718 2000"}</p>
-                <p>Email: {cmsFooter?.contactEmail || "orders@purplefriday.in"}</p>
+                <p className="font-bold text-paper">Purple Friday</p>
+                <p>{cmsFooter?.officeAddress || "Balanand ji Mandir Road, Chandpol Bazar, Purani Basti, Jaipur, Rajasthan 302001"}</p>
+                <p className="pt-1">GSTIN: 081MSPK4875H1Z5</p>
+                <p>Phone: {cmsFooter?.contactPhone || "+91 88242 95138"}</p>
+                <p>Email: {cmsFooter?.contactEmail || "hello.purplefriday@gmail.com"}</p>
               </div>
 
-              {/* Chat on WhatsApp CTA */}
-              <a
-                href={`https://wa.me/${(cmsFooter?.whatsappNumber || "919876543210").replace(/[^0-9]/g, "")}?text=Hi%20Purple%20Friday%20Team%2C%20I%20would%20like%20a%20quote%20for%20bulk%20custom%20merchandise.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#25D366] text-white font-mono text-xs font-bold uppercase tracking-wider hover:brightness-105 transition-all shadow-stamp-sm"
-              >
-                <MessageSquare className="h-4 w-4 fill-white" />
-                <span>Chat on WhatsApp</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Chat on WhatsApp CTA */}
+                <a
+                  href={`https://wa.me/${(cmsFooter?.whatsappNumber || "918824295138").replace(/[^0-9]/g, "")}?text=Hi%20Purple%20Friday%20Team%2C%20I%20would%20like%20a%20quote%20for%20bulk%20custom%20merchandise.`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#25D366] text-white font-mono text-xs font-bold uppercase tracking-wider hover:brightness-105 transition-all shadow-stamp-sm"
+                >
+                  <MessageSquare className="h-4 w-4 fill-white" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+
+                {/* Instagram Handle */}
+                <a
+                  href={cmsFooter?.socialLinks?.instagram || "https://www.instagram.com/purplefriday.in?knvt=eDV2bWNyNnEwaTdk"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Purple Friday on Instagram"
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-sm border border-paper/30 text-paper hover:border-spot-lime hover:text-spot-lime font-mono text-xs font-bold uppercase tracking-wider transition-colors"
+                >
+                  <span>Instagram</span>
+                </a>
+              </div>
             </div>
           </div>
 

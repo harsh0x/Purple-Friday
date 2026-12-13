@@ -150,9 +150,11 @@ export async function checkRateLimit(
  * Derive a secure client rate limit key from IP address and route name
  */
 export function getClientKey(req: Request, routeName: string): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  const realIp = req.headers.get("x-real-ip");
-  const ip = forwarded ? forwarded.split(",")[0].trim() : realIp || "127.0.0.1";
+  const vercelIp = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  const ip = vercelIp || cfIp || realIp || forwarded || "127.0.0.1";
 
   return `${routeName}:${ip}`;
 }

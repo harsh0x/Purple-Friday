@@ -9,7 +9,7 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  if (!id || typeof id !== "string") {
+  if (!id || typeof id !== "string" || !/^[a-zA-Z0-9_-]{8,80}$/.test(id)) {
     return NextResponse.json({ error: "Invalid upload ID" }, { status: 400 });
   }
 

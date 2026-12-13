@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "About Our Print Atelier | Purple Friday",
   description:
-    "The craft, machinery, and story behind Purple Friday. In-house manufacturing roots in Bengaluru and Tirupur, zero middlemen, and proof-ready precision.",
+    "The craft, machinery, and story behind Purple Friday. Based in Jaipur, Rajasthan with in-house manufacturing roots, zero middlemen, and proof-ready precision.",
 };
 
 const EQUIPMENT = [
@@ -88,7 +88,7 @@ export default function AboutPage() {
       <section className="relative border-b-2 border-pf-ink bg-white py-20 px-4 md:px-8 overflow-hidden">
         {/* Registration Marks Motif */}
         <span className="absolute top-4 left-4 font-mono text-xs text-pf-ink/30 select-none">
-          + ATELIER FOUNDATIONS // BENGALURU & TIRUPUR
+          + ATELIER FOUNDATIONS // JAIPUR, RAJASTHAN &amp; TIRUPUR
         </span>
         <span className="absolute top-4 right-4 font-mono text-xs text-pf-ink/30 select-none">
           EST. 2021 +
@@ -147,7 +147,7 @@ export default function AboutPage() {
                 Built where Indian textile and hardware craft lives.
               </h2>
               <p className="font-sans text-sm text-pf-ink/75 leading-relaxed">
-                Apparel requires the world-famous cotton spinning and bio-wash heritage of <strong>Tirupur, Tamil Nadu</strong>. Precision hardware, NdFeB neodymium magnet assemblies, and high-frequency laser etching require the deep precision-machining ecosystem of <strong>Bengaluru, Karnataka</strong>.
+                Apparel requires the world-famous cotton spinning and bio-wash heritage of <strong>Tirupur, Tamil Nadu</strong>. Our studio operations, pre-press proofing, and fulfillment hub run directly out of <strong>Jaipur, Rajasthan</strong>.
               </p>
               <p className="font-sans text-sm text-pf-ink/75 leading-relaxed">
                 By operating our own production lines across both cities, we eliminate the 3 to 4 broker markups typical of traditional corporate gifting aggregators.
@@ -160,12 +160,12 @@ export default function AboutPage() {
                 <span className="text-pf-violet font-bold">Tirupur, TN</span>
               </div>
               <p className="text-pf-ink/70 font-sans text-xs">
-                240 GSM French terry knitting, 180 GSM bio-wash baths, and Japanese Tajima multi-head embroidery lines.
+                200 GSM combed cotton &amp; bio-wash baths, 300 GSM fleece knitting, and Japanese Tajima multi-head embroidery lines.
               </p>
 
               <div className="flex items-center justify-between border-b border-pf-ink/15 pb-3 pt-2">
-                <span className="font-bold text-pf-ink">Atelier Unit 2 (Metals & Pre-Press)</span>
-                <span className="text-pf-violet font-bold">Bengaluru, KA</span>
+                <span className="font-bold text-pf-ink">Atelier Unit 2 (Studio &amp; Pre-Press)</span>
+                <span className="text-pf-violet font-bold">Jaipur, RJ</span>
               </div>
               <p className="text-pf-ink/70 font-sans text-xs">
                 NdFeB magnetic lapel badge die-cutting, 360° rotary laser etching, and 1:1 scale proofing signoff lab.

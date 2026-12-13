@@ -85,7 +85,7 @@ function initializeDefaultQuotes() {
   const initialItems: QuoteLineItem[] = [
     {
       id: "item_1",
-      name: "Executive Cotton Piqué Polo (230 GSM) - Logo Embroidered",
+      name: "Executive Cotton Piqué Polo (200 GSM) - Logo Embroidered",
       productSlug: "executive-pique-polo",
       qty: 100,
       standardSlabPricePaise: 26500, // ₹265 standard slab

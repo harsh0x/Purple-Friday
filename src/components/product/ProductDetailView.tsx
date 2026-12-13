@@ -9,6 +9,7 @@ import { ProductGallery } from "./ProductGallery";
 import { OptionSelectors, ColorOption, ShapeOption } from "./OptionSelectors";
 import { QuantityPriceTiers, PriceTier } from "./QuantityPriceTiers";
 import { ApparelSizePicker } from "./ApparelSizePicker";
+import { LogoUploadBox, UploadedLogoData } from "./LogoUploadBox";
 import { DeliveryEstimator } from "./DeliveryEstimator";
 import { ProductAccordionTabs } from "./ProductAccordionTabs";
 import { ProductReviewsSection } from "./ProductReviewsSection";
@@ -172,6 +173,8 @@ export interface ProductDetailProps {
     const [sizeSplit, setSizeSplit] = useState<Record<string, number>>({
       L: product.minQty,
     });
+    const [uploadedLogo, setUploadedLogo] = useState<UploadedLogoData | null>(null);
+    const [specialInstructions, setSpecialInstructions] = useState<string>("");
 
     const totalSizeSelected = Object.values(sizeSplit).reduce((sum, n) => sum + (n || 0), 0);
     const sizeSplitMatches = !isApparel || totalSizeSelected === quantity;
@@ -182,6 +185,15 @@ export interface ProductDetailProps {
       if (isApparel) {
         // Re-allocate remaining or default to L
         setSizeSplit({ L: newQty });
+      }
+    };
+
+    // Sync Order Quantity up when user allocates more pieces across sizes
+    const handleSizeSplitChange = (newSplit: Record<string, number>) => {
+      setSizeSplit(newSplit);
+      const newTotal = Object.values(newSplit).reduce((sum, n) => sum + (n || 0), 0);
+      if (newTotal >= product.minQty && newTotal !== quantity) {
+        setQuantity(newTotal);
       }
     };
 
@@ -239,7 +251,7 @@ export interface ProductDetailProps {
           .join(", ")
         : selectedSize;
 
-      const optionKey = `${product.slug}-${selectedColorName}-${sizeSummary}-${selectedShape}-${selectedFinish}-${selectedEngraving}`;
+      const optionKey = `${product.slug}-${selectedColorName}-${sizeSummary}-${selectedShape}-${selectedFinish}-${selectedEngraving}-${uploadedLogo?.uploadId || "no-logo"}`;
 
       addItem({
         productId: product.id,
@@ -250,11 +262,18 @@ export interface ProductDetailProps {
         unitPrice,
         template: product.template,
         image: resolvedImage,
+        designId: uploadedLogo?.uploadId,
         options: {
           Colour: selectedColorName,
           ...(isApparel ? { "Size Distribution": sizeSummary } : {}),
           ...(isBadge ? { Shape: selectedShape, Finish: selectedFinish, Size: selectedSize } : {}),
           ...(isCorporateGift ? { Engraving: selectedEngraving } : {}),
+          ...(uploadedLogo
+            ? { "Logo File": uploadedLogo.filename, artworkUrl: uploadedLogo.url }
+            : {}),
+          ...(specialInstructions.trim()
+            ? { "Special Instructions": specialInstructions.trim() }
+            : {}),
         },
       });
       return true;
@@ -511,9 +530,24 @@ export interface ProductDetailProps {
                 <ApparelSizePicker
                   targetQuantity={quantity}
                   sizeSplit={sizeSplit}
-                  onChange={setSizeSplit}
+                  onChange={handleSizeSplitChange}
+                  sizeChartType={
+                    product.categorySlug === "hoodies" || product.template.includes("hoodie")
+                      ? "hoodie"
+                      : product.categorySlug === "polo-shirts" || product.template.includes("polo")
+                      ? "polo"
+                      : "round-neck"
+                  }
                 />
               )}
+
+              {/* Logo Upload & Special Instructions */}
+              <LogoUploadBox
+                uploadedLogo={uploadedLogo}
+                onLogoChange={setUploadedLogo}
+                instructions={specialInstructions}
+                onInstructionsChange={setSpecialInstructions}
+              />
 
               {/* CTAs Block: Add to Cart & Buy Now */}
               <div className="space-y-3 pt-2">

@@ -197,7 +197,11 @@ export function QuantityPriceTiers({
 
                 <div className="relative z-10 flex items-center justify-between mb-1">
                   <span className="font-mono text-xs font-bold text-ink">
-                    {tier.maxQty ? `${tier.minQty}–${tier.maxQty} pcs` : `${tier.minQty}+ pcs`}
+                    {tier.maxQty === null
+                      ? `${tier.minQty}+ pcs`
+                      : tier.minQty === tier.maxQty
+                      ? `${tier.minQty} pcs`
+                      : `${tier.minQty}–${tier.maxQty} pcs`}
                   </span>
                   {savingsPercent > 0 && (
                     <span className="font-mono text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded border border-emerald-200">

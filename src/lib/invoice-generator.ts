@@ -171,14 +171,14 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
     font: fontRegular,
     color: ink,
   });
-  page.drawText("Bengaluru, Karnataka - 560058", {
+  page.drawText("Balanand ji Mandir Road, Chandpol Bazar, Purani Basti", {
     x: rightX,
     y: cursorY - 38,
     size: 8,
     font: fontRegular,
     color: ink,
   });
-  page.drawText("GSTIN: 29AAACP1234F1Z5 (State: 29 Karnataka)", {
+  page.drawText("Jaipur, Rajasthan 302001 • GSTIN: 081MSPK4875H1Z5 (State: 08 Rajasthan)", {
     x: rightX,
     y: cursorY - 50,
     size: 8,
@@ -305,7 +305,7 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
   });
 
   // 5. Tax Breakdown & Calculations
-  const isIntraState = data.customer.state.toLowerCase().includes("karnataka");
+  const isIntraState = data.customer.state.toLowerCase().includes("rajasthan");
   cursorY -= 16;
 
   page.drawText(`Taxable Subtotal: Rs. ${data.subtotal.toLocaleString("en-IN")}`, {
@@ -405,7 +405,7 @@ export async function generateGstInvoicePdf(data: InvoiceOrderData): Promise<Uin
     color: muted,
   });
 
-  page.drawText("Terms & Conditions: Subject to Bengaluru jurisdiction.", {
+  page.drawText("Terms & Conditions: Subject to Jaipur jurisdiction.", {
     x: margin,
     y: cursorY + 14,
     size: 7,

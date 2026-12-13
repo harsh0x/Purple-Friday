@@ -137,13 +137,13 @@ export const FooterConfigSchema = z
         "Purple Friday is India's premium custom merchandise atelier for high-growth tech startups and Fortune 500 enterprises."
       ),
     copyrightText: z.string().max(200).default("© 2026 Purple Friday Atelier Private Limited. All rights reserved."),
-    contactEmail: z.string().email().max(100).default("orders@purplefriday.in"),
-    contactPhone: z.string().max(30).default("+91 80 4718 2000"),
-    whatsappNumber: z.string().max(30).default("+91 98765 43210"),
+    contactEmail: z.string().email().max(100).default("hello.purplefriday@gmail.com"),
+    contactPhone: z.string().max(30).default("+91 88242 95138"),
+    whatsappNumber: z.string().max(30).default("+91 88242 95138"),
     officeAddress: z
       .string()
       .max(250)
-      .default("42/1, 1st Cross, HSR Layout Sector 3, Bengaluru, Karnataka 560102"),
+      .default("Balanand ji Mandir Road, Chandpol Bazar, Purani Basti, Jaipur, Rajasthan 302001"),
     newsletterTitle: z.string().max(80).default("The Print Dispatch Newsletter"),
     newsletterSubtitle: z
       .string()
@@ -495,15 +495,15 @@ export const DEFAULT_CMS_DOCUMENT: StorefrontCmsDocument = {
     brandStatement:
       "Purple Friday is India's premium custom merchandise atelier for high-growth tech startups and Fortune 500 enterprises.",
     copyrightText: "© 2026 Purple Friday Atelier Private Limited. All rights reserved.",
-    contactEmail: "orders@purplefriday.in",
-    contactPhone: "+91 80 4718 2000",
-    whatsappNumber: "+91 98765 43210",
-    officeAddress: "42/1, 1st Cross, HSR Layout Sector 3, Bengaluru, Karnataka 560102",
+    contactEmail: "hello.purplefriday@gmail.com",
+    contactPhone: "+91 88242 95138",
+    whatsappNumber: "+91 88242 95138",
+    officeAddress: "Balanand ji Mandir Road, Chandpol Bazar, Purani Basti, Jaipur, Rajasthan 302001",
     newsletterTitle: "The Print Dispatch Newsletter",
     newsletterSubtitle:
       "Prepress production guides, Pantone trend reports, and secret flash deals for corporate managers.",
     socialLinks: {
-      instagram: "https://instagram.com/purplefriday",
+      instagram: "https://www.instagram.com/purplefriday.in?knvt=eDV2bWNyNnEwaTdk",
       linkedin: "https://linkedin.com/company/purplefriday",
       twitter: "https://twitter.com/purplefriday",
     },

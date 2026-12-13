@@ -83,15 +83,15 @@ describe("Pricing Engine - calculateCartPricing", () => {
       {
         productId: "structured-cotton-twill-cap",
         optionKey: "cap-black",
-        qty: 50, // 50 * 185 = 9250
+        qty: 50, // 50 * 188 = 9400
       },
     ]);
 
-    expect(result.subtotal).toBe(9250);
+    expect(result.subtotal).toBe(9400);
     expect(result.shipping).toBe(0);
     expect(result.amountNeededForFreeShipping).toBe(0);
-    expect(result.gst).toBe(Math.round(9250 * 0.05));
-    expect(result.total).toBe(9250 + result.gst);
+    expect(result.gst).toBe(Math.round(9400 * 0.05));
+    expect(result.total).toBe(9400 + result.gst);
   });
 
   it("applies FIRSTORDER coupon correctly (12% off)", async () => {

@@ -34,7 +34,7 @@ const POPULAR_SEARCHES = [
 
 const BEST_SELLERS = [
   { slug: "round-gloss-badge-58mm", name: "58mm Round Gloss Magnetic Badge", price: 42, template: "badge" },
-  { slug: "classic-crewneck-tshirt", name: "Classic 180 GSM Crewneck Tee", price: 165, template: "tee" },
+  { slug: "classic-crewneck-tshirt", name: "Classic 200 GSM Crewneck Tee", price: 285, template: "tee" },
   { slug: "structured-cotton-twill-cap", name: "Structured 6-Panel Twill Cap", price: 150, template: "cap" },
 ];
 

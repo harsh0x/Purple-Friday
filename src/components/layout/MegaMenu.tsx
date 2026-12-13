@@ -48,11 +48,11 @@ export const NAV_CATEGORIES: NavCategoryItem[] = [
     name: "Hoodies",
     slug: "hoodies",
     href: "/category/hoodies",
-    description: "320 GSM brushed heavy fleece hoodies and crewneck sweatshirts with Japanese Tajima embroidery.",
+    description: "300 GSM brushed heavy fleece hoodies and crewneck sweatshirts with Japanese Tajima embroidery.",
     products: [
-      { name: "320 GSM Pullover Hoodie — Black", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Obsidian%20Black", image: "/products/hoodies/pullover/obsidian-black-front-160.webp", price: "From ₹495", template: "hoodie", color: "#15101F" },
-      { name: "320 GSM Pullover Hoodie — Navy", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Navy%20Blue", image: "/products/hoodies/pullover/navy-blue-front-160.webp", price: "From ₹495", template: "hoodie", color: "#17223B" },
-      { name: "320 GSM Pullover Hoodie — Red", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Crimson%20Red", image: "/products/hoodies/pullover/crimson-red-front-160.webp", price: "From ₹495", template: "hoodie", color: "#DC2626" },
+      { name: "300 GSM Pullover Hoodie — Black", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Obsidian%20Black", image: "/products/hoodies/pullover/obsidian-black-front-160.webp", price: "From ₹1,120", template: "hoodie", color: "#15101F" },
+      { name: "300 GSM Pullover Hoodie — Navy", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Navy%20Blue", image: "/products/hoodies/pullover/navy-blue-front-160.webp", price: "From ₹1,120", template: "hoodie", color: "#17223B" },
+      { name: "300 GSM Pullover Hoodie — Red", slug: "classic-pullover-hoodie", href: "/product/classic-pullover-hoodie?colour=Crimson%20Red", image: "/products/hoodies/pullover/crimson-red-front-160.webp", price: "From ₹1,120", template: "hoodie", color: "#DC2626" },
     ],
   },
   {

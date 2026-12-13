@@ -64,11 +64,11 @@ export async function GET(req: NextRequest) {
     page.drawText("Corporate Client Portfolio", { x: 300, y, size: 9, font: fontBold });
 
     y -= 12;
-    page.drawText("Plot 42/B, Industrial Area, HSR Layout Sector 3", { x: 40, y, size: 8, font: fontRegular });
+    page.drawText("Balanand ji Mandir Road, Chandpol Bazar, Purani Basti", { x: 40, y, size: 8, font: fontRegular });
     page.drawText(`Batch Size: ${teamSize} Team Members / Kits`, { x: 300, y, size: 8, font: fontRegular });
 
     y -= 12;
-    page.drawText("Bengaluru, Karnataka 560102  •  GSTIN: 29AAACP1234F1Z5", { x: 40, y, size: 8, font: fontRegular });
+    page.drawText("Jaipur, Rajasthan 302001  •  GSTIN: 081MSPK4875H1Z5", { x: 40, y, size: 8, font: fontRegular });
     page.drawText(`Target Per-Head Budget: Rs. ${budget.toLocaleString("en-IN")}`, { x: 300, y, size: 8, font: fontRegular });
 
     y -= 30;

@@ -227,7 +227,9 @@ return (
                       </h2>
                       {item.options && (
                         <div className="flex flex-wrap gap-1.5 pt-0.5">
-                          {Object.entries(item.options).map(([k, v]) => (
+                          {Object.entries(item.options)
+                            .filter(([k]) => k !== "artworkUrl")
+                            .map(([k, v]) => (
                             <span
                               key={k}
                               className="font-mono text-[10px] text-pf-ink/75 bg-pf-paper px-1.5 py-0.5 border border-pf-ink/15"

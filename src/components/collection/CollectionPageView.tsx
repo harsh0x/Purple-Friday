@@ -276,7 +276,7 @@ const tshirtOptions = useMemo(() => {
     opts.push({
       key: "round-neck",
       name: "Round Neck T-Shirt",
-      subtitle: "180 GSM Bio-Washed Combed Cotton Crewneck",
+      subtitle: "200 GSM Bio-Washed Combed Cotton Crewneck",
       href: "/category/round-neck-t-shirts",
       image: first.colors?.[0]?.images?.[0] || "/products/tshirts/round-neck/black-front-800.webp",
       minQty: Math.min(...roundNeckItems.map((p) => p.minQty)),
@@ -289,7 +289,7 @@ const tshirtOptions = useMemo(() => {
     opts.push({
       key: "polo",
       name: "Polo T-Shirt",
-      subtitle: "230 GSM Combed Cotton Piqué Knit Collar",
+      subtitle: "200 GSM Combed Cotton Piqué Knit Collar",
       href: "/category/polo-shirts",
       image: first.colors?.[0]?.images?.[0] || "/products/tshirts/polo/black-front-800.webp",
       minQty: Math.min(...poloItems.map((p) => p.minQty)),

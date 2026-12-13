@@ -16,14 +16,14 @@ export interface StoreDetails {
 
 export const DEFAULT_STORE_DETAILS: StoreDetails = {
   businessName: "Purple Friday Merchandise Atelier",
-  gstin: "29AADCP9876Q1Z5",
-  address: "108 Industrial Layout, Koramangala 5th Block, Bengaluru, Karnataka 560095, India",
-  supportPhone: "+91 80 4965 2200",
-  whatsappNumber: "+91 98765 43210",
+  gstin: "081MSPK4875H1Z5",
+  address: "Balanand ji Mandir Road, Chandpol Bazar, Purani Basti, Jaipur, Rajasthan 302001",
+  supportPhone: "+91 88242 95138",
+  whatsappNumber: "+91 88242 95138",
   timeZone: "Asia/Kolkata (IST, UTC+05:30)",
   currency: "INR (₹, paise)",
   defaultGstRate: 5,
-  sellerState: "Karnataka",
+  sellerState: "Rajasthan",
 };
 
 export interface CodSettings {

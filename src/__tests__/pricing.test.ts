@@ -62,20 +62,20 @@ describe("Pricing Engine - calculateCartPricing", () => {
       {
         productId: "structured-cotton-twill-cap",
         optionKey: "cap-black",
-        qty: 5, // 5 * 278 = 1390
+        qty: 10, // MOQ 10 * 229 = 2290
       },
     ]);
 
-    expect(result.subtotal).toBe(1390);
+    expect(result.subtotal).toBe(2290);
     expect(result.discount).toBe(0);
 
-    // GST 18% of 1390 = 250.2 -> 250
-    expect(result.gst).toBe(Math.round(1390 * STANDARD_GST_RATE));
+    // GST 5% of 2290
+    expect(result.gst).toBe(Math.round(2290 * STANDARD_GST_RATE));
 
     // Under ₹2500, shipping is ₹150
     expect(result.shipping).toBe(STANDARD_SHIPPING_FEE);
-    expect(result.total).toBe(1390 + result.gst + 150);
-    expect(result.amountNeededForFreeShipping).toBe(FREE_SHIPPING_THRESHOLD - 1390);
+    expect(result.total).toBe(2290 + result.gst + 150);
+    expect(result.amountNeededForFreeShipping).toBe(FREE_SHIPPING_THRESHOLD - 2290);
   });
 
   it("qualifies for free shipping when subtotal exceeds threshold", async () => {
